@@ -1,0 +1,332 @@
+{
+ "robot": "Super Intelligent Beauty (SI-01)",
+ "note": "Recommended parts chosen to fit the sheet envelopes. Picks are suggestions; the sheet does not specify them. No prices are published.",
+ "parts": [
+  {
+   "subsystem": "Hip actuators (6 DOF: pitch/roll/yaw x2)",
+   "part": "CubeMars AK80-6 KV100 (with driver)",
+   "supplier": "CubeMars",
+   "supplier_url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
+   "material": "Aluminium housing, BLDC + 6:1 planetary",
+   "qty": 6,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Hip bearings",
+   "part": "THK RB 5013 (50 x 80 x 13 mm)",
+   "supplier": "THK",
+   "supplier_url": "https://www.thk.com/jp/en/products/cross_roller_ring/cross_roller_ring/rb/rb/",
+   "material": "Bearing steel",
+   "qty": 6,
+   "status": ""
+  },
+  {
+   "subsystem": "Hip structure",
+   "part": "CNC-machined 7075-T6 aluminium parts (hip_joint, thigh_frame, brackets)",
+   "supplier": "Xometry (CNC service)",
+   "supplier_url": "https://www.xometry.com/capabilities/cnc-machining-service/",
+   "material": "Aluminium 7075-T6",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Knee actuators (2 DOF)",
+   "part": "CubeMars AK80-6 KV100",
+   "supplier": "CubeMars",
+   "supplier_url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
+   "material": "Aluminium housing",
+   "qty": 2,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Knee bearings",
+   "part": "SKF 7204 BEP pair per knee",
+   "supplier": "SKF (Maedler North America)",
+   "supplier_url": "https://maedlernorthamerica.com/partshop/skf-angular-contact-ball-bearing-7204-bep-single-row-inner-diameter-20mm-outer-diameter-47mm-width-14mm-pn-64771013/",
+   "material": "Bearing steel",
+   "qty": 4,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Ankle actuators (4 DOF: pitch/roll x2)",
+   "part": "CubeMars AK45-10 KV75",
+   "supplier": "CubeMars",
+   "supplier_url": "https://www.cubemars.com/product/AK45-10-robotic-actuatuor.html",
+   "material": "Aluminium housing, 10:1 planetary",
+   "qty": 4,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Waist actuators (3 DOF)",
+   "part": "CubeMars AK70-10 KV100",
+   "supplier": "CubeMars",
+   "supplier_url": "https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
+   "material": "Aluminium housing, 10:1 planetary",
+   "qty": 3,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Neck actuators (3 DOF)",
+   "part": "CubeMars AK45-10 KV75",
+   "supplier": "CubeMars",
+   "supplier_url": "https://www.cubemars.com/product/AK45-10-robotic-actuatuor.html",
+   "material": "Aluminium housing",
+   "qty": 3,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Shoulder actuators (6 DOF)",
+   "part": "CubeMars AK60-6 V1.1 KV140",
+   "supplier": "CubeMars",
+   "supplier_url": "https://www.cubemars.com/product/ak60-6-v1-1-kv140-robotic-actuator.html",
+   "material": "Aluminium housing",
+   "qty": 6,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Elbow actuators (2 DOF)",
+   "part": "CubeMars AK45-10 KV75",
+   "supplier": "CubeMars",
+   "supplier_url": "https://www.cubemars.com/product/AK45-10-robotic-actuatuor.html",
+   "material": "Aluminium housing",
+   "qty": 2,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Wrist actuators (6 DOF)",
+   "part": "Waveshare ST3215 (30 kg.cm @12 V)",
+   "supplier": "Waveshare / Feetech",
+   "supplier_url": "https://www.waveshare.com/st3215-servo.htm",
+   "material": "Metal gear, nylon-fibreglass case",
+   "qty": 6,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Finger actuators",
+   "part": "DYNAMIXEL XL330-M288-T",
+   "supplier": "ROBOTIS",
+   "supplier_url": "https://robotis.us/products/dynamixel-xl330-m288-t",
+   "material": "Plastic gear case",
+   "qty": 12,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Joint bearings (ankle, arm, wrist, waist, neck)",
+   "part": "SKF 7204 BEP or smaller deep-groove bearings",
+   "supplier": "SKF (Maedler North America)",
+   "supplier_url": "https://maedlernorthamerica.com/partshop/skf-angular-contact-ball-bearing-7204-bep-single-row-inner-diameter-20mm-outer-diameter-47mm-width-14mm-pn-64771013/",
+   "material": "Bearing steel",
+   "qty": 20,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Frame / struts",
+   "part": "CNC 7075-T6 frames, struts, brackets (thigh_frame, forearm_frame, upper_arm_frame, calf struts)",
+   "supplier": "Xometry (CNC service)",
+   "supplier_url": "https://www.xometry.com/capabilities/cnc-machining-service/",
+   "material": "Aluminium 7075-T6",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Frame / struts",
+   "part": "MJF PA12 nylon printed brackets/covers",
+   "supplier": "JLC3DP (MJF service)",
+   "supplier_url": "https://jlc3dp.com/3d-printing/multi-jet-fusion",
+   "material": "PA12 nylon",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Frame / struts",
+   "part": "SLM 316L stainless printed joint inserts/brackets",
+   "supplier": "JLC3DP (SLM service)",
+   "supplier_url": "https://jlc3dp.com/3d-printing/selective-laser-melting",
+   "material": "316L stainless steel",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Shell and chrome finish",
+   "part": "Plating-grade ABS shells, decorative chrome plated (etch -> electroless Ni -> copper -> nickel -> chrome)",
+   "supplier": "Jain Electroplast (plating service)",
+   "supplier_url": "https://jainelectroplast.com/services/electroplating",
+   "material": "ABS + Cu/Ni/Cr stack (~20-50 um total)",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Shell and chrome finish",
+   "part": "SLA resin print, painted porcelain finish",
+   "supplier": "JLC3DP (quote)",
+   "supplier_url": "https://jlc3dp.com/3d-printing/stereolithography",
+   "material": "Resin, painted",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Fasteners",
+   "part": "18-8 stainless socket head screws M3 (e.g. 91292A113 M3x10, 91292A111 M3x6)",
+   "supplier": "McMaster-Carr",
+   "supplier_url": "https://www.mcmaster.com/product/91292A113/",
+   "material": "18-8 stainless steel",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Fasteners",
+   "part": "18-8 stainless socket head screws M1.6 / M2.5 / M4",
+   "supplier": "McMaster-Carr",
+   "supplier_url": "https://www.mcmaster.com/products/socket-head-screws/",
+   "material": "18-8 stainless steel",
+   "qty": 3,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Fasteners",
+   "part": "Hardened steel dowel pins Dia 3-12 mm, cut to length",
+   "supplier": "McMaster-Carr",
+   "supplier_url": "https://www.mcmaster.com/product/91292A113/",
+   "material": "Hardened steel",
+   "qty": 24,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Head / eyes (optional eyes)",
+   "part": "Waveshare OV2735 2MP USB camera (A)",
+   "supplier": "Waveshare",
+   "supplier_url": "https://www.waveshare.com/ov2735-2mp-usb-camera-a.htm",
+   "material": "PCB + lens",
+   "qty": 2,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Head / eyes",
+   "part": "LED / small display behind eye lens",
+   "supplier": "generic (no specific listing verified)",
+   "material": "LED",
+   "qty": 2,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Head / eyes",
+   "part": "INMP441 I2S MEMS microphone module",
+   "supplier": "Tayda Electronics",
+   "supplier_url": "https://www.taydaelectronics.com/inmp441-omnidirectional-microphone-i2s-interface-module.html",
+   "material": "PCB",
+   "qty": 2,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Battery and BMS",
+   "part": "48 V 20 Ah Li-ion 18650 13S6P pack (~960 Wh) with built-in BMS, CAN",
+   "supplier": "KRL Power (OEM)",
+   "supplier_url": "https://www.krlpower.com/battery/48v-20000mah-lithium-ion-battery-18650/",
+   "material": "18650 Li-ion cells, aluminium/plastic case",
+   "qty": 1,
+   "status": ""
+  },
+  {
+   "subsystem": "Battery and BMS",
+   "part": "54.6 V Li-ion charger, 5-10 A",
+   "supplier": "generic (no specific listing verified)",
+   "material": "—",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Power distribution and wiring",
+   "part": "Studica Power Control Panel",
+   "supplier": "Studica",
+   "supplier_url": "https://www.studica.com/power-control-panel",
+   "material": "Plastic panel, copper bus",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Power distribution and wiring",
+   "part": "36/48 V to 12 V 10 A DC-DC buck",
+   "supplier": "Daygreen",
+   "supplier_url": "https://daygreen.com/en-en/products/36v-48v-to-12v-10a-120w-dc-dc-step-down-converter-voltage-regulator-smaller-type",
+   "material": "Aluminium case",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Power distribution and wiring",
+   "part": "48 V to 24 V DC-DC converter, high current",
+   "supplier": "generic (no specific listing verified)",
+   "material": "—",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Power distribution and wiring",
+   "part": "DC-DC 5 V converter",
+   "supplier": "generic (no specific listing verified)",
+   "material": "—",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Power distribution and wiring",
+   "part": "Silicone wire 12-16 AWG, XT60/XT90, CAN twisted pair, fuse holders",
+   "supplier": "generic (no specific listing verified)",
+   "material": "Copper, silicone",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Compute",
+   "part": "NVIDIA Jetson Orin Nano Super Developer Kit",
+   "supplier": "NVIDIA (SparkFun)",
+   "supplier_url": "https://www.sparkfun.com/nvidia-jetson-orin-nano-developer-kit.html",
+   "material": "PCB, aluminium heatsink",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Compute",
+   "part": "Waveshare USB-CAN-A",
+   "supplier": "Waveshare",
+   "supplier_url": "https://www.waveshare.com/usb-can-a.htm",
+   "material": "PCB",
+   "qty": 2,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "IMU / sensors / encoders",
+   "part": "BNO085 9-axis IMU module (GY-BNO085)",
+   "supplier": "ShillehTek / CEVA",
+   "supplier_url": "https://shillehtek.com/blogs/shillehtek-product-manuals/bno085-imu-pre-soldered-orientation-sensor-manual",
+   "material": "PCB",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "IMU / sensors / encoders",
+   "part": "AS5047P encoder board, 14-bit",
+   "supplier": "SmallRobots (Tindie)",
+   "supplier_url": "https://www.tindie.com/products/smallrobots/as5047p-encoder-board-for-robots-motor-control/",
+   "material": "PCB",
+   "qty": 6,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Optional outfit and mic props",
+   "part": "Navy jacket, pencil skirt, cap, gold trim, brass buttons, belt",
+   "supplier": "tailor / costume supplier",
+   "material": "Wool blend, metal buttons",
+   "qty": 1,
+   "status": "sourced"
+  },
+  {
+   "subsystem": "Optional outfit and mic props",
+   "part": "Retro chrome mic and stand",
+   "supplier": "generic (no specific listing verified)",
+   "material": "Chrome-plated metal",
+   "qty": 1,
+   "status": "sourced"
+  }
+ ]
+}

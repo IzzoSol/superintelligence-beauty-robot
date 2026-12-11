@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Super Intelligent Beauty (SI-01) Drive</title>
+    <script>
+      // Dark cockpit by default. A saved light choice applies before paint;
+      // ?theme=dark|light wins for this load without being saved.
+      try {
+        var t = new URLSearchParams(location.search).get('theme')
+        var saved = localStorage.getItem('si01-drive-theme')
+        if (t === 'light' || (t !== 'dark' && saved === 'light')) {
+          document.documentElement.classList.remove('dark')
+          document.documentElement.classList.add('light')
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+:root { --bg:#070b11; --panel:#0e1520; --panel2:#121c2a; --line:#1f2d40; --text:#d6e2f0; --dim:#7f93a9; --accent:#4aa3ff; --warn:#ff9d2e; --ok:#46d19a; --err:#ff6b6b; }
+html.light { --bg:#e9eef4; --panel:#f6f8fb; --panel2:#ffffff; --line:#cdd7e3; --text:#14202e; --dim:#5a6c80; --accent:#1769c9; --warn:#b86200; --ok:#118a5c; --err:#c23030; }
+* { box-sizing: border-box }
+html, body, #root { height:100%; margin:0 }
+body { background:var(--bg); color:var(--text); font:13px/1.4 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; overflow:hidden }
+button { font:inherit; color:var(--text); background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:4px 9px; cursor:pointer }
+button:hover { border-color:var(--accent) }
+button.primary { background:var(--accent); color:#fff; border-color:var(--accent) }
+input[type=text], textarea { font:inherit; color:var(--text); background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:5px 8px; width:100% }
+.app { display:grid; height:100%; grid-template-rows:42px 1fr 26px; grid-template-columns:290px 1fr 340px }
+.app > header { grid-column:1/4; display:flex; align-items:center; gap:10px; padding:0 12px; background:var(--panel); border-bottom:1px solid var(--line) }
+.title { font-weight:700; letter-spacing:.02em }
+.title small { color:var(--dim); font-weight:500; margin-left:6px }
+.spacer { flex:1 }
+.badge { padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; border:1px solid var(--line) }
+.badge.STAND { color:var(--accent) } .badge.MOVE { color:var(--ok) } .badge.DAMP { color:var(--warn) }
+.side { background:var(--panel); border-right:1px solid var(--line); overflow:auto; padding:8px }
+.right { background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0 }
+.right .sec { padding:8px; border-bottom:1px solid var(--line); overflow:auto }
+h3 { margin:0 0 6px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim) }
+.group { border:1px solid var(--line); border-radius:8px; margin-bottom:6px; background:var(--panel2) }
+.group.sel { border-color:var(--warn) }
+.group > .gh { display:flex; justify-content:space-between; padding:5px 8px; cursor:pointer; font-weight:600 }
+.dof { padding:2px 8px 6px }
+.dof label { display:flex; justify-content:space-between; color:var(--dim); font-size:11px }
+.dof input[type=range] { width:100%; accent-color:var(--accent) }
+.ph { color:var(--warn); font-size:10px; margin-left:4px }
+.center { position:relative; min-width:0; min-height:0 }
+.center canvas { display:block }
+.overlay { position:absolute; display:flex; gap:6px; align-items:center }
+.pad { left:12px; bottom:12px; display:grid; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,44px); gap:4px }
+.pad button { font-size:16px; padding:0; user-select:none; touch-action:none }
+.tools { right:12px; top:10px; flex-direction:column; align-items:flex-end }
+.hint { left:12px; top:10px; color:var(--dim); font-size:11px; background:color-mix(in srgb,var(--panel) 80%,transparent); padding:4px 8px; border-radius:6px; pointer-events:none }
+.row { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px }
+.console { flex:1; display:flex; flex-direction:column; min-height:140px; padding:8px }
+.log { flex:1; overflow:auto; font:11.5px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:6px; margin-bottom:6px }
+.log .in { color:var(--accent) } .log .out { color:var(--text) } .log .err { color:var(--err) } .log .info { color:var(--dim) }
+.status { grid-column:1/4; display:flex; gap:16px; align-items:center; padding:0 12px; background:var(--panel); border-top:1px solid var(--line); color:var(--dim); font-size:11.5px }
+.status b { color:var(--warn) }
+.modal { position:fixed; inset:0; background:#0009; display:flex; align-items:center; justify-content:center; z-index:10 }
+.modal .box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 22px; max-width:480px }
+.keys { display:flex; gap:4px; flex-wrap:wrap; font-size:11px }
+.tlk { font:11px ui-monospace,monospace; color:var(--dim) }

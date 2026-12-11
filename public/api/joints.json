@@ -1,0 +1,430 @@
+{
+ "robot": "Super Intelligent Beauty (SI-01)",
+ "dof": 32,
+ "units": {
+  "angle": "deg and rad",
+  "length": "m"
+ },
+ "axes": "scene frame: +X robot left, +Y up, +Z forward",
+ "note": "Ankle limits come from the CAD sheet; every other limit is a placeholder, not validated on hardware.",
+ "groups": [
+  {
+   "group": "Neck",
+   "label": "Neck",
+   "side": "C",
+   "dofs": [
+    {
+     "name": "Neck_Yaw",
+     "axis": "y",
+     "motion": "Yaw · turn (+ left)",
+     "min_deg": -70,
+     "max_deg": 70,
+     "min_rad": -1.2217,
+     "max_rad": 1.2217,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "Neck_Pitch",
+     "axis": "x",
+     "motion": "Pitch · nod (+ up)",
+     "min_deg": -40,
+     "max_deg": 45,
+     "min_rad": -0.6981,
+     "max_rad": 0.7854,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "Neck_Roll",
+     "axis": "z",
+     "motion": "Roll · tilt (+ left)",
+     "min_deg": -30,
+     "max_deg": 30,
+     "min_rad": -0.5236,
+     "max_rad": 0.5236,
+     "limit_source": "placeholder"
+    }
+   ]
+  },
+  {
+   "group": "Waist",
+   "label": "Waist",
+   "side": "C",
+   "dofs": [
+    {
+     "name": "Waist_Yaw",
+     "axis": "y",
+     "motion": "Yaw · turn (+ left)",
+     "min_deg": -45,
+     "max_deg": 45,
+     "min_rad": -0.7854,
+     "max_rad": 0.7854,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "Waist_Pitch",
+     "axis": "x",
+     "motion": "Pitch · bow (+ forward)",
+     "min_deg": -25,
+     "max_deg": 35,
+     "min_rad": -0.4363,
+     "max_rad": 0.6109,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "Waist_Roll",
+     "axis": "z",
+     "motion": "Roll · lean (+ left)",
+     "min_deg": -25,
+     "max_deg": 25,
+     "min_rad": -0.4363,
+     "max_rad": 0.4363,
+     "limit_source": "placeholder"
+    }
+   ]
+  },
+  {
+   "group": "L_Shoulder",
+   "label": "Left shoulder",
+   "side": "L",
+   "dofs": [
+    {
+     "name": "L_Shoulder_Pitch",
+     "axis": "x",
+     "motion": "Pitch · flex (+ forward)",
+     "min_deg": -50,
+     "max_deg": 170,
+     "min_rad": -0.8727,
+     "max_rad": 2.9671,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "L_Shoulder_Roll",
+     "axis": "z",
+     "motion": "Roll · abduct (+ outward)",
+     "min_deg": -20,
+     "max_deg": 150,
+     "min_rad": -0.3491,
+     "max_rad": 2.618,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "L_Shoulder_Yaw",
+     "axis": "y",
+     "motion": "Yaw · rotate",
+     "min_deg": -80,
+     "max_deg": 80,
+     "min_rad": -1.3963,
+     "max_rad": 1.3963,
+     "limit_source": "placeholder"
+    }
+   ]
+  },
+  {
+   "group": "R_Shoulder",
+   "label": "Right shoulder",
+   "side": "R",
+   "dofs": [
+    {
+     "name": "R_Shoulder_Pitch",
+     "axis": "x",
+     "motion": "Pitch · flex (+ forward)",
+     "min_deg": -50,
+     "max_deg": 170,
+     "min_rad": -0.8727,
+     "max_rad": 2.9671,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "R_Shoulder_Roll",
+     "axis": "z",
+     "motion": "Roll · abduct (+ outward)",
+     "min_deg": -20,
+     "max_deg": 150,
+     "min_rad": -0.3491,
+     "max_rad": 2.618,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "R_Shoulder_Yaw",
+     "axis": "y",
+     "motion": "Yaw · rotate",
+     "min_deg": -80,
+     "max_deg": 80,
+     "min_rad": -1.3963,
+     "max_rad": 1.3963,
+     "limit_source": "placeholder"
+    }
+   ]
+  },
+  {
+   "group": "L_Elbow",
+   "label": "Left elbow",
+   "side": "L",
+   "dofs": [
+    {
+     "name": "L_Elbow",
+     "axis": "x",
+     "motion": "flex",
+     "min_deg": 0,
+     "max_deg": 145,
+     "min_rad": 0,
+     "max_rad": 2.5307,
+     "limit_source": "placeholder"
+    }
+   ]
+  },
+  {
+   "group": "R_Elbow",
+   "label": "Right elbow",
+   "side": "R",
+   "dofs": [
+    {
+     "name": "R_Elbow",
+     "axis": "x",
+     "motion": "flex",
+     "min_deg": 0,
+     "max_deg": 145,
+     "min_rad": 0,
+     "max_rad": 2.5307,
+     "limit_source": "placeholder"
+    }
+   ]
+  },
+  {
+   "group": "L_Wrist",
+   "label": "Left wrist",
+   "side": "L",
+   "dofs": [
+    {
+     "name": "L_Wrist_Pitch",
+     "axis": "x",
+     "motion": "Pitch · flex",
+     "min_deg": -70,
+     "max_deg": 70,
+     "min_rad": -1.2217,
+     "max_rad": 1.2217,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "L_Wrist_Roll",
+     "axis": "z",
+     "motion": "Roll · deviation",
+     "min_deg": -25,
+     "max_deg": 25,
+     "min_rad": -0.4363,
+     "max_rad": 0.4363,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "L_Wrist_Yaw",
+     "axis": "y",
+     "motion": "Yaw · forearm roll",
+     "min_deg": -80,
+     "max_deg": 80,
+     "min_rad": -1.3963,
+     "max_rad": 1.3963,
+     "limit_source": "placeholder"
+    }
+   ]
+  },
+  {
+   "group": "R_Wrist",
+   "label": "Right wrist",
+   "side": "R",
+   "dofs": [
+    {
+     "name": "R_Wrist_Pitch",
+     "axis": "x",
+     "motion": "Pitch · flex",
+     "min_deg": -70,
+     "max_deg": 70,
+     "min_rad": -1.2217,
+     "max_rad": 1.2217,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "R_Wrist_Roll",
+     "axis": "z",
+     "motion": "Roll · deviation",
+     "min_deg": -25,
+     "max_deg": 25,
+     "min_rad": -0.4363,
+     "max_rad": 0.4363,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "R_Wrist_Yaw",
+     "axis": "y",
+     "motion": "Yaw · forearm roll",
+     "min_deg": -80,
+     "max_deg": 80,
+     "min_rad": -1.3963,
+     "max_rad": 1.3963,
+     "limit_source": "placeholder"
+    }
+   ]
+  },
+  {
+   "group": "L_Hip",
+   "label": "Left hip",
+   "side": "L",
+   "dofs": [
+    {
+     "name": "L_Hip_Pitch",
+     "axis": "x",
+     "motion": "Pitch · flex (+ forward)",
+     "min_deg": -20,
+     "max_deg": 120,
+     "min_rad": -0.3491,
+     "max_rad": 2.0944,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "L_Hip_Roll",
+     "axis": "z",
+     "motion": "Roll · abduct (+ outward)",
+     "min_deg": -25,
+     "max_deg": 45,
+     "min_rad": -0.4363,
+     "max_rad": 0.7854,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "L_Hip_Yaw",
+     "axis": "y",
+     "motion": "Yaw · rotate",
+     "min_deg": -40,
+     "max_deg": 40,
+     "min_rad": -0.6981,
+     "max_rad": 0.6981,
+     "limit_source": "placeholder"
+    }
+   ]
+  },
+  {
+   "group": "R_Hip",
+   "label": "Right hip",
+   "side": "R",
+   "dofs": [
+    {
+     "name": "R_Hip_Pitch",
+     "axis": "x",
+     "motion": "Pitch · flex (+ forward)",
+     "min_deg": -20,
+     "max_deg": 120,
+     "min_rad": -0.3491,
+     "max_rad": 2.0944,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "R_Hip_Roll",
+     "axis": "z",
+     "motion": "Roll · abduct (+ outward)",
+     "min_deg": -25,
+     "max_deg": 45,
+     "min_rad": -0.4363,
+     "max_rad": 0.7854,
+     "limit_source": "placeholder"
+    },
+    {
+     "name": "R_Hip_Yaw",
+     "axis": "y",
+     "motion": "Yaw · rotate",
+     "min_deg": -40,
+     "max_deg": 40,
+     "min_rad": -0.6981,
+     "max_rad": 0.6981,
+     "limit_source": "placeholder"
+    }
+   ]
+  },
+  {
+   "group": "L_Knee",
+   "label": "Left knee",
+   "side": "L",
+   "dofs": [
+    {
+     "name": "L_Knee",
+     "axis": "x",
+     "motion": "flex",
+     "min_deg": 0,
+     "max_deg": 140,
+     "min_rad": 0,
+     "max_rad": 2.4435,
+     "limit_source": "placeholder"
+    }
+   ]
+  },
+  {
+   "group": "R_Knee",
+   "label": "Right knee",
+   "side": "R",
+   "dofs": [
+    {
+     "name": "R_Knee",
+     "axis": "x",
+     "motion": "flex",
+     "min_deg": 0,
+     "max_deg": 140,
+     "min_rad": 0,
+     "max_rad": 2.4435,
+     "limit_source": "placeholder"
+    }
+   ]
+  },
+  {
+   "group": "L_Ankle",
+   "label": "Left ankle",
+   "side": "L",
+   "dofs": [
+    {
+     "name": "L_Ankle_Pitch",
+     "axis": "x",
+     "motion": "Pitch · dorsi (+) / plantar (-)",
+     "min_deg": -45,
+     "max_deg": 20,
+     "min_rad": -0.7854,
+     "max_rad": 0.3491,
+     "limit_source": "CAD sheet"
+    },
+    {
+     "name": "L_Ankle_Roll",
+     "axis": "z",
+     "motion": "Roll · inversion / eversion",
+     "min_deg": -20,
+     "max_deg": 20,
+     "min_rad": -0.3491,
+     "max_rad": 0.3491,
+     "limit_source": "CAD sheet"
+    }
+   ]
+  },
+  {
+   "group": "R_Ankle",
+   "label": "Right ankle",
+   "side": "R",
+   "dofs": [
+    {
+     "name": "R_Ankle_Pitch",
+     "axis": "x",
+     "motion": "Pitch · dorsi (+) / plantar (-)",
+     "min_deg": -45,
+     "max_deg": 20,
+     "min_rad": -0.7854,
+     "max_rad": 0.3491,
+     "limit_source": "CAD sheet"
+    },
+    {
+     "name": "R_Ankle_Roll",
+     "axis": "z",
+     "motion": "Roll · inversion / eversion",
+     "min_deg": -20,
+     "max_deg": 20,
+     "min_rad": -0.3491,
+     "max_rad": 0.3491,
+     "limit_source": "CAD sheet"
+    }
+   ]
+  }
+ ]
+}

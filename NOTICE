@@ -1,0 +1,9 @@
+Superintelligence Beauty Robot
+Copyright 2026 Israel Hicks (IzzoSol)
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It bundles third-party open-source software under their own permissive licenses,
+including three.js (MIT), React (MIT), @react-three/fiber and drei (MIT),
+@dimforge/rapier3d-compat (Apache-2.0), the Model Context Protocol TypeScript SDK (MIT)
+and ws (MIT).
