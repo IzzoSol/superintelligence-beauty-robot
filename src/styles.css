@@ -124,3 +124,7 @@ body.hide-controls .simctl, body.hide-controls .vstick, body.hide-controls [clas
   .center .vkick { position:static; order:4; flex:none; margin:8px 14px 8px 0 }
   .center .tools button { min-height:40px }
 }
+body.hide-controls .app .center > div:first-child { height:100dvh !important; flex-basis:100% }
+body.hide-controls .vkick, body.hide-controls .view-tools { display:flex !important }
+body.hide-controls .vkick { display:none !important }
+body.hide-controls .view-tools { position:fixed; right:10px; top:calc(var(--nav, 0px) + 10px) }
