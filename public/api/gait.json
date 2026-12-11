@@ -1,0 +1,98 @@
+{
+  "robot": "Super Intelligent Beauty (SI-01)",
+  "note": "Values taken from the drive app's gait code (src/sim/gait.ts, src/sim/sim.ts, src/sim/links.ts, src/api/driveApi.ts). The drive view is a kinematic simulation: procedural gait with two-bone leg IK, no balance controller. Unknown values are null with a note.",
+  "sources": ["src/sim/gait.ts", "src/sim/sim.ts", "src/sim/links.ts", "src/api/driveApi.ts"],
+  "units": { "length": "m", "time": "s", "speed": "m/s", "angle": "deg unless noted", "frequency": "Hz" },
+  "velocity_limits": {
+    "vx_max_m_s": 0.4,
+    "vx_note": "forward and back, clamped to [-0.4, 0.4]",
+    "vyaw_max_rad_s": 0.8,
+    "vy_supported": false,
+    "vy_note": "sideways velocity is ignored; the gait is forward/turn only",
+    "linear_accel_m_s2": 1.2,
+    "yaw_accel_rad_s2": 3
+  },
+  "gait_activation": {
+    "moving_metric": "|vx| + 0.25 * |vyaw|",
+    "moving_threshold": 0.015,
+    "weight_ramp_rate_engaging_per_s": 5,
+    "weight_ramp_rate_settling_per_s": 7,
+    "weight_zero_below": 0.003,
+    "turn_in_place_cadence_speed_m_s": 0.2,
+    "turn_in_place_note": "when vx is 0 the phase advances at cadence(0.2)"
+  },
+  "cadence": {
+    "definition": "leg cycles per second (left foot phase 0..1)",
+    "formula": "1.0 + 0.45 * min(1, |vx| / 0.4)",
+    "at_rest_hz": 1.0,
+    "at_max_speed_hz": 1.45,
+    "steps_per_second_at_max_speed": 2.9
+  },
+  "stride": {
+    "step_length_formula": "vx / (2 * cadence(vx))",
+    "step_length_at_max_speed_m": 0.1379,
+    "full_cycle_stride_at_max_speed_m": 0.2759,
+    "note": "step length = per-foot forward travel during one stance; full cycle = left + right step"
+  },
+  "phase_timing": {
+    "stance_fraction": 0.5,
+    "swing_fraction": 0.5,
+    "double_support_fraction": 0.0,
+    "right_foot_phase_offset": 0.5,
+    "cycle_period_at_rest_s": 1.0,
+    "cycle_period_at_max_speed_s": 0.6897,
+    "stance_profile": "linear backward sweep from +S/2 to -S/2",
+    "swing_profile": "cosine-eased forward sweep from -S/2 to +S/2"
+  },
+  "foot": {
+    "lift_height_m": 0.07,
+    "lift_profile": "H * sin(pi * u) over swing",
+    "toe_clearance_dorsiflexion_max_deg": 8
+  },
+  "pelvis": {
+    "lateral_sway_m": 0.036,
+    "crouch_m": 0.02,
+    "bob_amplitude_m": 0.01,
+    "bob_note": "lowest at double support; bob = -0.01 * w * cos(4 pi phase)",
+    "yaw_amplitude_rad": 0.05
+  },
+  "upper_body": {
+    "shoulder_pitch_counter_swing_deg": 26,
+    "elbow_base_deg": 14,
+    "elbow_swing_gain": 0.7,
+    "shoulder_roll_deg": 4,
+    "waist_yaw_counter_rotation_deg": 5,
+    "waist_roll_lean_deg": 2.5,
+    "neck_yaw_stabilise_gain": 0.8
+  },
+  "leg_ik": {
+    "type": "two-bone planar IK with lateral roll",
+    "hip_height_m": 0.84,
+    "thigh_length_m": 0.355,
+    "shin_length_m": 0.307,
+    "ankle_height_m": 0.178,
+    "hip_lateral_offset_m": 0.098
+  },
+  "kick": {
+    "duration_s": 1.8,
+    "weight_shift_sway_m": 0.055,
+    "weight_shift_crouch_m": 0.015,
+    "keyframes_deg": [
+      { "t_s": 0.0, "hip_pitch": 0, "knee": 0, "ankle_pitch": 0 },
+      { "t_s": 0.5, "hip_pitch": -4, "knee": 18, "ankle_pitch": 0 },
+      { "t_s": 0.9, "hip_pitch": -30, "knee": 95, "ankle_pitch": -15 },
+      { "t_s": 1.0, "hip_pitch": 4, "knee": 58, "ankle_pitch": -8 },
+      { "t_s": 1.1, "hip_pitch": 24, "knee": 12, "ankle_pitch": -10 },
+      { "t_s": 1.3, "hip_pitch": 62, "knee": 6, "ankle_pitch": -30 },
+      { "t_s": 1.8, "hip_pitch": 0, "knee": 0, "ankle_pitch": 0 }
+    ]
+  },
+  "command_api": {
+    "set_velocity_default_hold_s": 0.5,
+    "set_velocity_max_hold_s": 10
+  },
+  "bridge_dead_man_s": null,
+  "bridge_dead_man_note": "docs/gait.md describes a 2 s dead-man for bridge velocity commands, but no bridge code is present in the repo, so it could not be verified from code.",
+  "hardware_gait": null,
+  "hardware_gait_note": "No hardware gait measurements or controller parameters are published; these are simulation values only."
+}

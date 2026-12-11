@@ -1,0 +1,23 @@
+{
+  "name": "si01-mcp-server",
+  "version": "0.1.0",
+  "description": "Stdio MCP server for Super Intelligent Beauty (SI-01) public data: parts, joints, build decisions, gait.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/server.js",
+  "bin": { "si01-mcp-server": "dist/server.js" },
+  "files": ["dist", "data", "README.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/server.js",
+    "start": "node dist/server.js",
+    "test": "npm run build && node test/client-test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
