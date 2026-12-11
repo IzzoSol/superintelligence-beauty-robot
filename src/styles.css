@@ -114,3 +114,13 @@ body.hide-controls .simctl, body.hide-controls .vstick, body.hide-controls [clas
   .simctl { left:12px; right:12px; transform:none; bottom:auto; top:64px; max-width:none }
   .tools { bottom:10px }
 }
+/* mobile: sim controls, stick and action buttons sit in a strip BELOW the viewport so the robot is never covered */
+@media (max-width:768px) {
+  .app .center { height:auto; display:flex; flex-wrap:wrap; align-items:center; background:var(--bg) }
+  .center > div:first-child { flex:0 0 100%; width:100% !important; height:56dvh !important; position:relative }
+  .center .simctl { position:static; transform:none; order:1; flex:1 1 100%; margin:6px 8px 0; max-width:none }
+  .center .vstick { position:relative; left:auto; bottom:auto; order:2; flex:none; margin:8px 0 8px 14px; width:116px; height:116px }
+  .center .tools { position:static; order:3; flex:1 1 0; max-width:none; margin:8px; flex-direction:row; flex-wrap:wrap; justify-content:flex-end; align-content:center }
+  .center .vkick { position:static; order:4; flex:none; margin:8px 14px 8px 0 }
+  .center .tools button { min-height:40px }
+}
