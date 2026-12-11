@@ -5,14 +5,17 @@ import { GROUPS } from './sim/joints'
 import { PRESET_NAMES } from './sim/poses'
 import { SimControls } from './SimControls'
 import { VirtualStick } from './VirtualStick'
+import { attachRecorder } from './recorder'
+import { CA_CSS, caFooterHTML, wireCopy } from './caFooter'
 
 const useSim = () => { useSyncExternalStore(sim.subscribe, sim.getVersion) }
 
 function JointPanel() {
   useSim()
+  const acc = useAccordion()
   const [open, setOpen] = useState<Record<string, boolean>>({ L_Hip: true, L_Knee: true, L_Ankle: true })
   return (
-    <div className="side">
+    <div className={'side' + acc.cls} onClick={acc.onClick}>
       <h3>Joints · 32 DOF</h3>
       {GROUPS.map((g) => {
         const sel = sim.selected === g.id
@@ -41,6 +44,7 @@ function JointPanel() {
 
 function PosePanel() {
   useSim()
+  const acc = useAccordion()
   const tl = sim.timeline
   const file = useRef<HTMLInputElement>(null)
   const exp = () => {
@@ -49,7 +53,7 @@ function PosePanel() {
     a.download = 'si01-timeline.json'; a.click()
   }
   return (
-    <div className="sec">
+    <div className={'sec' + acc.cls} onClick={acc.onClick}>
       <h3>Pose presets</h3>
       <div className="row">{PRESET_NAMES.map((p) => <button key={p} onClick={() => sim.exec(`pose ${p}`)}>{p}</button>)}</div>
       <h3>Timeline · {tl.keys.length} keyframes</h3>
@@ -69,13 +73,14 @@ function PosePanel() {
 
 function Console() {
   useSim()
+  const acc = useAccordion()
   const [text, setText] = useState('')
   const hist = useRef<string[]>([]); const hi = useRef(-1)
   const logRef = useRef<HTMLDivElement>(null)
   useEffect(() => { logRef.current?.scrollTo(0, 1e9) })
   const submit = () => { if (!text.trim()) return; hist.current.unshift(text); hi.current = -1; sim.exec(text); setText('') }
   return (
-    <div className="console">
+    <div className={'console' + acc.cls} onClick={acc.onClick}>
       <h3>Command console</h3>
       <div className="log" ref={logRef}>
         {sim.log.length === 0 && <div className="info">Type `help`. Try: pose wave · walk forward 2 · turn left 90 · kick</div>}
@@ -89,6 +94,37 @@ function Console() {
           if (e.key === 'ArrowUp') { hi.current = Math.min(hi.current + 1, hist.current.length - 1); setText(hist.current[hi.current] ?? '') }
           if (e.key === 'ArrowDown') { hi.current = Math.max(hi.current - 1, -1); setText(hist.current[hi.current] ?? '') }
         }} />
+    </div>
+  )
+}
+
+const mq = () => typeof window !== 'undefined' && window.matchMedia('(max-width:768px)').matches
+
+/** Mobile accordion: collapsed by default; tapping the panel heading toggles it. */
+function useAccordion() {
+  const [open, setOpen] = useState(false)
+  const onClick = (e: React.MouseEvent) => {
+    if (!mq()) return
+    if ((e.target as HTMLElement).closest('h3')) setOpen((o) => !o)
+  }
+  return { cls: open ? ' m-open' : '', onClick }
+}
+
+function ViewTools() {
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem('si01-hide-controls') === '1' } catch { return false } })
+  const rec = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    document.body.classList.toggle('hide-controls', hidden)
+    try { localStorage.setItem('si01-hide-controls', hidden ? '1' : '0') } catch { /* ignore */ }
+    const fire = () => window.dispatchEvent(new Event('resize'))
+    fire(); const t = setTimeout(fire, 280)
+    return () => clearTimeout(t)
+  }, [hidden])
+  useEffect(() => { if (rec.current) attachRecorder(rec.current, () => document.querySelector<HTMLCanvasElement>('.center canvas')) }, [])
+  return (
+    <div className="view-tools">
+      <button ref={rec} className="vt rec" type="button" />
+      <button className="vt hide" type="button" aria-pressed={hidden} aria-label={hidden ? 'Show controls' : 'Hide controls'} title={hidden ? 'Show controls' : 'Hide controls'} onClick={() => setHidden(!hidden)}>{hidden ? '▣' : '⛶'}</button>
     </div>
   )
 }
@@ -120,6 +156,12 @@ function About({ onClose }: { onClose: () => void }) {
       </div>
     </div>
   )
+}
+
+function CaFoot() {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (ref.current) wireCopy(ref.current) }, [])
+  return <div ref={ref} className="ca-slot" dangerouslySetInnerHTML={{ __html: `<style>${CA_CSS}</style>${caFooterHTML()}` }} />
 }
 
 export default function App() {
@@ -179,6 +221,7 @@ export default function App() {
         <DrivePad />
         <SimControls />
         <VirtualStick />
+        <ViewTools />
         <div className="overlay tools">
           <button className="primary" onClick={() => sim.exec('kick')}>Kick (K)</button>
           <button onClick={() => sim.exec('reset ball')}>Reset ball (R)</button>
@@ -198,6 +241,7 @@ export default function App() {
         <span className="spacer" />
         <span>kinematic simulation · ball: rigid-body physics</span>
       </div>
+      <CaFoot />
       {about && <About onClose={() => setAbout(false)} />}
     </div>
   )

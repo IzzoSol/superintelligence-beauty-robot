@@ -24,3 +24,5 @@ npm run build   # static site in dist/, deployed to GitHub Pages by .github/work
 
 ## License
 Apache-2.0. Copyright 2026 Israel Hicks (IzzoSol). See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+CA: F5eymT86pT8TEV81WbNviTX9RgyNTJ4jausUgfnipump

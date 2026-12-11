@@ -2954,5 +2954,36 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else scheduleInit();
 })();
 </script>
+<div class="ca-foot" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 10px;font-size:11px;color:#9fb0c4;background:#070b11;border-top:1px solid #1f2d40"><span>CA:</span><code style="font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10.5px;color:#d6e2f0;word-break:break-all">F5eymT86pT8TEV81WbNviTX9RgyNTJ4jausUgfnipump</code><button type="button" class="ca-copy" style="font:600 10.5px system-ui;color:#d9b545;background:transparent;border:1px solid #d9b54566;border-radius:6px;padding:2px 7px;cursor:pointer">Copy</button></div>
+<script>(function(){document.querySelectorAll('.ca-copy').forEach(function(b){b.addEventListener('click',function(){var t='F5eymT86pT8TEV81WbNviTX9RgyNTJ4jausUgfnipump';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()});b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)})})})();</script>
+<div id="tdTools" style="position:absolute;right:10px;top:10px;z-index:8;display:flex;gap:8px"><button type="button" id="tdRec" aria-label="Record video" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(8,12,20,.75);display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;font:600 12px ui-monospace,monospace"><i style="width:16px;height:16px;border-radius:50%;background:#e0242b;display:inline-block"></i></button></div>
+<script>
+(function(){
+  var btn=document.getElementById('tdRec'); if(!btn) return;
+  if (typeof MediaRecorder==='undefined' || !HTMLCanvasElement.prototype.captureStream){ btn.parentNode.hidden=true; return; }
+  var wrap=document.getElementById('stageWrap'); if(wrap && getComputedStyle(wrap).position==='static') wrap.style.position='relative';
+  if(wrap) wrap.appendChild(btn.parentNode);
+  var rec=null, chunks=[], t0=0, timer=0;
+  function idle(){ btn.innerHTML='<i style="width:16px;height:16px;border-radius:50%;background:#e0242b;display:inline-block"></i>'; }
+  function stamp(){ var d=new Date(),p=function(n){return String(n).padStart(2,'0')}; return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes()); }
+  function deliver(blob, ext){
+    var name='si01-'+stamp()+'.'+ext, file=new File([blob],name,{type:blob.type});
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file],title:name}).catch(function(){}); return; }
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  btn.addEventListener('click', function(){
+    if(rec && rec.state==='recording'){ rec.stop(); return; }
+    var c=wrap && wrap.querySelector('canvas'); if(!c) return;
+    var types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'], mime='';
+    for(var i=0;i<types.length;i++){ if(MediaRecorder.isTypeSupported(types[i])){ mime=types[i]; break; } }
+    var stream=c.captureStream(30); chunks=[];
+    try{ rec=new MediaRecorder(stream, mime?{mimeType:mime}:undefined); }catch(e){ return; }
+    rec.ondataavailable=function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop=function(){ clearInterval(timer); idle(); stream.getTracks().forEach(function(t){t.stop()}); var type=rec.mimeType||mime||'video/webm'; deliver(new Blob(chunks,{type:type}), type.indexOf('mp4')>=0?'mp4':'webm'); };
+    rec.start(250); t0=Date.now();
+    timer=setInterval(function(){ var s=Math.floor((Date.now()-t0)/1000); btn.innerHTML='<i style="width:10px;height:10px;border-radius:2px;background:#e0242b;display:inline-block"></i><span>'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'</span>'; btn.style.width='auto'; btn.style.padding='0 10px'; btn.style.borderRadius='22px'; },500);
+  });
+})();
+</script>
 </body>
 </html>

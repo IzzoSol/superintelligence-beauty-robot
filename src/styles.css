@@ -74,4 +74,43 @@ h3 { margin:0 0 6px; font-size:11px; letter-spacing:.08em; text-transform:upperc
   .simctl.collapsed > :not(.toggle):not(.mini) { display:none }
   .simctl.collapsed .mini { display:inline }
   .simctl.collapsed { left:auto; right:12px; bottom:64px }
+.view-tools { position:absolute; right:10px; top:10px; display:flex; gap:8px; z-index:6 }
+.vt { width:44px; height:44px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; gap:3px; font-size:18px; background:color-mix(in srgb,var(--panel) 85%,transparent); border:1px solid var(--line); color:var(--text) }
+.rec-dot { width:16px; height:16px; border-radius:50%; background:#e0242b; display:inline-block }
+.vt.rec.recording { width:auto; min-width:44px; padding:0 10px; border-radius:22px; font:600 12px ui-monospace,monospace }
+.vt.rec.recording .rec-dot { width:10px; height:10px; border-radius:2px }
+.ca-slot { grid-column:1/4 }
+.side, .right, .pad, .tools, header, .status { transition:transform .25s ease, opacity .25s ease }
+body.hide-controls .app { display:block; position:fixed; inset:0; height:100dvh }
+body.hide-controls .app > header, body.hide-controls .side, body.hide-controls .right, body.hide-controls .status, body.hide-controls .ca-slot, body.hide-controls .pad, body.hide-controls .tools, body.hide-controls .hint { display:none !important }
+body.hide-controls .center { position:fixed; inset:0; width:100vw; height:100dvh }
+@media (max-width:768px) {
+  body { overflow:auto }
+  .app { display:flex; flex-direction:column; height:auto; min-height:100% }
+  .app > header { order:0; height:44px; flex:none; overflow-x:auto; overflow-y:hidden; flex-wrap:nowrap; gap:8px; padding:0 8px; scrollbar-width:none; -webkit-overflow-scrolling:touch }
+  .app > header > * { flex:none; white-space:nowrap }
+  .title { max-width:46vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px }
+  .app > header button { min-height:32px; padding:4px 9px; font-size:12px }
+  .center { order:1; width:100%; height:60vh; height:60dvh; flex:none }
+  .side { order:2; border-right:0; border-top:1px solid var(--line); overflow:hidden; max-height:42px }
+  .right { order:3; border-left:0; display:contents }
+  .right .sec { order:3; border-top:1px solid var(--line); overflow:hidden; max-height:42px }
+  .console { order:4; border-top:1px solid var(--line); overflow:hidden; max-height:42px; min-height:0; flex:none }
+  .side.m-open, .right .sec.m-open, .console.m-open { max-height:none; overflow:auto }
+  .side > h3, .right h3:first-child, .console > h3 { cursor:pointer; padding:8px 4px; margin:0; min-height:40px; display:flex; align-items:center; justify-content:space-between }
+  .side > h3::after, .sec > h3:first-child::after, .console > h3::after { content:'▾'; color:var(--dim) }
+  .side.m-open > h3::after, .sec.m-open > h3:first-child::after, .console.m-open > h3::after { content:'▴' }
+  .console.m-open { min-height:260px }
+  .status { order:5; flex-wrap:wrap; gap:4px 12px; padding:6px 10px; font-size:11px }
+  .ca-slot { order:6 }
+  .hint { display:none }
+  .tools { top:auto; bottom:10px; right:10px; flex-direction:row; flex-wrap:wrap; justify-content:flex-end; max-width:58% }
+  .tools button { min-height:36px; font-size:12px; padding:4px 9px }
+  .pad { left:8px; bottom:8px; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,44px) }
+  .dof input[type=range] { height:32px }
+}
+body.hide-controls .simctl, body.hide-controls .vstick, body.hide-controls [class*="stick"] { display:none !important }
+@media (max-width:768px) {
+  .simctl { left:12px; right:12px; transform:none; bottom:auto; top:64px; max-width:none }
+  .tools { bottom:10px }
 }
