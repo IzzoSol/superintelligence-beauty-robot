@@ -1,36 +1,170 @@
 {
  "robot": "Super Intelligent Beauty (SI-01)",
- "note": "The CAD sheet fixes geometry and appearance. These are open builder decisions.",
+ "note": "The CAD sheet fixes geometry and appearance. These are open builder decisions. Recommended-build numbers come from the parts list (real supplier specs), matching docs/build-it.md. TBD marks anything not yet known. No prices are published.",
+ "source": "docs/build-it.md",
  "decisions": [
   {
    "decision": "Actuator sizing",
    "status": "NOT IN SHEET",
-   "detail": "No torque, speed or gearing figures. The leg-detail panel gives actuator housing envelopes to fit inside (hip actuator 40 × 110 × 40 mm, knee actuator 40 × 120 × 40 mm); arm servo envelopes in this viewer are design extrapolation. Motor and gearbox choice, and whether the 32 major DOF are all powered, are open. The recommended build picks the actuators listed in the table above; you can swap them."
+   "detail": "No torque, speed or gearing figures on the sheet. Recommended build: hip (6 DOF) 6 × CubeMars AK80-6 KV100, Ø98 × 38.5 mm, 6 N·m rated / 12 N·m peak, 48 V, fits the 40 × 110 × 40 mm hip envelope; knee (2 DOF) 2 × AK80-6 KV100, fits the 40 × 120 × 40 mm knee envelope; ankle (4 DOF) 4 × AK45-10 KV75, Ø53 × 43 mm, 2.5 / 7 N·m, 24 V, differential 2-DOF linkage still a design task; waist (3 DOF) 3 × AK70-10 KV100, 8.3 / 24.8 N·m; neck (3 DOF) 3 × AK45-10 KV75; shoulder (6 DOF) 6 × AK60-6 V1.1 KV140, 3 / 9 N·m; elbow (2 DOF) 2 × AK45-10 KV75; wrist (6 DOF) 6 × Waveshare ST3215, 2.94 N·m stall at 12 V; fingers 12 × DYNAMIXEL XL330-M288-T, 0.52 N·m stall, 5 V, tendon-driven. Suits slow walking and posing, not running. Continuous-torque margins: TBD, verify on hardware.",
+   "recommended_build": {
+    "hip": {
+     "part": "CubeMars AK80-6 KV100",
+     "qty": 6,
+     "size_mm": "Ø98 × 38.5",
+     "rated_torque_nm": 6,
+     "peak_torque_nm": 12,
+     "voltage_v": 48
+    },
+    "knee": {
+     "part": "CubeMars AK80-6 KV100",
+     "qty": 2
+    },
+    "ankle": {
+     "part": "CubeMars AK45-10 KV75",
+     "qty": 4,
+     "size_mm": "Ø53 × 43",
+     "rated_torque_nm": 2.5,
+     "peak_torque_nm": 7,
+     "voltage_v": 24
+    },
+    "waist": {
+     "part": "CubeMars AK70-10 KV100",
+     "qty": 3,
+     "rated_torque_nm": 8.3,
+     "peak_torque_nm": 24.8
+    },
+    "neck": {
+     "part": "CubeMars AK45-10 KV75",
+     "qty": 3
+    },
+    "shoulder": {
+     "part": "CubeMars AK60-6 V1.1 KV140",
+     "qty": 6,
+     "rated_torque_nm": 3,
+     "peak_torque_nm": 9
+    },
+    "elbow": {
+     "part": "CubeMars AK45-10 KV75",
+     "qty": 2
+    },
+    "wrist": {
+     "part": "Waveshare ST3215",
+     "qty": 6,
+     "stall_torque_nm": 2.94,
+     "voltage_v": 12
+    },
+    "fingers": {
+     "part": "DYNAMIXEL XL330-M288-T",
+     "qty": 12,
+     "stall_torque_nm": 0.52,
+     "voltage_v": 5,
+     "drive": "tendon-driven from palm and forearm"
+    }
+   },
+   "tbd": [
+    "continuous-torque margins (verify on hardware)",
+    "ankle differential 2-DOF linkage design"
+   ]
   },
   {
    "decision": "Materials",
    "status": "NOT IN SHEET",
-   "detail": "Finishes are named (navy shell, polished chrome legs and hands, gold-tone trim, porcelain face) but no structural material, wall thickness or fastener grade is specified. Shell, frame and joint materials are open. The recommended build picks the materials listed in the table above; you can swap them."
+   "detail": "Finishes are named but no structural material is specified. Recommended build: frames, struts and hip housings CNC 7075-T6 aluminium; light brackets and covers MJF PA12 nylon (±0.3 mm); high-load small inserts SLM 316L stainless; chrome shells (58 chrome parts) plating-grade ABS, then etch, electroless Ni, Cu, Ni and Cr, about 20–50 µm total; face and skull SLA resin with painted porcelain finish; fasteners 18-8 stainless socket heads (M1.6–M4); pins hardened steel dowels, Ø3–12 mm. Wall thicknesses and infill: TBD.",
+   "recommended_build": {
+    "structure": "CNC 7075-T6 aluminium",
+    "brackets_covers": "MJF PA12 nylon (±0.3 mm)",
+    "high_load_inserts": "SLM 316L stainless",
+    "chrome_shells": "plating-grade ABS + etch, electroless Ni, Cu, Ni, Cr (about 20–50 µm)",
+    "face_skull": "SLA resin, painted porcelain finish",
+    "fasteners": "18-8 stainless socket heads M1.6–M4",
+    "pins": "hardened steel dowels Ø3–12 mm"
+   },
+   "tbd": [
+    "wall thicknesses",
+    "infill"
+   ]
   },
   {
    "decision": "Power",
    "status": "NOT IN SHEET",
-   "detail": "No battery, voltage, capacity, runtime or charging spec, and no wiring / harness routing. Power architecture is entirely open. The recommended build picks the battery pack and power distribution listed in the table above; you can swap them."
+   "detail": "No battery, voltage, capacity, runtime or charging spec on the sheet. Recommended build: 48 V 20 Ah Li-ion 18650 13S6P pack (about 960 Wh) with built-in BMS and CAN, 214 × 180 × 149 mm, 4 kg; sized against torso_core (212 × 344 × 159 mm), which is 2 mm narrower than the pack, so check the fit. Charger 54.6 V, 5–10 A. Rails: 48 V for AK80/AK70/AK60; 48→24 V buck for AK45 joints; 48→12 V 10 A buck for ST3215; 48→5 V buck for logic and XL330. Main switch and E-stop: Studica Power Control Panel. Harness: 12–16 AWG silicone wire, XT60/XT90, CAN twisted pair, fuses. Runtime, peak current budget and harness routing: TBD.",
+   "recommended_build": {
+    "pack": "48 V 20 Ah Li-ion 18650 13S6P, BMS + CAN",
+    "energy_wh": 960,
+    "pack_size_mm": "214 × 180 × 149",
+    "pack_mass_kg": 4,
+    "charger": "54.6 V, 5–10 A",
+    "rails_v": [
+     48,
+     24,
+     12,
+     5
+    ],
+    "power_panel": "Studica Power Control Panel"
+   },
+   "tbd": [
+    "runtime",
+    "peak current budget",
+    "harness routing",
+    "pack fit in torso_core (2 mm narrower than the pack)"
+   ]
   },
   {
    "decision": "Mass",
    "status": "NOT IN SHEET",
-   "detail": "The sheet states no mass. The ~52 kg figure elsewhere in this viewer is a labelled PROPOSAL, not a sheet value — weigh your build from your own material and actuator choices. Swapping the recommended parts changes the mass."
+   "detail": "The sheet states no mass. The recommended parts add up to about 32 kg on the robot from their listed per-part masses, or about 35 kg with the outfit and mic prop; several masses are lot estimates. Breakdown: actuators about 10.9 kg; battery 4 kg; structure (CNC, MJF, SLM) about 7.5 kg; bearings about 3.3 kg; shells and face about 2.9 kg. The viewer's 52 kg is a labelled proposal, not a sheet value. Final mass: TBD, weigh the build.",
+   "recommended_build": {
+    "robot_kg_estimate": 32,
+    "with_outfit_and_mic_kg_estimate": 35,
+    "breakdown_kg": {
+     "actuators": 10.9,
+     "battery": 4,
+     "structure": 7.5,
+     "bearings": 3.3,
+     "shells_and_face": 2.9
+    }
+   },
+   "tbd": [
+    "final mass (weigh the build)"
+   ]
   },
   {
    "decision": "Control & electronics",
    "status": "NOT IN SHEET",
-   "detail": "No controller, sensors, encoders or software spec. Balance, gait and joint control strategy are open. The recommended build picks the compute, IMU and encoders listed in the table above; you can swap them."
+   "detail": "No controller, sensors, encoders or software spec on the sheet. Recommended build: NVIDIA Jetson Orin Nano Super Developer Kit (up to 67 TOPS, 8 GB); 2 × Waveshare USB-CAN-A to the CubeMars actuators; TTL serial bus for ST3215 and XL330 servos (XL330 bus adapter TBD); BNO085 9-axis IMU in the torso; AS5047P 14-bit output-side encoders; 2 × OV2735 USB cameras behind the eyes; 2 × INMP441 I2S mics. The Drive simulator uses a DAMP / STAND / MOVE mode model with velocity caps of 0.4 m/s and 0.8 rad/s; it is kinematic, not a balance controller. Balance and gait controller on hardware, CAN bitrate and IDs: TBD.",
+   "recommended_build": {
+    "compute": "NVIDIA Jetson Orin Nano Super Developer Kit (8 GB)",
+    "can_adapters": "2 × Waveshare USB-CAN-A",
+    "servo_bus": "TTL serial (XL330 bus adapter TBD)",
+    "imu": "BNO085",
+    "encoders": "AS5047P 14-bit",
+    "cameras": "2 × OV2735 USB",
+    "microphones": "2 × INMP441 I2S"
+   },
+   "tbd": [
+    "XL330 bus adapter",
+    "balance and gait controller on hardware",
+    "CAN bitrate and IDs"
+   ]
   },
   {
    "decision": "Tolerances & fits",
    "status": "NOT IN SHEET",
-   "detail": "Dimensions are scaled design values with no tolerance block. Bearing fits, backlash and print / machining tolerances are open. The recommended build parts do not settle them; the fits are still yours to choose."
+   "detail": "Dimensions are scaled design values with no tolerance block. From the sheet: knee pin Ø12 mm, leg pins Ø10–12 mm, finger knuckle pins Ø3 mm. Bearings: THK RB 5013 is 50 × 80 × 13 mm, and its 80 mm OD is wider than the 70 mm hip_joint part, so check the housing; SKF 7204 BEP is 20 × 47 × 14 mm, use a 12 mm bore bearing if the knee pin stays Ø12. MJF PA12 is ±0.3 mm; chrome mating surfaces need an allowance for the 20–50 µm plating stack. Shaft and housing fit classes, CNC tolerance block, gear backlash limits: TBD.",
+   "recommended_build": {
+    "knee_pin_mm": 12,
+    "leg_pins_mm": "10–12",
+    "finger_knuckle_pins_mm": 3,
+    "hip_bearing": "THK RB 5013, 50 × 80 × 13 mm (check against 70 mm hip_joint)",
+    "knee_bearing": "SKF 7204 BEP, 20 × 47 × 14 mm",
+    "mjf_tolerance_mm": 0.3
+   },
+   "tbd": [
+    "shaft and housing fit classes",
+    "CNC tolerance block",
+    "gear backlash limits"
+   ]
   }
  ]
 }

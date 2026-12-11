@@ -42,3 +42,36 @@ h3 { margin:0 0 6px; font-size:11px; letter-spacing:.08em; text-transform:upperc
 .modal .box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 22px; max-width:480px }
 .keys { display:flex; gap:4px; flex-wrap:wrap; font-size:11px }
 .tlk { font:11px ui-monospace,monospace; color:var(--dim) }
+/* Simulation control bar */
+.simctl { left:50%; bottom:12px; transform:translateX(-50%); flex-wrap:wrap; justify-content:center; max-width:calc(100% - 180px); padding:6px 8px; gap:6px; background:color-mix(in srgb,var(--panel) 88%,transparent); border:1px solid var(--line); border-radius:10px; backdrop-filter:blur(6px) }
+.simctl button { min-height:36px; padding:6px 12px; white-space:nowrap }
+.simctl button.on { box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 60%,transparent) }
+.simctl button:disabled { opacity:.5; cursor:default }
+.simctl .ctl { display:flex; flex-direction:column; gap:2px; font-size:11px; color:var(--dim); min-width:120px }
+.simctl .ctl b { color:var(--text); font-variant-numeric:tabular-nums }
+.simctl .ctl input[type=range] { width:100%; height:28px; accent-color:var(--accent); touch-action:none }
+.simctl .bridge { font-size:11px; color:var(--dim) }
+.simctl .bridge.connected { color:var(--ok) } .simctl .bridge.disconnected { color:var(--warn) }
+@media (max-width: 1100px) { .simctl { max-width:calc(100% - 24px); bottom:64px } }
+@media (max-width: 900px) {
+  body { overflow:auto }
+  .app { height:auto; min-height:100%; grid-template-columns:1fr; grid-template-rows:auto minmax(420px,70vh) auto auto 26px }
+  .app > header, .status { grid-column:1 / -1 }
+  .app > header { flex-wrap:wrap; height:auto; padding:6px 10px }
+  .side { border-right:0; border-top:1px solid var(--line); max-height:50vh }
+  .right { border-left:0; border-top:1px solid var(--line) }
+  .status { flex-wrap:wrap; height:auto; padding:4px 10px }
+  .hint { display:none }
+  .simctl { left:12px; right:12px; transform:none; bottom:64px; max-width:none }
+  .simctl button { min-height:44px; min-width:44px; font-size:14px }
+  .simctl .ctl { flex:1 1 140px }
+  .simctl .ctl input[type=range] { height:36px }
+}
+.simctl .toggle { display:none; min-width:36px; padding:4px 8px }
+.simctl .mini { display:none; font-size:12px; color:var(--dim) }
+@media (max-width: 900px) {
+  .simctl .toggle { display:inline-block; min-height:44px; min-width:44px }
+  .simctl.collapsed > :not(.toggle):not(.mini) { display:none }
+  .simctl.collapsed .mini { display:inline }
+  .simctl.collapsed { left:auto; right:12px; bottom:64px }
+}

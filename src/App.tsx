@@ -3,6 +3,8 @@ import { Viewport, viewOpts } from './view/Scene'
 import { sim } from './sim/sim'
 import { GROUPS } from './sim/joints'
 import { PRESET_NAMES } from './sim/poses'
+import { SimControls } from './SimControls'
+import { VirtualStick } from './VirtualStick'
 
 const useSim = () => { useSyncExternalStore(sim.subscribe, sim.getVersion) }
 
@@ -175,6 +177,8 @@ export default function App() {
         <Viewport light={light} />
         <div className="overlay hint">WASD / arrows drive · K kick · R reset ball · Space stop · click the robot to select a joint</div>
         <DrivePad />
+        <SimControls />
+        <VirtualStick />
         <div className="overlay tools">
           <button className="primary" onClick={() => sim.exec('kick')}>Kick (K)</button>
           <button onClick={() => sim.exec('reset ball')}>Reset ball (R)</button>

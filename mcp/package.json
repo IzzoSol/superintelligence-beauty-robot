@@ -5,8 +5,14 @@
   "license": "Apache-2.0",
   "type": "module",
   "main": "dist/server.js",
-  "bin": { "si01-mcp-server": "dist/server.js" },
-  "files": ["dist", "data", "README.md"],
+  "bin": {
+    "si01-mcp-server": "dist/server.js"
+  },
+  "files": [
+    "dist",
+    "data",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json && chmod +x dist/server.js",
     "start": "node dist/server.js",
@@ -14,10 +20,12 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "ws": "^8.23.2",
     "zod": "^3.25.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "@types/ws": "^8.18.2",
     "typescript": "^5.9.0"
   }
 }
