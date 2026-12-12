@@ -204,9 +204,9 @@ export default function App() {
       <header>
         <span className="title">Super Intelligent Beauty (SI-01)<small>Drive</small></span>
         <span className={'badge ' + sim.mode}>{sim.mode}</span>
-        <button onClick={() => sim.exec('stand')}>Stand</button>
-        <button onClick={() => sim.exec('balance')}>Balance</button>
-        <button onClick={() => sim.exec('damp')}>Damp</button>
+        <button className="mode-btn" onClick={() => sim.exec('stand')}>Stand</button>
+        <button className="mode-btn" onClick={() => sim.exec('balance')}>Balance</button>
+        <button className="mode-btn" onClick={() => sim.exec('damp')}>Damp</button>
         <span className="spacer" />
         <button onClick={() => { viewOpts.follow = !viewOpts.follow; force((n) => n + 1) }}>Follow cam: {viewOpts.follow ? 'on' : 'off'}</button>
         <button onClick={() => { viewOpts.com = !viewOpts.com; force((n) => n + 1) }}>COM marker: {viewOpts.com ? 'on' : 'off'}</button>
@@ -218,6 +218,12 @@ export default function App() {
         <Viewport light={light} />
         <div className="overlay hint">WASD / arrows drive · K kick · R reset ball · Space stop · click the robot to select a joint</div>
         <DrivePad />
+        <div className="overlay modes" role="toolbar" aria-label="Mode">
+          <button onClick={() => sim.exec('stand')}>Stand</button>
+          <button onClick={() => sim.exec('balance')}>Balance</button>
+          <button onClick={() => sim.exec('damp')}>Damp</button>
+          <button onClick={() => sim.exec('reset all')}>Reset</button>
+        </div>
         <SimControls />
         <VirtualStick />
         <ViewTools />
@@ -235,10 +241,10 @@ export default function App() {
       <div className="status">
         <b>Simulation only, no hardware connected</b>
         <span>action: {sim.describeAction()}</span>
-        <span>x {b.x.toFixed(2)} m · z {b.z.toFixed(2)} m · heading {((b.heading * 180) / Math.PI).toFixed(0)}°</span>
+        <span className="st-pos">x {b.x.toFixed(2)} m · z {b.z.toFixed(2)} m · heading {((b.heading * 180) / Math.PI).toFixed(0)}°</span>
         <span>v {sim.vx.toFixed(2)} m/s</span>
         <span className="spacer" />
-        <span>kinematic simulation · ball: rigid-body physics</span>
+        <span className="st-note">kinematic simulation · ball: rigid-body physics</span>
       </div>
       <CaFoot />
       {about && <About onClose={() => setAbout(false)} />}

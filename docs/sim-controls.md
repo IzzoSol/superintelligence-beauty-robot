@@ -32,8 +32,8 @@ Run is an addition, not a replacement. Turning it on raises the forward cap to 1
 
 ## D-pad and virtual stick
 
-- **D-pad** (bottom-left on desktop): hold ▲ forward, ▼ back, ◀ ▶ turn. Release stops.
-- **Virtual stick** (mobile): drag from center. `y` up = forward, `y` down = back; `x` right = turn right, `x` left = turn left. Deflection is proportional; release springs back to center and velocity goes to 0. The Kick button sits next to it.
+- **D-pad** (bottom-left, overlaid on the viewport): hold ▲ forward, ▼ back, ◀ ▶ turn. Release stops.
+- **Virtual stick** (mobile, overlaid bottom-right in the thumb zone): drag from center. `y` up = forward, `y` down = back; `x` right = turn right, `x` left = turn left. Deflection is proportional; release springs back to center and velocity goes to 0. The Kick button sits next to it in the strip below the viewport.
 - **Mapping** (one function, `setStick(x, y)`, shared by the stick, the MCP `sim_stick` tool and the bridge `stick` command):
 
 | Input | Maps to |

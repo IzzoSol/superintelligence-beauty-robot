@@ -130,3 +130,18 @@ body.hide-controls .app .center > div:first-child { height:100dvh !important; fl
 body.hide-controls .vkick, body.hide-controls .view-tools { display:flex !important }
 body.hide-controls .vkick { display:none !important }
 body.hide-controls .view-tools { position:fixed; right:10px; top:calc(var(--nav, 0px) + 10px); z-index:20 }
+
+/* Mobile drive pattern: full-screen-ish robot view, joystick in the bottom-right thumb zone,
+   D-pad bottom-left, big mode buttons overlaid on the left edge, status as one compact line.
+   Panels / console / joints stay in the flow below and hide behind the single hide toggle. */
+.modes { display:none }
+@media (max-width:768px) {
+  .app > header .mode-btn { display:none }
+  .app > header button { min-height:44px; min-width:44px; font-size:13px }
+  .modes { display:flex; flex-direction:column; gap:8px; left:8px; top:28dvh; transform:translateY(-50%); z-index:5 }
+  .modes button { min-height:44px; min-width:64px; font-size:13px; font-weight:600; background:color-mix(in srgb,var(--panel) 88%,transparent); backdrop-filter:blur(6px) }
+  .center .vstick { position:absolute; left:auto; right:12px; top:calc(56dvh - 128px); bottom:auto; order:0; margin:0; z-index:5 }
+  .pad { top:calc(56dvh - 100px); bottom:auto; z-index:5 }
+  .status { flex-wrap:nowrap; overflow:hidden; gap:8px }
+  .status .st-pos, .status .st-note, .status .spacer { display:none }
+}
