@@ -17,7 +17,7 @@ cd superintelligence-beauty-robot/mcp
 npm install
 npm run build
 npm start          # stdio server; hosts the sim bridge on ws://localhost:8765
-npm test           # stdio client test for the data tools
+npm test           # stdio client test: data tools + live bridge test (fake drive page)
 ```
 
 ## Client config (Claude Desktop / Cursor)

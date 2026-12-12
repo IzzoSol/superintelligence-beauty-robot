@@ -1,7 +1,7 @@
 // Local bridge: only active with ?bridge=1. The page connects as a WebSocket client to the
 // MCP server on ws://localhost:8765, accepts JSON commands and replies with state.
 // Dead-man: if no command arrives for 2 s while the bridge is driving, velocity goes to 0.
-import { action, activeCap, ctl, pause, reset, setSpeed, setTurn, start, stop, RUN_MAX_VX } from './simControl'
+import { action, activeCap, ctl, pause, reset, setRun, setSpeed, setTurn, start, stop, MAX_YAW, RUN_MAX_VX } from './simControl'
 import { releaseStick, setStick, stick } from './stick'
 import { createDriveApi } from './driveApi'
 import { sim } from '../sim/sim'
@@ -13,14 +13,23 @@ const api = createDriveApi(sim)
 export const BRIDGE_URL = 'ws://localhost:8765'
 export const DEAD_MAN_MS = 2000
 
+// Verbs sim.exec accepts (see src/sim/sim.ts run1 + help text). The bridge validates
+// play_sequence scripts against this list because exec swallows bad verbs silently.
+const SEQ_VERBS = ['help', 'run', 'runmode', 'pose', 'joint', 'joints', 'walk', 'turn', 'kick', 'stop', 'stand', 'balance', 'damp', 'wait', 'key', 'play', 'pause', 'loop', 'timeline', 'reset', 'state']
+
 type Msg = { id?: unknown; cmd?: string; vx?: number; vy?: number; vyaw?: number; x?: number; y?: number; duration_ms?: number; duration_s?: number; name?: string; action?: string; mode?: string; joints?: Record<string, number>; script?: string; side?: string }
 let stickTimer: ReturnType<typeof setTimeout> | undefined
 let velTimer: ReturnType<typeof setTimeout> | undefined
 
 /** Drive state for bridge replies: the documented get_state shape (state-schema.json) plus the
- *  live control fields (running / paused / run / speedCap / commanded) the sim tools report. */
+ *  live control fields (running / paused / run / speedCap / commanded) the sim tools report.
+ *  `commanded` is the velocity currently being asked for: the stick deflection while the
+ *  stick is held, otherwise the control-bar speed/turn setting. */
 function fullState() {
-  return { ...api.getState(), running: ctl.running, paused: ctl.paused, run: ctl.run, speedCap: activeCap(), commanded: { vx: ctl.speed, vyaw: ctl.turn } }
+  const commanded = (stick.x !== 0 || stick.y !== 0)
+    ? { vx: stick.y * activeCap(), vyaw: -stick.x * MAX_YAW }
+    : { vx: ctl.speed, vyaw: ctl.turn }
+  return { ...api.getState(), running: ctl.running, paused: ctl.paused, run: ctl.run, speedCap: activeCap(), commanded }
 }
 
 export function bridgeRequested() {
@@ -51,7 +60,17 @@ export function installBridge(onStatus?: (s: 'connecting' | 'connected' | 'disco
       case 'set_mode': api.setMode(String(m.mode ?? '').toLowerCase() as 'damp' | 'stand' | 'balance'); break
       case 'set_joints': api.setJoints(m.joints ?? {}, Number(m.duration_s ?? 0.8)); break
       case 'set_pose': api.setPose(String(m.name ?? '')); break
-      case 'play_sequence': api.playSequence(String(m.script ?? '')); break
+      case 'play_sequence': {
+        // sim.exec swallows a bad verb per part (logs it to the console only), so a
+        // script with an unknown command would otherwise report ok:true. Validate the
+        // verbs here — the same list sim.exec accepts — so the caller gets the error.
+        for (const part of String(m.script ?? '').split(';')) {
+          const verb = part.trim().split(/\s+/)[0]?.toLowerCase()
+          if (verb && !SEQ_VERBS.includes(verb)) throw new Error(`unknown command "${verb}" (try \`help\`)`)
+        }
+        api.playSequence(String(m.script ?? ''))
+        break
+      }
       case 'kick': api.kick(m.side === 'left' ? 'left' : 'right'); break
       case 'reset_ball': api.resetBall(); break
       case 'set_velocity': {
@@ -79,7 +98,16 @@ export function installBridge(onStatus?: (s: 'connecting' | 'connected' | 'disco
         if (driving && Number.isFinite(dur) && dur > 0) stickTimer = setTimeout(() => { releaseStick(); driving = false }, Math.min(dur, 10000))
         break
       }
-      case 'action': action(String(m.name ?? m.action ?? '')); break
+      case 'action': {
+        // 'runmode on/off' must go through the control layer (setRun), not just sim.exec:
+        // sim.exec only flips the sim's own run flag, while the speed cap lives in the
+        // controls (ctl.run). Without this, sim_set_run reports ok but the cap stays 0.4.
+        const n = String(m.name ?? m.action ?? '').trim().toLowerCase()
+        if (n === 'runmode on') setRun(true)
+        else if (n === 'runmode off') setRun(false)
+        else action(String(m.name ?? m.action ?? ''))
+        break
+      }
       case 'status': case 'get_state': break
       default: throw new Error(`unknown cmd "${m.cmd}"`)
     }

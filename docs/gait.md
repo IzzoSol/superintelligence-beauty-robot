@@ -38,10 +38,10 @@ The console command `run <m>` walks a distance at the run cap (requires run mode
 | Leg IK | two-bone, thigh 0.355 m, shin 0.307 m, ankle height 0.178 m |
 
 ## Kick
-1.8 s: weight shift onto the plant leg (5.5 cm sway) → lift → wind-up (hip −30°, knee 95°) → constant-speed strike to hip 24°, knee 12° → follow-through → recover. Arms spread and counter-swing for balance.
+1.8 s: weight shift onto the plant leg (5.5 cm sway) → lift → wind-up (hip −30°, knee 95°) → constant-speed strike to hip 24°, knee 12° → follow-through (hip 62°, knee 6°) → recover. Arms spread and counter-swing for balance. The kick waits until any walk has settled (speed and gait weight near zero) before starting.
 
 ## Dead-man auto-stop
-Velocity commands that arrive through the local bridge (`?bridge=1`, used by the MCP server) stop automatically **2 s after the last velocity command**. Send `set_velocity` repeatedly to keep moving, or `stop` to halt at once.
+Velocity commands that arrive through the local bridge (`?bridge=1`, used by the MCP server) stop automatically **2 s after the last bridge command** (any command other than `status` / `get_state`). Send `set_velocity` repeatedly to keep moving, or `stop` to halt at once.
 
 ## Values in gait.json
 Machine-readable: [`/api/gait.json`](https://izzosol.github.io/superintelligence-beauty-robot/api/gait.json). All values come from the drive simulation code.

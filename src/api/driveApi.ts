@@ -20,6 +20,7 @@ export function createDriveApi(sim: Sim) {
         mode: sim.mode, action: sim.describeAction(),
         base: { x: sim.base.x, z: sim.base.z, heading: sim.base.heading },
         velocity: { vx: sim.vx, vyaw: sim.vyaw },
+        expression: sim.expression,
         joints, units: { angle: 'rad', distance: 'm' }, simulation: true,
         timeline: { keys: sim.timeline.keys.length, playing: sim.timeline.playing },
       }
@@ -62,6 +63,9 @@ export function createDriveApi(sim: Sim) {
     /** Commands as a console script, e.g. "walk 1; turn left 90; kick". */
     playSequence(script: string) { sim.exec(script); return { queued: script } },
     kick(side: 'left' | 'right' = 'right') { sim.doKick(side === 'left' ? 'L' : 'R'); return { kick: side } },
+    /** Face expression: neutral | singing | smirk | shout. Returns the recorded expression;
+     *  the visible face morph applies once the view wires sim.hooks.setExpression. */
+    setExpression(name: string) { sim.setExpression(name); return { expression: sim.expression } },
     resetBall() { sim.hooks.resetBall?.(); return { ok: true } },
     stop() { sim.holdUntil = 0; sim.stop(); return { ok: true } },
     exec(line: string) { sim.exec(line) },

@@ -4,6 +4,7 @@ import { sim } from './sim/sim'
 import { GROUPS } from './sim/joints'
 import { PRESET_NAMES } from './sim/poses'
 import { SimControls } from './SimControls'
+import { ctl, ctlSubscribe, ctlVersion, pause, start } from './api/simControl'
 import { VirtualStick } from './VirtualStick'
 import { attachRecorder } from './recorder'
 import { CA_CSS, caFooterHTML, wireCopy } from './caFooter'
@@ -111,7 +112,15 @@ function useAccordion() {
 }
 
 function ViewTools() {
-  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem('si01-hide-controls') === '1' } catch { return false } })
+  // Menlo pattern: on a phone the robot is full-screen first — controls start
+  // hidden unless the user already saved an explicit choice.
+  const [hidden, setHidden] = useState(() => {
+    try {
+      const saved = localStorage.getItem('si01-hide-controls')
+      if (saved !== null) return saved === '1'
+    } catch { /* ignore */ }
+    try { return window.matchMedia('(max-width:768px)').matches } catch { return false }
+  })
   const rec = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     document.body.classList.toggle('hide-controls', hidden)
@@ -126,6 +135,23 @@ function ViewTools() {
       <button ref={rec} className="vt rec" type="button" />
       <button className="vt hide" type="button" aria-pressed={hidden} aria-label={hidden ? 'Show controls' : 'Hide controls'} title={hidden ? 'Show controls' : 'Hide controls'} onClick={() => setHidden(!hidden)}>{hidden ? '▣ Show' : '⛶ Hide'}</button>
     </div>
+  )
+}
+
+/** Mobile full-screen HUD (Menlo pattern): only a Start/Pause button and one short
+ * status line overlaid on the robot, shown while controls are hidden on a phone.
+ * The stick (thumb zone, bottom-right) and Kick FAB (bottom-left) are the
+ * VirtualStick pieces, un-hidden for this mode in styles.css; the big mode
+ * buttons stay overlaid on the left edge via .modes. */
+function MobileHud() {
+  useSim()
+  useSyncExternalStore(ctlSubscribe, ctlVersion)
+  const running = ctl.running && !ctl.paused
+  return (
+    <>
+      <div className="overlay mobile-hud-status">{sim.mode} · {ctl.speed.toFixed(2)} m/s</div>
+      <button type="button" className="mobile-hud-start primary" onClick={() => (running ? pause() : start())}>{running ? '❚❚ Pause' : '▶ Start'}</button>
+    </>
   )
 }
 
@@ -227,8 +253,8 @@ export default function App() {
         <SimControls />
         <VirtualStick />
         <ViewTools />
+        <MobileHud />
         <div className="overlay tools">
-          <button className="primary" onClick={() => sim.exec('kick')}>Kick (K)</button>
           <button onClick={() => sim.exec('reset ball')}>Reset ball (R)</button>
           <button onClick={() => sim.exec('stop')}>Stop</button>
           <button onClick={() => sim.exec('reset all')}>Reset all</button>

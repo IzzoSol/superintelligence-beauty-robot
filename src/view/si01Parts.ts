@@ -77,11 +77,46 @@ function flagTexture(){
   t.anisotropy = 4;
   return t;
 }
-/* subtle porcelain mottling: warm/cool blotches + roughness variation, applied to the face only */
+/* subtle porcelain mottling: warm/cool blotches + roughness variation, applied to the face only.
+   The map is layered: base porcelain, then the projected face shading (blush, eye crease,
+   lip-line tint, nose shadow — drawn in head-UV space), then the mottling blotches on top.
+   Head-UV map for three.js SphereGeometry: u=0.25 is +z (the face front), v=0 top, v=1 bottom.
+   On the 256px canvas: eyes ≈ (45/83, 123) · cheeks ≈ (41/87, 146) · mouth (64, 174) · nose (64, 128–148). */
 function skinMaps(){
   var c = document.createElement('canvas'); c.width = 256; c.height = 256;
   var g = c.getContext('2d');
   g.fillStyle = '#f6e2cf'; g.fillRect(0, 0, 256, 256);
+  // soft elliptical wash: radial gradient faded to transparent porcelain at the edge
+  function blob(cx, cy, rx, ry, color){
+    g.save();
+    g.translate(cx, cy); g.scale(rx, ry);
+    var grad = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    grad.addColorStop(0, color);
+    grad.addColorStop(1, 'rgba(246,226,207,0)');
+    g.fillStyle = grad;
+    g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+  // cheek blush — soft rose washes just below the cheek apples (the cheek
+  // geometry sits at canvas y≈146 and covers anything drawn there, so the
+  // wash is centred a little lower, peeking out under the cheekbones)
+  blob(36, 162, 17, 11, 'rgba(214,118,106,0.75)');
+  blob(92, 162, 17, 11, 'rgba(214,118,106,0.75)');
+  // eye crease — soft shadow above each eye + a faint crease arc
+  blob(45, 111, 17, 7, 'rgba(185,130,112,0.45)');
+  blob(83, 111, 17, 7, 'rgba(185,130,112,0.45)');
+  g.strokeStyle = 'rgba(120,70,50,0.42)'; g.lineWidth = 2.5; g.lineCap = 'round';
+  [45, 83].forEach(function(ex){
+    g.beginPath(); g.arc(ex, 129, 15, Math.PI * 1.18, Math.PI * 1.82); g.stroke();
+  });
+  // lip-line tint — soft rose wash around the mouth, slightly larger than the lip geometry
+  blob(64, 174, 21, 10, 'rgba(198,128,120,0.55)');
+  g.strokeStyle = 'rgba(150,80,75,0.40)'; g.lineWidth = 2; g.lineCap = 'round';
+  g.beginPath(); g.ellipse(64, 174, 17, 7, 0, 0, Math.PI * 2); g.stroke();
+  // nose shading — faint shadow down each side of the nose bridge, soft tip shadow
+  blob(56, 138, 4, 14, 'rgba(196,152,132,0.40)');
+  blob(72, 138, 4, 14, 'rgba(196,152,132,0.40)');
+  blob(64, 152, 7, 5, 'rgba(196,152,132,0.30)');
   var tones = ['#f3d9c2', '#f9e8d8', '#efcfb8', '#f6e2cf'];
   for (var i = 0; i < 90; i++){
     g.fillStyle = tones[i % tones.length];
@@ -274,7 +309,7 @@ var haloMesh = null;
     var knot = sph(0.011, MAT.gold, s * 0.121, 0.004, 0.02);
     braid.add(knot);
   });
-  addPart('head','Gold cap braid','Braided gold-tone cord','Cord Ø 0.8 cm · ring Ø 25.6 cm',
+  addPart('head','Gold cap braid','Braided gold-tone cord','Cord Ø 0.8 cm · ring Ø 21 cm',
     'Gold braid band ringing the cap above the visor, knotted at both sides.',
     braid, V(0, 1.640, -0.004), V(0, 0.13, 0.36));
 
@@ -636,25 +671,41 @@ function buildArm(s){
   fingerX.forEach(function(fx, fi){
     var fname = fingerNames[fi];
     var segLens = [0.032, 0.026, 0.02];
-    var y = 0;
+    var fScale = fingerScale[fi];
+    // knuckle chain: each segment pivots at its own knuckle (group origin = knuckle,
+    // mesh offset -len/2 inside the group) and curls toward the palm (+z, the stud side).
+    // The per-segment curl increments (0.16 + si*0.1) accumulate down the chain, and each
+    // segment length is scaled by fingerScale so centres and meshes agree (no pinky
+    // overlap / middle-finger gaps). The next knuckle sits at the previous tip.
+    var kx = s * 0.306 + fx, ky = 0.758, kz = 0.052;
+    var phi = 0;
     segLens.forEach(function(len, si){
+      var sLen = len * fScale;
+      phi -= (0.16 + si * 0.1);
       var seg = grp();
-      var segMesh = cyl(0.0095 - si * 0.0012, 0.0088 - si * 0.0012, len, MAT.chrome, 0, 0, 0, { seg:14 });
+      var segMesh = cyl(0.0095 - si * 0.0012, 0.0088 - si * 0.0012, sLen, MAT.chrome, 0, -sLen / 2, 0, { seg:14 });
       // Gold knuckle ring at every joint, not just the proximal one.
-      var knuckle = sph(0.0095 - si * 0.001, MAT.gold, 0, len / 2, 0);
+      var knuckle = sph(0.0095 - si * 0.001, MAT.gold, 0, 0, 0);
       add(seg, segMesh, knuckle);
-      seg.rotation.x = 0.16 + si * 0.12;
+      if (si === 2){
+        // fingertip screw promised by the spec (detail pass): small gold pin at the distal tip
+        var screw = cyl(0.0035, 0.0035, 0.004, MAT.gold, 0, -sLen - 0.001, 0, { seg:12 });
+        seg.add(screw);
+      }
+      seg.rotation.x = phi;
       var isSpec = !!segDimsSpec[fname];
       addPart(asm, sideName + ' ' + fname.toLowerCase() + ' finger ' + segNames[si] + ' segment',
         'Polished chrome',
-        isSpec ? segDimsSpec[fname][si] : 'L ' + Math.round(len * 1000 * fingerScale[fi]) + ' mm segment',
+        isSpec ? segDimsSpec[fname][si] : 'L ' + Math.round(sLen * 1000) + ' mm segment',
         fname + ' finger ' + segNames[si] + ' segment — one of 14 finger segments per hand on spec sheet v2 (MCP/PIP/DIP joints, MCP 0–90° +15° spread, 20° extension).',
         seg,
-        V(s * 0.306 + fx, 0.758 + (y - len / 2) * fingerScale[fi], 0.052 + si * 0.004),
+        V(kx, ky, kz),
         V(s * (0.6 + si * 0.09), -0.2 - si * 0.09 - fi * 0.02, 0.2 + fi * 0.05),
         { source: isSpec ? 'spec' : 'proposal',
           joint:'Finger MCP/PIP/DIP — MCP 0–90° (+15° spread, 20° ext), spec sheet v2' });
-      y -= len;
+      // advance the chain to the next knuckle (tip of this segment, after its curl)
+      ky -= sLen * Math.cos(phi);
+      kz -= sLen * Math.sin(phi);
     });
   });
   /* thumb: 2 segments */
@@ -780,6 +831,15 @@ function buildLeg(s){
 }
 buildLeg(1);
 buildLeg(-1);
+
+  // Screenshot / verification aid only (no UI or sim wiring): ?expression=<name>
+  // on the page URL applies that expression blend state at build time so the
+  // four states can be rendered. The Drive/sim wiring (other lanes) calls
+  // setExpression() directly; this hook only fires when the param is present.
+  try {
+    var _expr = new URLSearchParams(location.search).get('expression');
+    if (_expr) setExpression(_expr);
+  } catch (e) { /* non-browser context */ }
 
   return PARTS
 }

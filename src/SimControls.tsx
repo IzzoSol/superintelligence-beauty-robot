@@ -32,7 +32,7 @@ export function SimControls() {
       <button onClick={() => action('wave')}>Wave</button>
       <button onClick={() => action('kick')}>Kick</button>
       <button className={ctl.run ? 'on' : ''} onClick={() => setRun(!ctl.run)} aria-pressed={ctl.run} title={ctl.run ? 'Run mode on: speed cap 1.6 m/s, running gait' : 'Run mode off: speed cap 0.4 m/s, walking gait'}>Run</button>
-      {bridge && <span className={'bridge ' + bridge} title="Local MCP bridge (ws://localhost:8765)">bridge: {bridge}</span>}
+      {bridge === 'connected' && <span className={'bridge ' + bridge} title="Local MCP bridge (ws://localhost:8765)">bridge: {bridge}</span>}
     </div>
   )
 }

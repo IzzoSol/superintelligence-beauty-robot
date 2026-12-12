@@ -1,12 +1,12 @@
 # CHANGELOG
 
-All changes are on `main` (2026-12-11, UTC). The site deploys to GitHub Pages on every push to `main`.
+All changes are on `main`. The site deploys to GitHub Pages on every push to `main`. Times are UTC.
 
-## Finish pass — face, run, joints, mobile, intro, MCP (2026-12-11)
+## Finish pass — face, run, joints, mobile, intro, MCP (`21bb776`, 2026-12-12 00:02 UTC)
 
 Live on main with this pass. Izzo's direction: push everything live — live is main.
 
-- **Face / likeness** — narrower oval head (skull 0.82 / 1.12 / 0.93), slimmer neck, eyes set lower, cap lowered so it does not cover the brow, glossy black hair `#0b0b0f` with clearcoat, porcelain with clearcoat + subtle mottling (face only), eagle badge rebuilt (flatter wings, star-in-circle above, shield on the chest, laurel below, scale 1.2), knee rebuilt as a smooth mechanical joint (distinct radii, gold race rings), boot foot replaced by an extruded side profile (toe taper, arch dip, heel slope), slimmer hands.
+- **Face / likeness** — narrower oval head (skull 0.82 / 1.12 / 0.93, was 0.86 / 1.1 / 0.95), slimmer neck (Ø 0.027 / 0.031, was 0.03 / 0.034), eyes set lower (1.558 → 1.551), cap lowered so it does not cover the brow (crown 1.678 → 1.666, visor 1.638 → 1.626), glossy black hair `#0b0b0f` with clearcoat, porcelain with clearcoat + subtle mottling (face only), eagle badge rebuilt (flatter wings, star-in-circle above, shield on the chest, laurel below, scale 1.45 → 1.2, 7 cm → 6 cm wide), knee rebuilt as a smooth mechanical joint (ball r 0.05, hinge r 0.055, gold race rings, slim pivot caps — no coincident radii, which was the torn/lumpy look), boot foot replaced by an extruded side profile (toe taper, arch dip, heel slope), slimmer hands (palm 0.056 → 0.052).
 - **Run mode** — real running gait: 1.6 m/s cap, lift 12 cm, cadence to 2.45 Hz, arms pumping ±48°, elbows bent 56°, 10° forward lean, flight bounce. Run toggle in the control bar, `runmode on|off` in the console, `run <m>`, `sim_set_run` over MCP. Walk / stand / balance unchanged; dead-man and clamps still apply.
 - **Joint polish** — run blend ramps over ~0.25 s, gait phase kept when the gait stops (no leg snap on restart), chrome reads correctly in the intro (environment intensity 0.85, chrome env-map clamp lifted to 1.0).
 - **Mobile Drive** — header wraps so Stand / Balance / Damp / Follow cam / COM marker are all visible without horizontal scrolling; no sideways scroll; hide button is now a labelled pill (`⛶ Hide` / `▣ Show`) and stays above the full-screen canvas. Layout pattern: joystick overlaid bottom-right in the thumb zone, D-pad bottom-left, big Stand / Balance / Damp / Reset buttons overlaid on the viewport's left edge (the header mode buttons hide on mobile), status as one compact line — panels, console and joints stay in the flow below and hide behind the single hide toggle.
@@ -28,3 +28,14 @@ Live on main with this pass. Izzo's direction: push everything live — live is 
 - `6132cc9` — Shell: cinematic intro, landing with Teardown/Drive module buttons, nav + made by Izzo credit, MCP/API page; darker glossy hair (22:41)
 - `87698ff` — Site scaffold: drive app, teardown with Build It, public API data, docs, Pages workflow (22:35)
 - `bf75f09` — init (22:27)
+
+## Unreleased — docs lane (`sibr-lane-docs`, on top of `21bb776`)
+
+Docs verification + completion only; no code changed.
+
+- **Target face image** — the reference face close-up now ships in the repo as `docs/reference/si01-target-face.jpg` (680×688 JPEG) and is embedded in `docs/reference/si01-target-face.md`. The detail sheet is still a second source image not yet copied into the repo.
+- **Mass budget corrected** — the five listed mass categories sum to ~28.6 kg, not ~32 kg; the ~32 kg robot total now reads as an estimate with ~3.4 kg unallocated, and the docs now say plainly that no per-part masses are listed anywhere (the parts table is TBD throughout except the 4 kg battery pack). Same correction in `docs/decisions.md`. The identical wording still stands in `public/api/decisions.json`, `docs/build-it.md` and the teardown viewer — those were not this lane's files.
+- **README** — intro description corrected (five timed shots over ~9.8 s; no assembly animation, no "fast on mobile" claim), full module inventory verified against the actual trees (`src/`, `mcp/`, `drive/`, `public/`, `shots/`), `window.si01` programmatic API and bridge port override documented, record button described as share-or-download.
+- **Sim-controls doc** — joint panel corrected (fingers are visual parts, not driven DOFs — the 32 DOF are neck, waist, shoulders, elbows, wrists, hips, knees, ankles), header toggles / record / hide / DAMP slump pose / 20 m walk-run-turn limit / `window.si01` documented, dead-man wording corrected to "last bridge command (other than status/get_state)".
+- **Gait doc** — kick follow-through values added (hip 62°, knee 6° at 1.3 s).
+- **Concept drop** — face-image status updated to shipped.

@@ -43,16 +43,27 @@ export const STEP_LIFT = 0.07
 export const RUN_STEP_LIFT = 0.12
 export const WALK_MAX_VX = 0.4
 export const RUN_MAX_VX = 1.6
+/** Run stance fraction of the cycle: below 0.5 both feet are airborne for part of each
+ *  cycle (the flight phase that makes a run a run, not a fast walk). Blends 0.5 -> 0.42 by runW. */
+export const WALK_STANCE_FRACTION = 0.5
+export const RUN_STANCE_FRACTION = 0.42
 /** Cadence (leg cycles / s). Walk: 1.0 Hz at rest rising to 1.45 Hz at 0.4 m/s. Run: 1.9 Hz rising to 2.45 Hz at 1.6 m/s. */
 export const cadence = (speed: number, run = false) =>
   run ? 1.9 + 0.55 * Math.min(1, Math.abs(speed) / RUN_MAX_VX)
       : 1.0 + 0.45 * Math.min(1, Math.abs(speed) / WALK_MAX_VX)
 
-function foot(p: number, S: number, H: number) {
+function foot(p: number, S: number, H: number, stanceFrac = 0.5) {
   p = p - Math.floor(p)
-  if (p < 0.5) return { fz: S / 2 - S * (p / 0.5), lift: 0, u: 0 }
-  const u = (p - 0.5) / 0.5
-  return { fz: -S / 2 + S * (0.5 - 0.5 * Math.cos(Math.PI * u)), lift: H * Math.sin(Math.PI * u), u }
+  // C1 foot trajectory: the stance sweep is a smoothstep (foot velocity eases to zero at
+  // touchdown and liftoff instead of jumping) and the swing lift is sin^2 (zero lift rate at
+  // liftoff/touchdown, peak mid-swing). The old linear stance + sin lift had a velocity jump
+  // at the boundary that whipped the knee ~13 deg in a single frame at run speed.
+  if (p < stanceFrac) {
+    const t = p / stanceFrac
+    return { fz: S / 2 - S * (3 * t * t - 2 * t * t * t), lift: 0, u: 0 }
+  }
+  const u = (p - stanceFrac) / (1 - stanceFrac)
+  return { fz: -S / 2 + S * (0.5 - 0.5 * Math.cos(Math.PI * u)), lift: H * (0.5 - 0.5 * Math.cos(2 * Math.PI * u)), u }
 }
 
 /** Procedural walk. phase 0..1 is the left foot's phase; vx the forward speed (m/s); w the 0..1 gait weight.
@@ -66,13 +77,23 @@ export function gaitFrame(phase: number, vx: number, w: number, turnRate: number
   const dofs: Record<string, number> = {}
   const add: Record<string, number> = {}
   const sx = 0.036 * w * Math.sin(2 * Math.PI * phase) // pelvis moves over the stance foot (left stance for phase 0..0.5)
-  const crouch = (0.02 + 0.015 * runW) * w
-  const bob = -0.01 * w * Math.cos(4 * Math.PI * phase)
-  const bounce = 0.025 * runW * w * (0.5 - 0.5 * Math.cos(4 * Math.PI * phase)) // airborne bounce, twice per cycle
+  // Run crouch is deliberately deep: at run speeds the old 0.035 m crouch let the stance leg
+  // reach full extension (hip-to-ankle distance at the IK limit), where the knee angle goes
+  // singular and pops ~13 deg in a single frame. 0.06 m keeps the knee flexed >= ~20 deg even
+  // at touchdown, when the pelvis is still high from the flight bounce and the foot is at full
+  // forward reach. Walk crouch stays 0.02 m.
+  const crouch = (0.02 + 0.04 * runW) * w
+  // Walk bob fades out as the run takes over: in a run the pelvis motion is the flight bounce,
+  // and the old walk bob (peaking mid-stance) cancelled the bounce almost exactly, flattening dy.
+  const bob = -0.01 * w * Math.cos(4 * Math.PI * phase) * (1 - 0.8 * runW)
+  // Flight-aligned bounce: peaks mid-flight (phase ~0.46 / ~0.96, the middle of the both-feet-
+  // airborne windows) instead of mid-stance, so the pelvis rises while she is actually airborne.
+  const bounce = 0.03 * runW * w * (0.5 + 0.5 * Math.cos(4 * Math.PI * (phase - 0.46)))
   const dy = -crouch + bob + bounce
   const hipH = HIP_Z + dy
-  const L = foot(phase, S, H)
-  const R = foot(phase + 0.5, S, H)
+  const stanceFrac = WALK_STANCE_FRACTION + (RUN_STANCE_FRACTION - WALK_STANCE_FRACTION) * runW
+  const L = foot(phase, S, H, stanceFrac)
+  const R = foot(phase + 0.5, S, H, stanceFrac)
   legDofs('L', L.fz, L.lift, hipH, -sx, 8 * Math.sin(Math.PI * L.u) * w, dofs)
   legDofs('R', R.fz, R.lift, hipH, sx, 8 * Math.sin(Math.PI * R.u) * w, dofs)
   const n = Math.cos(2 * Math.PI * phase) // +1 when the left foot is furthest forward

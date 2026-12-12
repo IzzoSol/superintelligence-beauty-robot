@@ -2,6 +2,7 @@
 import { sim } from '../sim/sim'
 import { PRESET_NAMES } from '../sim/poses'
 import { RUN_MAX_VX } from '../sim/gait'
+import { EXPRESSION_NAMES } from '../sim/sim'
 
 export const MAX_VX = 0.4 // walk cap; run cap is RUN_MAX_VX (1.6 m/s) while run mode is on
 export { RUN_MAX_VX }
@@ -71,14 +72,22 @@ export function reset() {
   changed()
 }
 
-export const ACTIONS = ['wave', 'kick', 'kick left', 'kick right', 'sit', 'bow', 'stand', 'balance', 'damp', 'reset ball', 'runmode on', 'runmode off', ...PRESET_NAMES.filter((p) => !['stand', 'wave', 'sit', 'bow'].includes(p))]
+export const ACTIONS = ['wave', 'kick', 'kick left', 'kick right', 'sit', 'bow', 'stand', 'balance', 'damp', 'reset ball', 'runmode on', 'runmode off', ...EXPRESSION_NAMES.map((e) => `expression ${e}`), ...PRESET_NAMES.filter((p) => !['stand', 'wave', 'sit', 'bow'].includes(p))]
 
 export function action(name: string) {
   const n = String(name ?? '').trim().toLowerCase()
   if (!ACTIONS.includes(n)) throw new Error(`unknown action "${name}" (${ACTIONS.join(', ')})`)
   if (sim.mode === 'DAMP' && n !== 'stand' && n !== 'reset ball') sim.stand()
-  sim.exec(n.startsWith('kick') || n === 'reset ball' || n.startsWith('runmode') || ['stand', 'balance', 'damp'].includes(n) ? n : `pose ${n}`)
+  sim.exec(n.startsWith('kick') || n === 'reset ball' || n.startsWith('runmode') || n.startsWith('expression') || ['stand', 'balance', 'damp'].includes(n) ? n : `pose ${n}`)
   sim.notify()
+}
+
+/** Face expression (neutral | singing | smirk | shout). Drives the view face through the
+ *  sim hook when the view has wired it; records state + logs either way. */
+export function setExpression(name: string) {
+  const ok = sim.setExpression(name)
+  changed()
+  return ok
 }
 
 export function getState() {
@@ -90,6 +99,7 @@ export function getState() {
     running: ctl.running,
     paused: ctl.paused,
     run: ctl.run,
+    expression: sim.expression,
     speedCap: activeCap(),
     commanded: { vx: r(ctl.speed), vyaw: r(ctl.turn) },
     velocity: { vx: r(sim.vx), vyaw: r(sim.vyaw) },

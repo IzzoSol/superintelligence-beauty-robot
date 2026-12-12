@@ -65,14 +65,19 @@
   "cycle_period_at_max_speed_s": 0.6897,
   "stance_profile": "linear backward sweep from +S/2 to -S/2",
   "swing_profile": "cosine-eased forward sweep from -S/2 to +S/2",
-  "run_cycle_period_at_max_speed_s": 0.4082
+  "run_cycle_period_at_max_speed_s": 0.4082,
+  "run_stance_fraction": 0.42,
+  "run_flight_fraction": 0.16,
+  "run_note": "run stance is 0.42 of the cycle, so both feet are airborne for 0.16 of each cycle (the flight phase); stance sweep is a smoothstep and swing lift is sin^2, so foot velocity is continuous at touchdown/liftoff"
  },
  "foot": {
   "lift_height_m": 0.07,
   "lift_profile": "H * sin(pi * u) over swing",
   "toe_clearance_dorsiflexion_max_deg": 8,
   "run_lift_height_m": 0.12,
-  "run_note": "lift blends 0.07 -> 0.12 m by runW"
+  "run_note": "lift blends 0.07 -> 0.12 m by runW",
+  "run_lift_profile": "H * sin^2(pi * u) over swing (zero lift rate at liftoff/touchdown)",
+  "run_stance_profile": "smoothstep sweep from +S/2 to -S/2 (foot velocity eases to zero at touchdown/liftoff)"
  },
  "pelvis": {
   "lateral_sway_m": 0.036,
@@ -80,9 +85,9 @@
   "bob_amplitude_m": 0.01,
   "bob_note": "lowest at double support; bob = -0.01 * w * cos(4 pi phase)",
   "yaw_amplitude_rad": 0.05,
-  "run_crouch_m": 0.035,
-  "run_bounce_amplitude_m": 0.025,
-  "run_bounce_note": "flight bounce: 0.025 * runW * w * (0.5 - 0.5 * cos(4 pi phase)) — airborne twice per cycle"
+  "run_crouch_m": 0.06,
+  "run_bounce_amplitude_m": 0.03,
+  "run_bounce_note": "flight bounce: 0.03 * runW * w * (0.5 + 0.5 * cos(4 pi (phase - 0.46))) — peaks mid-flight (phase ~0.46 / ~0.96); the walk bob fades 80% in run so it no longer cancels the bounce"
  },
  "upper_body": {
   "shoulder_pitch_counter_swing_deg": 26,
@@ -169,6 +174,7 @@
   "toggle": "Run button in the drive control bar, `runmode on|off` in the console, sim_set_run over MCP",
   "blend": "runW 0..1 ramps at 4/s (~0.25 s); velocity eases at the normal 1.2 m/s^2, so toggling run mid-stride never snaps",
   "dead_man": "the 2 s bridge dead-man and the velocity clamps still apply in run mode",
-  "run_command": "`run <m>` walks a distance at the run cap (requires run mode on)"
+  "run_command": "`run <m>` walks a distance at the run cap (requires run mode on)",
+  "run_engagement": "runW engages only above ~0.45 m/s (smooth ramp 0.45 -> 0.8 m/s), so run mode at low speed is still a walk; velocity still eases at 1.2 m/s^2"
  }
 }

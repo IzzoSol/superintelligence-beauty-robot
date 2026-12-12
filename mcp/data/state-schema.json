@@ -4,13 +4,18 @@
   "type": "object",
   "properties": {
     "mode": { "enum": ["DAMP", "STAND", "MOVE"] },
-    "action": { "type": "string", "description": "current queued action, e.g. idle, walk 2.00 m, kick right, driving" },
+    "action": { "type": "string", "description": "current queued action, e.g. idle, walk 2.00 m, kick right, driving, running" },
     "base": { "type": "object", "properties": { "x": { "type": "number", "description": "m" }, "z": { "type": "number", "description": "m" }, "heading": { "type": "number", "description": "rad, + = left" } } },
-    "velocity": { "type": "object", "properties": { "vx": { "type": "number", "description": "m/s, cap 0.4" }, "vyaw": { "type": "number", "description": "rad/s, cap 0.8" } } },
+    "velocity": { "type": "object", "properties": { "vx": { "type": "number", "description": "m/s, cap 0.4 walking, 1.6 in run mode" }, "vyaw": { "type": "number", "description": "rad/s, cap 0.8" } } },
     "joints": { "type": "object", "additionalProperties": { "type": "object", "properties": { "pos": { "type": "number" }, "target": { "type": "number" }, "min": { "type": "number" }, "max": { "type": "number" } }, "description": "radians" } },
     "units": { "type": "object" },
     "simulation": { "const": true },
-    "timeline": { "type": "object", "properties": { "keys": { "type": "integer" }, "playing": { "type": "boolean" } } }
+    "timeline": { "type": "object", "properties": { "keys": { "type": "integer" }, "playing": { "type": "boolean" } } },
+    "running": { "type": "boolean", "description": "the drive control bar is started (not paused)" },
+    "paused": { "type": "boolean" },
+    "run": { "type": "boolean", "description": "run mode on: forward cap 1.6 m/s, running gait" },
+    "speedCap": { "type": "number", "description": "active forward cap in m/s: 0.4 walking, 1.6 in run mode" },
+    "commanded": { "type": "object", "properties": { "vx": { "type": "number", "description": "m/s" }, "vyaw": { "type": "number", "description": "rad/s" } } }
   },
   "required": ["mode", "base", "velocity", "joints", "simulation"]
 }

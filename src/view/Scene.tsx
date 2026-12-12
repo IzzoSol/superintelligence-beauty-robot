@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { RobotModel } from './RobotModel'
 import { registry } from './registry'
+import { setExpression } from './si01Parts'
 import { sim } from '../sim/sim'
 import { PhysicsWorld, BALL_R } from '../sim/physics'
 
@@ -48,6 +49,8 @@ function World() {
 
   useEffect(() => {
     let alive = true
+    // Face expressions: the sim's `expression` command morphs the face through this hook.
+    sim.hooks.setExpression = setExpression
     PhysicsWorld.create().then((p) => {
       if (!alive) return
       phys.current = p

@@ -53,7 +53,7 @@ h3 { margin:0 0 6px; font-size:11px; letter-spacing:.08em; text-transform:upperc
 .simctl .bridge { font-size:11px; color:var(--dim) }
 .simctl .bridge.connected { color:var(--ok) } .simctl .bridge.disconnected { color:var(--warn) }
 @media (max-width: 1100px) { .simctl { max-width:calc(100% - 24px); bottom:64px } }
-@media (max-width: 900px) {
+@media (min-width: 769px) and (max-width: 900px) {
   body { overflow:auto }
   .app { height:auto; min-height:100%; grid-template-columns:1fr; grid-template-rows:auto minmax(420px,70vh) auto auto 26px }
   .app > header, .status { grid-column:1 / -1 }
@@ -74,6 +74,7 @@ h3 { margin:0 0 6px; font-size:11px; letter-spacing:.08em; text-transform:upperc
   .simctl.collapsed > :not(.toggle):not(.mini) { display:none }
   .simctl.collapsed .mini { display:inline }
   .simctl.collapsed { left:auto; right:12px; bottom:64px }
+}
 .view-tools { position:absolute; right:10px; top:10px; display:flex; gap:8px; z-index:6 }
 .vt { width:44px; height:44px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; gap:3px; font-size:18px; background:color-mix(in srgb,var(--panel) 85%,transparent); border:1px solid var(--line); color:var(--text) }
 .vt.hide { width:auto; padding:0 12px; border-radius:22px; font-size:13px; font-weight:600 }
@@ -111,25 +112,41 @@ body.hide-controls .center { position:fixed; inset:0; width:100vw; height:100dvh
   .pad { left:8px; bottom:8px; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,44px) }
   .dof input[type=range] { height:32px }
 }
-body.hide-controls .simctl, body.hide-controls .vstick, body.hide-controls [class*="stick"] { display:none !important }
+/* Mobile full-screen HUD (Menlo pattern): hidden everywhere except the
+ * phone hide-controls mode, where it is the only overlay besides the stick,
+ * the Kick FAB, the mode buttons and the view-tools toggle. */
+.mobile-hud-start, .mobile-hud-status { display:none }
+body.hide-controls .simctl { display:none !important }
+@media (min-width:769px) {
+  body.hide-controls .vstick, body.hide-controls .vkick { display:none !important }
+}
+body.hide-controls .view-tools { display:flex !important }
+body.hide-controls .view-tools { position:fixed; right:10px; top:calc(var(--nav, 0px) + 10px); z-index:20 }
 @media (max-width:768px) {
-  .simctl { left:12px; right:12px; transform:none; bottom:auto; top:64px; max-width:none }
-  .tools { bottom:10px }
+  /* phone hide-controls: .center must be a plain full-screen block, not the
+   * flex strip — otherwise the stick/kick flow below the viewport, off-screen */
+  body.hide-controls .app .center { display:block }
+  /* stick bottom-right in the thumb zone, Kick FAB bottom-left, Start centred
+   * between them, one short status line top-left */
+  body.hide-controls .vstick { display:block !important; position:absolute !important; left:auto !important; right:14px !important; top:auto !important; bottom:14px !important; margin:0 !important; z-index:5 }
+  body.hide-controls .vkick { display:block !important; position:absolute !important; left:14px !important; right:auto !important; top:auto !important; bottom:14px !important; margin:0 !important; z-index:5 }
+  body.hide-controls .mobile-hud-start { display:block; position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:5; min-width:104px; min-height:52px; font-size:15px; font-weight:700; border-radius:26px; padding:6px 18px; touch-action:manipulation }
+  body.hide-controls .mobile-hud-status { display:block; position:absolute; left:10px; top:10px; z-index:5; font-size:11.5px; color:var(--dim); background:color-mix(in srgb,var(--panel) 80%,transparent); padding:4px 8px; border-radius:6px; pointer-events:none; white-space:nowrap }
 }
 /* mobile: sim controls, stick and action buttons sit in a strip BELOW the viewport so the robot is never covered */
 @media (max-width:768px) {
   .app .center { height:auto; display:flex; flex-wrap:wrap; align-items:center; background:var(--bg) }
   .center > div:first-child { flex:0 0 100%; width:100% !important; height:56dvh !important; position:relative }
   .center .simctl { position:static; transform:none; order:1; flex:1 1 100%; margin:6px 8px 0; max-width:none }
+  .center .simctl button { min-height:44px; min-width:44px; font-size:14px }
+  .center .simctl .ctl { flex:1 1 140px }
+  .center .simctl .ctl input[type=range] { height:36px }
   .center .vstick { position:relative; left:auto; bottom:auto; order:2; flex:none; margin:8px 0 8px 14px; width:116px; height:116px }
   .center .tools { position:static; order:3; flex:1 1 0; max-width:none; margin:8px; flex-direction:row; flex-wrap:wrap; justify-content:flex-end; align-content:center }
   .center .vkick { position:static; order:4; flex:none; margin:8px 14px 8px 0 }
   .center .tools button { min-height:40px }
 }
 body.hide-controls .app .center > div:first-child { height:100dvh !important; flex-basis:100% }
-body.hide-controls .vkick, body.hide-controls .view-tools { display:flex !important }
-body.hide-controls .vkick { display:none !important }
-body.hide-controls .view-tools { position:fixed; right:10px; top:calc(var(--nav, 0px) + 10px); z-index:20 }
 
 /* Mobile drive pattern: full-screen-ish robot view, joystick in the bottom-right thumb zone,
    D-pad bottom-left, big mode buttons overlaid on the left edge, status as one compact line.

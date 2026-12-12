@@ -2,11 +2,11 @@
 
 Recommended parts chosen to fit the sheet envelopes. Picks are suggestions; the sheet does not specify them. No prices are published.
 
-Machine-readable: [`/api/parts.json`](https://izzosol.github.io/superintelligence-beauty-robot/api/parts.json).
+Machine-readable: [`/api/parts.json`](https://izzosol.github.io/superintelligence-beauty-robot/api/parts.json). 37 part lines; 2 are pending supplier quote (THK RB 5013 hip bearings, 48 V battery pack).
 
 ## Mass budget (design estimates)
 
-The design sheet states no mass. The recommended parts add up to about 32 kg on the robot from their listed per-part masses, or about 35 kg with the outfit and mic prop; several masses are lot estimates. Per-part masses are TBD where the table says so — the final mass is TBD, weigh the build. The viewer's 52 kg is a labelled proposal, not a sheet value.
+The design sheet states no mass, and no per-part masses are listed anywhere: `parts.json` carries no mass fields, and every row of the table below is TBD except the 4 kg battery pack. What exists is a category estimate, and it does not add up to the headline total on its own — read it as an estimate with an unallocated remainder, not a measured sum.
 
 | Category | Estimate |
 |---|---|
@@ -15,8 +15,12 @@ The design sheet states no mass. The recommended parts add up to about 32 kg on 
 | Structure (CNC, MJF, SLM) | ~7.5 kg |
 | Bearings | ~3.3 kg |
 | Shells and face | ~2.9 kg |
-| **Robot total** | **~32 kg** |
+| **Listed categories** | **~28.6 kg** |
+| Unallocated remainder (compute, wiring, fasteners, sensors and other small items — not broken out in any source) | ~3.4 kg |
+| **Robot total (estimate)** | **~32 kg** |
 | With outfit and mic prop | ~35 kg |
+
+Per-part masses are TBD where the table says so — the final mass is TBD, weigh the build. The viewer's 52 kg is a labelled proposal, not a sheet value.
 
 | Subsystem | Part | Part number | Supplier | Material | Qty | Mass | Status |
 |---|---|---|---|---|---|---|---|---|

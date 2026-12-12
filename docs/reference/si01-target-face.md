@@ -2,7 +2,9 @@
 
 Written spec for the face the 3D head is built to match. Sources: the full-body turnaround sheet (IMG_5565), the detail reference sheet (IMG_5564: face, eyes, expressions, hair, epaulette, hand, microphone, boot, palette), the face/hands/feet triptych, and the face close-up.
 
-> **Note:** the reference images themselves are owed as binary uploads in `docs/reference/` — the image files cannot be pushed through the text-only file API. This written spec is the target until the images land. The microphone in the detail sheet is prop reference only; the mic is out of the model.
+![SI-01 target face — reference close-up](si01-target-face.jpg)
+
+*The target face: oval porcelain head, warm brown almond eyes, glossy black blunt bob with full straight bangs, peaked navy cap with a compact centered gold eagle badge. 680×688 JPEG, in this repo at `docs/reference/si01-target-face.jpg`. The detail sheet is a second source image, not yet copied into the repo. The microphone in the detail sheet is prop reference only; the mic is out of the model.*
 
 ## Face
 

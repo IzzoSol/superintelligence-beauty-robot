@@ -3,6 +3,10 @@ import { gaitFrame, kickFrame, KICK_DURATION, cadence, smooth, RUN_MAX_VX, type 
 import { POSES, SEQUENCES, PRESET_NAMES, type Joints, type SeqKey } from './poses'
 
 export type Mode = 'DAMP' | 'STAND' | 'MOVE'
+/** Face expressions the sim can trigger. The values live in the view (src/view/si01Parts.ts
+ *  EXPRESSIONS); this list is only the names, kept in sync with it. The view wires the actual
+ *  face morph via sim.hooks.setExpression — until then the command still records state + logs. */
+export const EXPRESSION_NAMES = ['neutral', 'singing', 'smirk', 'shout']
 export interface LogLine { id: number; kind: 'in' | 'out' | 'err' | 'info'; text: string }
 export interface Keyframe { t: number; joints: Joints; rootY: number; rootZ: number }
 export interface Timeline { keys: Keyframe[]; playing: boolean; loop: boolean; time: number }
@@ -44,7 +48,8 @@ export class Sim {
   log: LogLine[] = []
   selected: string | null = null
   odo = { dist: 0, yaw: 0 } // accumulated travel, for walk/turn commands
-  hooks: { resetBall?: () => void; resetRobot?: () => void } = {}
+  expression = 'neutral' // face expression state (neutral | singing | smirk | shout)
+  hooks: { resetBall?: () => void; resetRobot?: () => void; setExpression?: (name: string) => boolean } = {}
   private logId = 0
   private listeners = new Set<() => void>()
   private version = 0
@@ -147,6 +152,19 @@ export class Sim {
     this.notify()
   }
 
+  /** Face expression: validates the name, records it, and drives the face through the view
+   *  hook (the view assigns sim.hooks.setExpression = setExpression from si01Parts.ts; without
+   *  the hook the state + log still work, so the command is safe to call headless). */
+  setExpression(name: string): boolean {
+    const n = String(name ?? '').toLowerCase()
+    if (!EXPRESSION_NAMES.includes(n)) { this.say('err', `unknown expression "${name}" (${EXPRESSION_NAMES.join(', ')})`); return false }
+    this.expression = n
+    this.hooks.setExpression?.(n)
+    this.say('out', `expression: ${n}`)
+    this.notify()
+    return true
+  }
+
   walk(meters: number) {
     if (!this.requireActive()) return
     let start = 0
@@ -162,8 +180,9 @@ export class Sim {
       },
     })
   }
-  /** Run a distance at the run cap (requires run mode; use `walk` for walking). */
-  run(meters: number) {
+  /** Run a distance at the run cap (requires run mode; use `walk` for walking).
+   *  Named runDistance (not `run`): the `run` name is already the run-mode flag field. */
+  runDistance(meters: number) {
     if (!this.requireActive()) return
     if (!this.run) { this.say('err', 'run mode is off: turn Run on first, then `run <m>`'); return }
     let start = 0
@@ -172,7 +191,10 @@ export class Sim {
       start: () => { start = this.odo.dist },
       step: () => {
         const rem = Math.abs(meters) - Math.abs(this.odo.dist - start) * 1
-        this.cmd.vx = Math.sign(meters) * RUN_MAX_VX * Math.min(1, rem / 0.5 + 0.12)
+        // Approach ramp is 1.2 m, not 0.5 m: stopping from 1.6 m/s at the 1.2 m/s^2 accel
+        // limit takes 1.07 m, so the old 0.5 m ramp blew through the target at ~1.2 m/s and
+        // coasted 0.6 m past it. The ramp keeps commanded speed under sqrt(2*a*rem) throughout.
+        this.cmd.vx = Math.sign(meters) * RUN_MAX_VX * Math.min(1, rem / 1.2 + 0.05)
         this.cmd.vyaw = 0
         if (rem <= 0.012) { this.cmd.vx = 0; return true }
         return false
@@ -302,7 +324,11 @@ export class Sim {
     const moving = g > 0.015 && !this.kick
     this.gaitW += ((moving ? 1 : 0) - this.gaitW) * Math.min(1, dt * (moving ? 5 : 7))
     if (this.gaitW < 0.003 && !moving) { this.gaitW = 0 }
-    this.runW += ((this.run && moving ? 1 : 0) - this.runW) * Math.min(1, dt * 4)
+    // The run cycle engages only once she is actually moving fast: below ~0.45 m/s run mode
+    // is still a walk (fast tiny steps at 1.9 Hz look wrong), and the gate ramps 0.45 -> 0.8 m/s
+    // so walk <-> run blends instead of snapping. Velocity still eases at 1.2 m/s^2.
+    const runTarget = this.run && moving ? smooth((Math.abs(this.vx) - 0.45) / 0.35) : 0
+    this.runW += (runTarget - this.runW) * Math.min(1, dt * 4)
     if (this.runW < 0.003) { this.runW = 0 }
     // keep the last phase when the gait stops: restarting mid-cycle would snap the legs
     if (this.gaitW > 0) this.phase = (this.phase + (cadence(this.vx, false) * (1 - this.runW) + cadence(this.vx, true) * this.runW) * dt) % 1
@@ -349,15 +375,16 @@ export class Sim {
     }
     switch (cmd) {
       case 'help':
-        this.say('out', 'pose <stand|wave|sit|bow> · joint <name> <deg> · joints · walk [forward|back] <m> · run <m> (run mode on) · turn <left|right> <deg> · kick [left|right] · stop · stand · balance · damp · runmode on|off · wait <s> · key [t] · play · pause · loop on|off · timeline clear · reset [ball|all] · state')
+        this.say('out', 'pose <stand|wave|sit|bow> · joint <name> <deg> · joints · walk [forward|back] <m> · run <m> (run mode on) · turn <left|right> <deg> · kick [left|right] · expression <neutral|singing|smirk|shout> · stop · stand · balance · damp · runmode on|off · wait <s> · key [t] · play · pause · loop on|off · timeline clear · reset [ball|all] · state')
         return
+      case 'expression': if (!args[0]) throw new Error('usage: expression <neutral|singing|smirk|shout>'); this.setExpression(args[0]); return
       case 'run': {
         let dir = 1
         let a = args
         if (/^(back|backward|backwards|reverse)$/i.test(a[0] ?? '')) { dir = -1; a = a.slice(1) } else if (/^(forward|forwards|fwd)$/i.test(a[0] ?? '')) a = a.slice(1)
         const m = num(a[0], 'distance (m)')
         if (Math.abs(m) > 20) throw new Error('distance limited to 20 m')
-        this.run(dir * m)
+        this.runDistance(dir * m)
         return
       }
       case 'runmode': this.setRun((args[0] ?? 'on').toLowerCase() !== 'off'); return
@@ -417,7 +444,7 @@ export class Sim {
       }
       case 'state': {
         const b = this.base
-        this.say('out', `mode ${this.mode} · x ${b.x.toFixed(2)} m, z ${b.z.toFixed(2)} m, heading ${(b.heading * 180 / Math.PI).toFixed(0)} deg · v ${this.vx.toFixed(2)} m/s`)
+        this.say('out', `mode ${this.mode} · expression ${this.expression} · x ${b.x.toFixed(2)} m, z ${b.z.toFixed(2)} m, heading ${(b.heading * 180 / Math.PI).toFixed(0)} deg · v ${this.vx.toFixed(2)} m/s`)
         return
       }
       default: throw new Error(`unknown command "${cmd}" (try \`help\`)`)
