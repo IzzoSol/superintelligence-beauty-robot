@@ -101,7 +101,7 @@ src/api/                    drive API (driveApi.ts, window.si01), bridge (bridge
 mcp/                        stdio MCP server (src/server.ts, src/bridge.ts) + client test (test/client-test.mjs),
                             local data copies (data/*.json), README
 docs/                       build-it, parts, joints, gait, mcp, decisions, sim-controls, concept-drop,
-                            reference/si01-target-face.md + si01-target-face.jpg
+                            reference/si01-target-face.md (face image binary pending upload)
 public/api/                 static JSON feeds served with the site
 public/teardown/index.html  teardown viewer (single file)
 shots/                      local-drive-390.png — mobile Drive screenshot (390x844)
