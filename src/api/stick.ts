@@ -6,8 +6,8 @@ const clamp1 = (v: number) => Math.min(1, Math.max(-1, Number.isFinite(v) ? v : 
 export const stick = { x: 0, y: 0 }
 
 /**
- * x, y in [-1, 1]. y > 0 = forward, y < 0 = back (vx within ±0.4 m/s);
- * x > 0 = stick right = turn right (vyaw within ±0.8 rad/s, + = left).
+ * x, y in [-1, 1]. y > 0 = forward, y < 0 = back (vx within the active cap: ±0.4 m/s walking,
+ * ±1.6 m/s in run mode); x > 0 = stick right = turn right (vyaw within ±0.8 rad/s, + = left).
  * Uses the same held-drive path as the arrow pad and keyboard.
  */
 export function setStick(x: number, y: number) {

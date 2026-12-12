@@ -41,9 +41,19 @@ npm test           # stdio client test for the data tools
 | `sim_pause` | none | velocity to 0, settings kept |
 | `sim_stop` | none | velocity to 0, queued actions cleared |
 | `sim_reset` | none | standing pose at the start position, ball reset |
-| `sim_set_velocity` | `vx?` 0..0.4 m/s, `vyaw?` -0.8..0.8 rad/s | drives at the clamped speed/turn |
-| `sim_stick` | `x`, `y` in -1..1, `duration_ms?` | virtual stick: `y` forward/back, `x` right/left; same path as the mobile thumb stick |
-| `sim_action` | `name`: wave, kick, kick left, kick right, sit, bow, stand, balance, damp, reset ball | runs the action |
+| `sim_set_velocity` | `vx?` 0..1.6 m/s, `vyaw?` -0.8..0.8 rad/s, `duration_ms?` | drives at the clamped speed/turn (page caps `vx` to 0.4 m/s unless run mode is on) |
+| `sim_set_run` | `on` (boolean) | run mode on/off: cap 1.6 m/s + running gait, or back to the 0.4 m/s walk cap |
+| `sim_stick` | `x`, `y` in -1..1, `duration_ms?` | virtual stick: `y` forward/back, `x` right/left; same path as the mobile thumb stick; `y` maps to the active cap (0.4 walk / 1.6 run) |
+| `sim_action` | `name`: wave, kick, kick left, kick right, sit, bow, stand, balance, damp, reset ball, runmode on, runmode off | runs the action |
+| `get_state` | none | live sim state: mode, action, joints (radians, with limits), velocity, base, timeline, running/paused/run/speedCap |
+| `set_mode` | `mode`: damp, stand, balance | sets the sim mode |
+| `set_velocity` | `vx?` 0..1.6 m/s, `vy?` (ignored), `vyaw?` -0.8..0.8 rad/s, `duration_ms?` | drives at the clamped speed/turn; `vy` is accepted and ignored (forward/turn gait only) |
+| `set_joints` | `joints` (name → radians), `duration_s?` | sets joints, each checked against its limits — rejected if any is outside, never silently clamped |
+| `set_pose` | `name`: stand, wave, sit, bow | sets a pose preset |
+| `play_sequence` | `script` | runs console commands separated by `;`, e.g. `walk forward 1; turn left 90; kick` |
+| `kick` | `side?`: left, right | 1.8 s keyframed kick |
+| `reset_ball` | none | resets the ball to its start position |
+| `stop` | none | zeroes velocity, clears queued actions (same as `sim_stop`) |
 
 Example calls:
 ```json
@@ -53,13 +63,19 @@ Example calls:
 { "name": "sim_stick", "arguments": { "x": 0, "y": 0.75, "duration_ms": 1500 } }
 { "name": "sim_action", "arguments": { "name": "wave" } }
 { "name": "sim_stop", "arguments": {} }
+{ "name": "set_mode", "arguments": { "mode": "stand" } }
+{ "name": "set_velocity", "arguments": { "vx": 1.2, "vyaw": 0 } }
+{ "name": "sim_set_run", "arguments": { "on": true } }
+{ "name": "play_sequence", "arguments": { "script": "walk forward 1; turn left 90; kick" } }
+{ "name": "set_joints", "arguments": { "joints": { "L_Hip_Pitch": 0.3 } } }
+{ "name": "get_state", "arguments": {} }
 ```
 
 ## Bridge setup
 The sim tools need the drive page open with the bridge on:
 https://izzosol.github.io/superintelligence-beauty-robot/drive/?bridge=1 (or `/#/drive?bridge=1`).
-With `?bridge=1` the page connects as a WebSocket client to the MCP server on `ws://localhost:8765` and accepts `{cmd: start | pause | stop | reset | status | set_velocity | stick | action}`. Without `?bridge=1` the page behaves as usual.
+With `?bridge=1` the page connects as a WebSocket client to the MCP server on `ws://localhost:8765` and accepts `{cmd: start | pause | stop | reset | status | get_state | set_velocity | set_mode | set_joints | set_pose | play_sequence | kick | reset_ball | stick | action}`. Without `?bridge=1` the page behaves as usual.
 
-**Dead-man:** 2 s after the last motion command from the bridge, velocity goes to 0. Repeat `sim_set_velocity` or `sim_stick` to keep moving, or use `duration_ms` on `sim_stick`. If no drive page is connected, every `sim_*` tool returns a clear error.
+**Dead-man:** 2 s after the last motion command from the bridge, velocity goes to 0. Repeat `sim_set_velocity` / `set_velocity` or `sim_stick` to keep moving, or use `duration_ms` on `sim_stick` / `set_velocity`. If no drive page is connected, every sim tool returns a clear error.
 
-Values outside the gait limits are clamped: `vx` to 0..0.4 m/s, `vyaw` to ±0.8 rad/s, stick `x`/`y` to ±1.
+Values outside the gait limits are clamped: `vx` to 0..1.6 m/s (the page further caps it to 0.4 m/s unless run mode is on — see `sim_set_run`), `vyaw` to ±0.8 rad/s, stick `x`/`y` to ±1. `set_joints` is the exception: an angle outside its joint limits rejects the whole call instead of clamping.

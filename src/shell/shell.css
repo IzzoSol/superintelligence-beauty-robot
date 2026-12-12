@@ -33,6 +33,20 @@ a { color:var(--accent) }
 .title-card .rule { margin:14px auto 0; height:1px; width:0; background:linear-gradient(90deg,transparent,var(--gold),transparent); transition:width 1.6s ease-out }
 #home.title .title-card .rule { width:min(520px,70vw) }
 .skip { position:absolute; right:16px; bottom:max(16px,env(safe-area-inset-bottom)); z-index:5; font:600 12px system-ui; color:#dfe8f3; background:#0b111acc; border:1px solid #ffffff2a; border-radius:99px; padding:8px 14px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s }
+/* cinematic frame: letterbox bars, film grain, corner credits, progress hairline — intro only */
+.letterbox { position:absolute; left:0; right:0; height:7vh; min-height:34px; background:#000; z-index:3; opacity:0; transition:opacity .8s; pointer-events:none }
+.letterbox.top { top:0 } .letterbox.bottom { bottom:0 }
+#home.playing .letterbox { opacity:1 }
+.grain { position:absolute; inset:0; z-index:3; pointer-events:none; opacity:0; transition:opacity .8s; mix-blend-mode:overlay; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E") }
+#home.playing .grain { opacity:.5 }
+.credit-corner { position:absolute; z-index:3; font:600 10px/1.4 ui-monospace,Consolas,monospace; letter-spacing:.3em; color:#d9b545cc; opacity:0; transition:opacity .8s; pointer-events:none; text-shadow:0 1px 6px #000 }
+.credit-corner.l { left:18px; bottom:calc(7vh + 14px) } .credit-corner.r { right:18px; bottom:calc(7vh + 14px); text-align:right }
+#home.playing .credit-corner { opacity:1 }
+.progress { position:absolute; left:0; bottom:0; height:2px; width:0; background:linear-gradient(90deg,#d9b545,#f4e3a1); z-index:4; opacity:0; transition:opacity .3s; pointer-events:none }
+#home.playing .progress { opacity:1 }
+/* teardown hide button (shell overlay): one tap hides the teardown panels, the stage fills the screen */
+.td-hide { position:fixed; right:12px; top:calc(var(--nav) + 10px); z-index:30; font:600 13px system-ui; color:#dfe8f3; background:#0b111acc; border:1px solid #ffffff2a; border-radius:22px; padding:9px 14px; cursor:pointer; display:none }
+body.td-route .td-hide { display:block }
 #home.playing .skip { opacity:1; pointer-events:auto }
 .landing { position:absolute; inset:auto 0 0 0; padding:40px 16px max(26px,env(safe-area-inset-bottom)); background:linear-gradient(transparent,#05070bcc 45%); display:flex; flex-direction:column; align-items:center; opacity:0; transform:translateY(18px); transition:opacity .9s, transform .9s; pointer-events:none }
 #home.landed .landing { opacity:1; transform:none; pointer-events:auto }

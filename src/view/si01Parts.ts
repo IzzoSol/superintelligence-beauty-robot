@@ -41,8 +41,8 @@ var MAT = {
   chrome:    std({ color:0xe9eef5, roughness:0.2, metalness:0.88,  envMapIntensity:1.25, clearcoat:0.5 }),
   chromeDark:std({ color:0xb9c2cd, roughness:0.34, metalness:0.9,  envMapIntensity:1.0 }),
   blackGloss:std({ color:0x07090d, roughness:0.1,  metalness:0.4,  envMapIntensity:0.95 }),
-  hair:      std({ color:0x060608, roughness:0.36, metalness:0.0, envMapIntensity:0.28 }),
-  porcelain: std({ color:0xf6e2cf, roughness:0.42, metalness:0.05, envMapIntensity:0.55 }),
+  hair:      std({ color:0x0b0b0f, roughness:0.18, metalness:0.0, clearcoat:0.7, clearcoatRoughness:0.12, envMapIntensity:0.6 }),
+  porcelain: std({ color:0xf6e2cf, roughness:0.42, metalness:0.05, clearcoat:0.6, clearcoatRoughness:0.22, envMapIntensity:0.9 }),
   eyeBrown:  std({ color:0x5a3418, roughness:0.14, metalness:0.1,  envMapIntensity:0.8 }),
   eyeWhite:  std({ color:0xf7f3ec, roughness:0.25, metalness:0.0,  envMapIntensity:0.5 }),
   rose:      std({ color:0xb45a64, roughness:0.5,  metalness:0.05, envMapIntensity:0.5 }),
@@ -71,6 +71,35 @@ function flagTexture(){
   t.anisotropy = 4;
   return t;
 }
+/* subtle porcelain mottling: warm/cool blotches + roughness variation, applied to the face only */
+function skinMaps(){
+  var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  var g = c.getContext('2d');
+  g.fillStyle = '#f6e2cf'; g.fillRect(0, 0, 256, 256);
+  var tones = ['#f3d9c2', '#f9e8d8', '#efcfb8', '#f6e2cf'];
+  for (var i = 0; i < 90; i++){
+    g.fillStyle = tones[i % tones.length];
+    g.globalAlpha = 0.05 + Math.random() * 0.06;
+    g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 8 + Math.random() * 26, 0, Math.PI * 2); g.fill();
+  }
+  g.globalAlpha = 1;
+  var ct = new THREE.CanvasTexture(c);
+  ct.colorSpace = THREE.SRGBColorSpace;
+  var rc = document.createElement('canvas'); rc.width = 128; rc.height = 128;
+  var rg = rc.getContext('2d');
+  rg.fillStyle = '#6e6e6e'; rg.fillRect(0, 0, 128, 128);
+  for (var j = 0; j < 60; j++){
+    rg.fillStyle = j % 2 ? '#5a5a5a' : '#828282';
+    rg.globalAlpha = 0.08 + Math.random() * 0.08;
+    rg.beginPath(); rg.arc(Math.random() * 128, Math.random() * 128, 4 + Math.random() * 14, 0, Math.PI * 2); rg.fill();
+  }
+  rg.globalAlpha = 1;
+  return { map: ct, roughnessMap: new THREE.CanvasTexture(rc) };
+}
+var _skin = skinMaps();
+var faceMat = MAT.porcelain.clone();
+faceMat.map = _skin.map; faceMat.roughnessMap = _skin.roughnessMap;
+
 var FACE = FACE_REFS;
 var flagMat = std({ map:flagTexture(), roughness:0.75, metalness:0.0, envMapIntensity:0.35 });
 
@@ -126,16 +155,41 @@ function eagle(scale){
   beak.rotation.z = -Math.PI / 2.3;
   add(g, body, chest, head, beak);
   [-1, 1].forEach(function(s){
-    var wing = box(0.052, 0.007, 0.02, MAT.gold, s * 0.033, 0.014, -0.002);
-    wing.rotation.z = s * 0.5;
-    var wing2 = box(0.04, 0.006, 0.016, MAT.gold, s * 0.04, 0.002, -0.004);
-    wing2.rotation.z = s * 0.28;
-    var tip = box(0.026, 0.005, 0.013, MAT.goldDark, s * 0.058, 0.03, -0.004);
-    tip.rotation.z = s * 0.85;
+    // flatter, more outstretched wings: low sweep, layered feathers
+    var wing = box(0.06, 0.006, 0.02, MAT.gold, s * 0.036, 0.016, -0.002);
+    wing.rotation.z = s * 0.3;
+    var wing2 = box(0.046, 0.005, 0.016, MAT.gold, s * 0.046, 0.006, -0.004);
+    wing2.rotation.z = s * 0.16;
+    var tip = box(0.028, 0.004, 0.013, MAT.goldDark, s * 0.066, 0.02, -0.004);
+    tip.rotation.z = s * 0.5;
     add(g, wing, wing2, tip);
   });
   var tail = box(0.02, 0.022, 0.006, MAT.gold, 0, -0.028, -0.002);
   g.add(tail);
+  // star in a circle above the head
+  var starRing = torus(0.0075, 0.0016, MAT.gold, 0, 0.044, 0.003);
+  g.add(starRing);
+  var starShape = new THREE.Shape();
+  for (var i = 0; i < 10; i++){
+    var a = -Math.PI / 2 + i * Math.PI / 5;
+    var r = i % 2 === 0 ? 0.005 : 0.0021;
+    var px = Math.cos(a) * r, py = Math.sin(a) * r;
+    if (i === 0) starShape.moveTo(px, py); else starShape.lineTo(px, py);
+  }
+  starShape.closePath();
+  var star = M(new THREE.ExtrudeGeometry(starShape, { depth: 0.002, bevelEnabled: false }), MAT.gold, 0, 0.044, 0.002);
+  g.add(star);
+  // shield on the chest
+  var shield = box(0.013, 0.017, 0.003, MAT.goldDark, 0, 0.004, 0.008);
+  g.add(shield);
+  // laurel sprigs below
+  [-1, 1].forEach(function(s){
+    for (var li = 0; li < 3; li++){
+      var leaf = sph(0.0032, MAT.gold, s * (0.014 + li * 0.007), -0.036 + li * 0.004, 0.002);
+      leaf.scale.set(1.6, 0.7, 0.5);
+      g.add(leaf);
+    }
+  });
   g.scale.setScalar(scale || 1);
   return g;
 }
@@ -157,7 +211,7 @@ var haloMesh = null;
   add(crown, crownBody, crownTop, crownBand, crownBtn);
   addPart('head','Cap crown','Navy composite shell','Ø 20 cm · H 9 cm',
     'Navy peaked-cap crown with a soft domed top and a gold crown button.',
-    crown, V(0, 1.678, -0.004), V(0, 0.44, -0.08));
+    crown, V(0, 1.666, -0.004), V(0, 0.44, -0.08));
 
   /* cap visor — extruded semicircle, gloss black */
   var visor = grp();
@@ -171,15 +225,15 @@ var haloMesh = null;
   visor.add(visorMesh);
   addPart('head','Cap visor','Gloss black lacquer','W 18 cm · D 7 cm',
     'High-gloss black peak shading the eyes, tilted down at a gentle angle.',
-    visor, V(0, 1.638, 0.052), V(0, -0.04, 0.5));
+    visor, V(0, 1.626, 0.052), V(0, -0.04, 0.5));
 
   /* gold eagle badge, centred on the front of the braid band */
   var badge = grp();
-  badge.add(eagle(1.45));
+  badge.add(eagle(1.2));
   badge.rotation.x = -0.12;
-  addPart('head','Gold eagle badge','Gold-tone alloy','W 7 cm · H 5 cm',
-    'Spread-wing gold eagle centred over the gold braid band on the cap front.',
-    badge, V(0, 1.676, 0.127), V(0, 0.34, 0.46));
+  addPart('head','Gold eagle badge','Gold-tone alloy','W 6 cm · H 4.5 cm',
+    'Spread-wing gold eagle with a star-in-circle above, a shield on the chest and laurel below, centred over the gold braid band on the cap front.',
+    badge, V(0, 1.664, 0.127), V(0, 0.34, 0.46));
 
   /* gold cap braid band (twisted look: two cords plus a flat band) */
   var braid = grp();
@@ -195,7 +249,7 @@ var haloMesh = null;
   });
   addPart('head','Gold cap braid','Braided gold-tone cord','Cord Ø 0.8 cm · ring Ø 25.6 cm',
     'Gold braid band ringing the cap above the visor, knotted at both sides.',
-    braid, V(0, 1.652, -0.004), V(0, 0.13, 0.36));
+    braid, V(0, 1.640, -0.004), V(0, 0.13, 0.36));
 
   /* glossy black blunt bob with full straight bangs, curving under at the jaw */
   var hair = grp();
@@ -217,10 +271,10 @@ var haloMesh = null;
 
   /* head: oval porcelain face, soft cheekbones, small straight nose, rose-nude lips, dark brows */
   var head = grp();
-  var skull = sphS(0.09, MAT.porcelain, 0, 0, 0);
-  skull.scale.set(0.86, 1.1, 0.95);
+  var skull = sphS(0.09, faceMat, 0, 0, 0);
+  skull.scale.set(0.82, 1.12, 0.93);
   var jaw = sphS(0.06, MAT.porcelain, 0, -0.055, 0.016);
-  jaw.scale.set(0.86, 0.9, 0.88);
+  jaw.scale.set(0.82, 0.92, 0.86);
   var chin = sphS(0.02, MAT.porcelain, 0, -0.094, 0.05);
   chin.scale.set(1.2, 0.85, 0.9);
   add(head, skull, jaw, chin);
@@ -245,7 +299,7 @@ var haloMesh = null;
   lipU.scale.set(1.4, 0.36, 0.5);
   var lipL = sphS(0.012, lipMat, 0, -0.0575, 0.078);
   lipL.scale.set(1.25, 0.46, 0.55);
-  var neck = cyl(0.03, 0.034, 0.11, MAT.chrome, 0, -0.145, -0.004);
+  var neck = cyl(0.027, 0.031, 0.11, MAT.chrome, 0, -0.145, -0.004);
   var neckRing = torus(0.035, 0.006, MAT.gold, 0, -0.112, -0.004);
   neckRing.rotation.x = Math.PI / 2;
   add(head, noseBridge, noseTip, mouth, lipU, lipL, neck, neckRing);
@@ -283,7 +337,7 @@ var haloMesh = null;
     addPart('head', (s > 0 ? 'Left' : 'Right') + ' eye','Warm-brown optical resin — OPTIONAL',
       '45.1 × 21.2 × 6 mm bounding box',
       'Warm natural brown eye with a large iris and defined upper lashes — OPTIONAL assembly on spec sheet v2, never glowing.',
-      eye, V(s * 0.033, 1.558, 0.079), V(s * 0.18, 0.02, 0.56),
+      eye, V(s * 0.033, 1.551, 0.079), V(s * 0.18, 0.02, 0.56),
       { source:'spec', optional:true });
   });
 })();
@@ -525,7 +579,7 @@ function buildArm(s){
     wrist, V(s * 0.303, 0.862, 0.042), V(s * 0.56, -0.14, 0.16));
 
   var palm = grp();
-  var palmBody = box(0.056, 0.09, 0.03, MAT.chrome, 0, 0, 0);
+  var palmBody = box(0.052, 0.088, 0.028, MAT.chrome, 0, 0, 0);
   var palmPlate = box(0.042, 0.06, 0.008, MAT.chromeDark, 0, 0.004, -0.016);
   var palmDot = sph(0.008, MAT.gold, 0, 0.02, 0.017);
   palmDot.scale.z = 0.5;
@@ -551,8 +605,8 @@ function buildArm(s){
     var y = 0;
     segLens.forEach(function(len, si){
       var seg = grp();
-      var segMesh = cyl(0.0085 - si * 0.0012, 0.0078 - si * 0.0012, len, MAT.chrome, 0, 0, 0, { seg:14 });
-      var knuckle = sph(0.009 - si * 0.001, si === 0 ? MAT.gold : MAT.chromeDark, 0, len / 2, 0);
+      var segMesh = cyl(0.008 - si * 0.0012, 0.0074 - si * 0.0012, len, MAT.chrome, 0, 0, 0, { seg:14 });
+      var knuckle = sph(0.0085 - si * 0.001, si === 0 ? MAT.gold : MAT.chromeDark, 0, len / 2, 0);
       add(seg, segMesh, knuckle);
       seg.rotation.x = 0.16 + si * 0.1;
       var isSpec = !!segDimsSpec[fname];
@@ -572,8 +626,8 @@ function buildArm(s){
   var thumbDims = ['13.2 × 26.5 × 12.3 mm bounding box','12.3 × 21 × 11 mm bounding box'];
   [[0, 0, 0.034], [0.004, -0.046, 0.028]].forEach(function(cfg, si){
     var tseg = grp();
-    var tm = cyl(0.0095 - si * 0.0015, 0.0085 - si * 0.0015, cfg[2], MAT.chrome, 0, 0, 0, { seg:14 });
-    var tj = sph(0.0095 - si * 0.001, MAT.gold, 0, cfg[2] / 2, 0);
+    var tm = cyl(0.009 - si * 0.0015, 0.008 - si * 0.0015, cfg[2], MAT.chrome, 0, 0, 0, { seg:14 });
+    var tj = sph(0.009 - si * 0.001, MAT.gold, 0, cfg[2] / 2, 0);
     add(tseg, tm, tj);
     if (si === 1){
       var ttip = sph(0.007, MAT.chrome, 0.004, -cfg[2] / 2 - 0.004, 0.002);
@@ -613,20 +667,25 @@ function buildLeg(s){
     thigh, V(x, 0.67, 0), V(s * 0.14, 0.1, 0));
 
   var knee = grp();
-  var kneeBall = sph(0.058, MAT.chrome, 0, 0, 0);
+  // smooth mechanical knee: distinct radii everywhere — no coincident shells, no torn overlap.
+  // ball r 0.05 < hinge r 0.055, gold race rings at the hinge ends, small front cap, slim pivot caps.
+  var kneeBall = sph(0.05, MAT.chrome, 0, 0, 0);
   kneeBall.scale.set(1, 0.92, 1);
-  var kneeHinge = cyl(0.06, 0.06, 0.078, MAT.chromeDark, 0, 0, 0);
+  var kneeHinge = cyl(0.055, 0.055, 0.066, MAT.chromeDark, 0, 0, 0);
   kneeHinge.rotation.z = Math.PI / 2;
-  var kneeCap = sph(0.04, MAT.chrome, 0, 0.004, 0.038);
+  var kneeCap = sph(0.038, MAT.chrome, 0, 0.004, 0.038);
   kneeCap.scale.set(1, 1, 0.55);
   add(knee, kneeBall, kneeHinge, kneeCap);
   [-1, 1].forEach(function(xs){
-    var pin = cyl(0.02, 0.02, 0.012, MAT.gold, xs * 0.042, 0, 0);
+    var race = torus(0.055, 0.004, MAT.gold, xs * 0.033, 0, 0);
+    race.rotation.y = Math.PI / 2;
+    knee.add(race);
+    var pin = cyl(0.016, 0.016, 0.012, MAT.gold, xs * 0.036, 0, 0);
     pin.rotation.z = Math.PI / 2;
     knee.add(pin);
   });
-  addPart(asm, sideName + ' knee joint','Chrome mechanical hinge, gold pivot caps','Ø 12 cm hinge',
-    'Mechanical chrome knee hinge with gold pivot caps on both sides.',
+  addPart(asm, sideName + ' knee joint','Chrome mechanical hinge, gold race rings and pivot caps','Ø 11 cm hinge',
+    'Smooth mechanical chrome knee hinge: ball and hinge shells at distinct radii, gold race rings at the hinge ends, gold pivot caps on both sides — reads clean in motion.',
     knee, V(x + s * 0.002, 0.485, 0.002), V(s * 0.26, 0.02, 0.18));
 
   var shin = grp();
@@ -654,13 +713,26 @@ function buildLeg(s){
   var shaft = cyl(0.05, 0.054, 0.13, MAT.chrome, 0, 0.05, -0.004);
   var shaftTrim = torus(0.051, 0.006, MAT.gold, 0, 0.112, -0.004);
   shaftTrim.rotation.x = Math.PI / 2;
-  var foot = box(0.082, 0.052, 0.23, MAT.chrome, 0, -0.05, 0.038);
+  // extruded side profile: toe taper, arch dip, heel slope — no more block foot
+  var footShape = new THREE.Shape();
+  footShape.moveTo(-0.077, -0.076);
+  footShape.lineTo(-0.077, -0.014);            // heel back, up to the shaft
+  footShape.lineTo(0.02, -0.016);              // instep
+  footShape.quadraticCurveTo(0.06, -0.02, 0.09, -0.03); // arch dip
+  footShape.quadraticCurveTo(0.13, -0.038, 0.153, -0.055); // toe taper
+  footShape.quadraticCurveTo(0.155, -0.068, 0.13, -0.076); // rounded toe tip
+  footShape.lineTo(-0.02, -0.076);
+  footShape.closePath();
+  var footGeo = new THREE.ExtrudeGeometry(footShape, { depth: 0.082, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 24 });
+  footGeo.rotateY(-Math.PI / 2); // shape x -> world z (toe forward), depth -> world x
+  footGeo.translate(0.041, 0, 0);
+  var foot = M(footGeo, MAT.chrome, 0, 0, 0);
   var sole = box(0.088, 0.018, 0.235, MAT.chromeDark, 0, -0.082, 0.038);
   var strap = box(0.09, 0.02, 0.05, MAT.navy, 0, -0.02, 0.055);
   var strapBuckle = box(0.03, 0.024, 0.012, MAT.gold, s * 0.046, -0.02, 0.055);
   add(boot, shaft, shaftTrim, foot, sole, strap, strapBuckle);
   addPart(asm, sideName + ' heeled boot','Polished chrome, navy strap','L 24 cm · shaft H 12 cm',
-    'Chrome heeled boot with a gold-trimmed shaft and navy ankle strap.',
+    'Chrome heeled boot with a profiled foot (toe taper, arch dip), gold-trimmed shaft and navy ankle strap.',
     boot, V(x, 0.082, 0), V(s * 0.52, -0.03, 0.28));
 
   var heel = grp();

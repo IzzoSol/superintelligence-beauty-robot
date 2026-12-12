@@ -8,7 +8,7 @@ const SHOTS: Key[] = [
   [0.0, 0.62, 0.3, 0.78, 0, 0.36, 0],
   [2.8, -0.5, 0.42, 0.72, 0, 0.42, 0],
   [5.8, 0.25, 1.5, 1.05, 0, 1.5, 0.02],
-  [7.8, 0.16, 1.56, 0.82, 0, 1.53, 0.02],
+  [7.8, 0.16, 1.56, 0.82, 0, 1.50, 0.02],
   [9.8, 1.7, 1.3, 3.3, 0, 0.98, 0],
 ]
 export const INTRO_END = 9.8
@@ -30,12 +30,12 @@ export function startIntro(canvas: HTMLCanvasElement, cb: { onTime: (t: number) 
   const pm = new THREE.PMREMGenerator(renderer)
   const env = pm.fromScene(new RoomEnvironment(), 0.04).texture
   scene.environment = env
-  scene.environmentIntensity = 0.55
+  scene.environmentIntensity = 0.85
 
   const { rig, links } = buildRobot()
   rig.traverse((o) => {
     const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
-    if (m && 'envMap' in m) { m.envMap = env; if ((m.metalness ?? 0) > 0.8) m.envMapIntensity = Math.min(m.envMapIntensity ?? 1, 0.6) }
+    if (m && 'envMap' in m) { m.envMap = env; if ((m.metalness ?? 0) > 0.8) m.envMapIntensity = Math.min(m.envMapIntensity ?? 1, 1.0) }
   })
   scene.add(rig)
 
@@ -96,7 +96,7 @@ export function startIntro(canvas: HTMLCanvasElement, cb: { onTime: (t: number) 
       const portrait = camera.aspect < 1
       const r = portrait ? 4.6 : 4.0
       // aim low so the robot sits in the upper part of the frame, above the module buttons
-      p.set(Math.sin(a + 0.48) * r, portrait ? 1.0 : 1.15, Math.cos(a + 0.48) * r); tg.set(0, portrait ? 0.35 : 0.62, 0)
+      p.set(Math.sin(a + 0.48) * r, portrait ? 1.0 : 1.15, Math.cos(a + 0.48) * r); tg.set(0, portrait ? 0.42 : 0.68, 0)
       sweep.intensity = 0
       neck.rotation.set(0, 0.1 * Math.sin(t * 0.5), 0)
     }

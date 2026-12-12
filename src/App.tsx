@@ -124,7 +124,7 @@ function ViewTools() {
   return (
     <div className="view-tools">
       <button ref={rec} className="vt rec" type="button" />
-      <button className="vt hide" type="button" aria-pressed={hidden} aria-label={hidden ? 'Show controls' : 'Hide controls'} title={hidden ? 'Show controls' : 'Hide controls'} onClick={() => setHidden(!hidden)}>{hidden ? '▣' : '⛶'}</button>
+      <button className="vt hide" type="button" aria-pressed={hidden} aria-label={hidden ? 'Show controls' : 'Hide controls'} title={hidden ? 'Show controls' : 'Hide controls'} onClick={() => setHidden(!hidden)}>{hidden ? '▣ Show' : '⛶ Hide'}</button>
     </div>
   )
 }
@@ -150,7 +150,6 @@ function About({ onClose }: { onClose: () => void }) {
       <div className="box" onClick={(e) => e.stopPropagation()}>
         <h3>About</h3>
         <p><b>Super Intelligent Beauty (SI-01)</b> drive app. A browser kinematic simulation: the gait and kick are procedural animation, the ball is the only physics body. Nothing here controls hardware.</p>
-        <p>Codename: Tetsuo</p>
         <p style={{ color: 'var(--dim)' }}>The model is built from the SI-01 CAD parts sheet (design values, not measurements). Joint limits other than the ankle are placeholders.</p>
         <button onClick={onClose}>Close</button>
       </div>
