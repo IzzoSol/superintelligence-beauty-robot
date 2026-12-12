@@ -8,7 +8,8 @@ const SHOTS: Key[] = [
   [0.0, 0.62, 0.3, 0.78, 0, 0.36, 0],
   [2.8, -0.5, 0.42, 0.72, 0, 0.42, 0],
   [5.8, 0.25, 1.5, 1.05, 0, 1.5, 0.02],
-  [7.8, 0.16, 1.56, 0.82, 0, 1.50, 0.02],
+  // face closeup — pulled back a touch so the cap crown never crops
+  [7.8, 0.18, 1.58, 0.95, 0, 1.55, 0.02],
   [9.8, 1.7, 1.3, 3.3, 0, 0.98, 0],
 ]
 export const INTRO_END = 9.8
@@ -53,7 +54,7 @@ export function startIntro(canvas: HTMLCanvasElement, cb: { onTime: (t: number) 
   Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 2.2, bottom: -0.3 }); scene.add(key)
   const rimB = new THREE.DirectionalLight('#7fb0ff', 2.2); rimB.position.set(-3, 2.5, -3); scene.add(rimB)
   const rimG = new THREE.DirectionalLight('#ffcf70', 1.3); rimG.position.set(3, 1.6, -2.5); scene.add(rimG)
-  const face = new THREE.SpotLight('#ffe9d6', 5, 4, 0.32, 0.85, 1.2); face.position.set(0.45, 1.95, 1.2); face.target.position.set(0, 1.55, 0.05)
+  const face = new THREE.SpotLight('#ffe9d6', 6, 4, 0.32, 0.9, 1.2); face.position.set(0.45, 1.95, 1.2); face.target.position.set(0, 1.55, 0.05)
   scene.add(face, face.target)
   const sweep = new THREE.PointLight('#ffffff', 0, 1.6, 1.4); scene.add(sweep)
 
@@ -95,8 +96,9 @@ export function startIntro(canvas: HTMLCanvasElement, cb: { onTime: (t: number) 
       const a = (t - INTRO_END) * 0.12
       const portrait = camera.aspect < 1
       const r = portrait ? 4.6 : 4.0
-      // aim low so the robot sits in the upper part of the frame, above the module buttons
-      p.set(Math.sin(a + 0.48) * r, portrait ? 1.0 : 1.15, Math.cos(a + 0.48) * r); tg.set(0, portrait ? 0.42 : 0.68, 0)
+      // aim a touch higher than before so the cap crown stays in frame, while the
+      // robot still sits in the upper part of the frame, above the module buttons
+      p.set(Math.sin(a + 0.48) * r, portrait ? 1.1 : 1.25, Math.cos(a + 0.48) * r); tg.set(0, portrait ? 0.45 : 0.72, 0)
       sweep.intensity = 0
       neck.rotation.set(0, 0.1 * Math.sin(t * 0.5), 0)
     }
