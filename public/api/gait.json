@@ -5,7 +5,8 @@
   "src/sim/gait.ts",
   "src/sim/sim.ts",
   "src/sim/links.ts",
-  "src/api/driveApi.ts"
+  "src/api/driveApi.ts",
+  "src/api/simControl.ts"
  ],
  "units": {
   "length": "m",
@@ -16,12 +17,14 @@
  },
  "velocity_limits": {
   "vx_max_m_s": 0.4,
-  "vx_note": "forward and back, clamped to [-0.4, 0.4]",
+  "vx_note": "forward and back, clamped to [-0.4, 0.4] walking, [-1.6, 1.6] in run mode",
   "vyaw_max_rad_s": 0.8,
   "vy_supported": false,
   "vy_note": "sideways velocity is ignored; the gait is forward/turn only",
   "linear_accel_m_s2": 1.2,
-  "yaw_accel_rad_s2": 3
+  "yaw_accel_rad_s2": 3,
+  "run_vx_max_m_s": 1.6,
+  "run_vx_note": "run mode only (sim_set_run / Run button / `runmode on`); the page caps vx to 0.4 m/s unless run mode is on"
  },
  "gait_activation": {
   "moving_metric": "|vx| + 0.25 * |vyaw|",
@@ -37,13 +40,21 @@
   "formula": "1.0 + 0.45 * min(1, |vx| / 0.4)",
   "at_rest_hz": 1.0,
   "at_max_speed_hz": 1.45,
-  "steps_per_second_at_max_speed": 2.9
+  "steps_per_second_at_max_speed": 2.9,
+  "run_formula": "1.9 + 0.55 * min(1, |vx| / 1.6)",
+  "run_at_rest_hz": 1.9,
+  "run_at_max_speed_hz": 2.45,
+  "run_steps_per_second_at_max_speed": 4.9,
+  "run_note": "walk and run cadences blend continuously by runW (0..1, ramps at 4/s, ~0.25 s), so the step rate never jumps when run mode toggles"
  },
  "stride": {
   "step_length_formula": "vx / (2 * cadence(vx))",
   "step_length_at_max_speed_m": 0.1379,
   "full_cycle_stride_at_max_speed_m": 0.2759,
-  "note": "step length = per-foot forward travel during one stance; full cycle = left + right step"
+  "note": "step length = per-foot forward travel during one stance; full cycle = left + right step",
+  "run_step_length_at_max_speed_m": 0.3265,
+  "run_full_cycle_stride_at_max_speed_m": 0.6531,
+  "run_note": "step length = vx / (2 * cadence) with the run cadence"
  },
  "phase_timing": {
   "stance_fraction": 0.5,
@@ -53,19 +64,25 @@
   "cycle_period_at_rest_s": 1.0,
   "cycle_period_at_max_speed_s": 0.6897,
   "stance_profile": "linear backward sweep from +S/2 to -S/2",
-  "swing_profile": "cosine-eased forward sweep from -S/2 to +S/2"
+  "swing_profile": "cosine-eased forward sweep from -S/2 to +S/2",
+  "run_cycle_period_at_max_speed_s": 0.4082
  },
  "foot": {
   "lift_height_m": 0.07,
   "lift_profile": "H * sin(pi * u) over swing",
-  "toe_clearance_dorsiflexion_max_deg": 8
+  "toe_clearance_dorsiflexion_max_deg": 8,
+  "run_lift_height_m": 0.12,
+  "run_note": "lift blends 0.07 -> 0.12 m by runW"
  },
  "pelvis": {
   "lateral_sway_m": 0.036,
   "crouch_m": 0.02,
   "bob_amplitude_m": 0.01,
   "bob_note": "lowest at double support; bob = -0.01 * w * cos(4 pi phase)",
-  "yaw_amplitude_rad": 0.05
+  "yaw_amplitude_rad": 0.05,
+  "run_crouch_m": 0.035,
+  "run_bounce_amplitude_m": 0.025,
+  "run_bounce_note": "flight bounce: 0.025 * runW * w * (0.5 - 0.5 * cos(4 pi phase)) — airborne twice per cycle"
  },
  "upper_body": {
   "shoulder_pitch_counter_swing_deg": 26,
@@ -74,7 +91,13 @@
   "shoulder_roll_deg": 4,
   "waist_yaw_counter_rotation_deg": 5,
   "waist_roll_lean_deg": 2.5,
-  "neck_yaw_stabilise_gain": 0.8
+  "neck_yaw_stabilise_gain": 0.8,
+  "run_shoulder_pitch_counter_swing_deg": 48,
+  "run_elbow_base_deg": 56,
+  "run_elbow_note": "run carries the elbows bent (56 deg base) and pumps the arms",
+  "run_shoulder_roll_deg": 8,
+  "run_waist_pitch_lean_deg": 10,
+  "run_waist_pitch_note": "run leans the torso forward 10 deg (Waist_Pitch + = bow forward)"
  },
  "leg_ik": {
   "type": "two-bone planar IK with lateral roll",
@@ -140,5 +163,12 @@
  "bridge_dead_man_s": 2,
  "bridge_dead_man_note": "Implemented: with ?bridge=1 the drive page connects to ws://localhost:8765 and zeroes velocity if no motion command arrives for 2 s. Status queries do not refresh the timer.",
  "hardware_gait": null,
- "hardware_gait_note": "No hardware gait measurements or controller parameters are published; these are simulation values only."
+ "hardware_gait_note": "No hardware gait measurements or controller parameters are published; these are simulation values only.",
+ "run": {
+  "mode": "run mode raises the forward cap to 1.6 m/s and blends in the running gait; walk / stand / balance are unchanged",
+  "toggle": "Run button in the drive control bar, `runmode on|off` in the console, sim_set_run over MCP",
+  "blend": "runW 0..1 ramps at 4/s (~0.25 s); velocity eases at the normal 1.2 m/s^2, so toggling run mid-stride never snaps",
+  "dead_man": "the 2 s bridge dead-man and the velocity clamps still apply in run mode",
+  "run_command": "`run <m>` walks a distance at the run cap (requires run mode on)"
+ }
 }

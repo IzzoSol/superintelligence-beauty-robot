@@ -30,7 +30,7 @@ h3 { margin:0 0 6px; font-size:11px; letter-spacing:.08em; text-transform:upperc
 .overlay { position:absolute; display:flex; gap:6px; align-items:center }
 .pad { left:12px; bottom:12px; display:grid; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,44px); gap:4px }
 .pad button { font-size:16px; padding:0; user-select:none; touch-action:none }
-.tools { right:12px; top:10px; flex-direction:column; align-items:flex-end }
+.tools { right:12px; top:64px; flex-direction:column; align-items:flex-end }
 .hint { left:12px; top:10px; color:var(--dim); font-size:11px; background:color-mix(in srgb,var(--panel) 80%,transparent); padding:4px 8px; border-radius:6px; pointer-events:none }
 .row { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px }
 .console { flex:1; display:flex; flex-direction:column; min-height:140px; padding:8px }
@@ -76,6 +76,7 @@ h3 { margin:0 0 6px; font-size:11px; letter-spacing:.08em; text-transform:upperc
   .simctl.collapsed { left:auto; right:12px; bottom:64px }
 .view-tools { position:absolute; right:10px; top:10px; display:flex; gap:8px; z-index:6 }
 .vt { width:44px; height:44px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; gap:3px; font-size:18px; background:color-mix(in srgb,var(--panel) 85%,transparent); border:1px solid var(--line); color:var(--text) }
+.vt.hide { width:auto; padding:0 12px; border-radius:22px; font-size:13px; font-weight:600 }
 .rec-dot { width:16px; height:16px; border-radius:50%; background:#e0242b; display:inline-block }
 .vt.rec.recording { width:auto; min-width:44px; padding:0 10px; border-radius:22px; font:600 12px ui-monospace,monospace }
 .vt.rec.recording .rec-dot { width:10px; height:10px; border-radius:2px }
@@ -85,9 +86,10 @@ body.hide-controls .app { display:block; position:fixed; inset:0; height:100dvh 
 body.hide-controls .app > header, body.hide-controls .side, body.hide-controls .right, body.hide-controls .status, body.hide-controls .ca-slot, body.hide-controls .pad, body.hide-controls .tools, body.hide-controls .hint { display:none !important }
 body.hide-controls .center { position:fixed; inset:0; width:100vw; height:100dvh }
 @media (max-width:768px) {
-  body { overflow:auto }
+  body { overflow:auto; overflow-x:clip }
+  html { overflow-x:clip }
   .app { display:flex; flex-direction:column; height:auto; min-height:100% }
-  .app > header { order:0; height:44px; flex:none; overflow-x:auto; overflow-y:hidden; flex-wrap:nowrap; gap:8px; padding:0 8px; scrollbar-width:none; -webkit-overflow-scrolling:touch }
+  .app > header { order:0; height:auto; min-height:44px; flex:none; overflow:visible; flex-wrap:wrap; gap:8px; padding:6px 8px }
   .app > header > * { flex:none; white-space:nowrap }
   .title { max-width:46vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px }
   .app > header button { min-height:32px; padding:4px 9px; font-size:12px }
@@ -127,4 +129,19 @@ body.hide-controls .simctl, body.hide-controls .vstick, body.hide-controls [clas
 body.hide-controls .app .center > div:first-child { height:100dvh !important; flex-basis:100% }
 body.hide-controls .vkick, body.hide-controls .view-tools { display:flex !important }
 body.hide-controls .vkick { display:none !important }
-body.hide-controls .view-tools { position:fixed; right:10px; top:calc(var(--nav, 0px) + 10px) }
+body.hide-controls .view-tools { position:fixed; right:10px; top:calc(var(--nav, 0px) + 10px); z-index:20 }
+
+/* Mobile drive pattern: full-screen-ish robot view, joystick in the bottom-right thumb zone,
+   D-pad bottom-left, big mode buttons overlaid on the left edge, status as one compact line.
+   Panels / console / joints stay in the flow below and hide behind the single hide toggle. */
+.modes { display:none }
+@media (max-width:768px) {
+  .app > header .mode-btn { display:none }
+  .app > header button { min-height:44px; min-width:44px; font-size:13px }
+  .modes { display:flex; flex-direction:column; gap:8px; left:8px; top:28dvh; transform:translateY(-50%); z-index:5 }
+  .modes button { min-height:44px; min-width:64px; font-size:13px; font-weight:600; background:color-mix(in srgb,var(--panel) 88%,transparent); backdrop-filter:blur(6px) }
+  .center .vstick { position:absolute; left:auto; right:12px; top:calc(56dvh - 128px); bottom:auto; order:0; margin:0; z-index:5 }
+  .pad { top:calc(56dvh - 100px); bottom:auto; z-index:5 }
+  .status { flex-wrap:nowrap; overflow:hidden; gap:8px }
+  .status .st-pos, .status .st-note, .status .spacer { display:none }
+}

@@ -5,10 +5,25 @@ The drive view is a **kinematic simulation**: procedural animation with leg IK, 
 ## Velocity caps
 | Quantity | Cap |
 |---|---|
-| Forward speed `vx` | 0.4 m/s (forward and back) |
+| Forward speed `vx` (walk) | 0.4 m/s (forward and back) |
+| Forward speed `vx` (run mode) | 1.6 m/s — only while run mode is on (Run button, `runmode on`, `sim_set_run`); the page caps `vx` to 0.4 m/s otherwise |
 | Turn rate `vyaw` | 0.8 rad/s |
 | Sideways `vy` | not supported by the gait (ignored) |
 | Acceleration | 1.2 m/s², turn 3 rad/s² |
+
+## Run mode
+Run is an addition, not a replacement: walk, stand and balance keep working exactly as before. Turning run on raises the forward cap to 1.6 m/s and blends in the running gait over ~0.25 s (`runW` ramps at 4/s); turning it off eases the speed back under the walk cap and blends the walk gait back. Velocity eases at the normal 1.2 m/s², so toggling run mid-stride never snaps, and the 2 s dead-man stop still applies.
+
+| Parameter | Walk | Run |
+|---|---|---|
+| Cadence (per leg cycle) | 1.0 Hz at rest → 1.45 Hz at 0.4 m/s | 1.9 Hz → 2.45 Hz at 1.6 m/s |
+| Step length at max speed | 0.138 m | 0.327 m |
+| Foot lift | 7 cm | 12 cm |
+| Pelvis crouch / bounce | 2 cm crouch, ±1 cm bob | 3.5 cm crouch, 2.5 cm flight bounce (airborne twice per cycle) |
+| Arm swing | ±26° shoulder pitch, elbow 14° | ±48° shoulder pitch, elbows bent at 56° — arms pump |
+| Torso | 5° waist yaw counter-rotation | + 10° forward lean |
+
+The console command `run <m>` walks a distance at the run cap (requires run mode on). The Drive control bar has a Run toggle; the speed slider's max follows the active cap. MCP: `sim_set_run` + `sim_set_velocity` / `set_velocity` (clamped to 1.6 m/s absolute, page caps to the active mode cap).
 
 ## Gait parameters
 | Parameter | Value |
@@ -46,6 +61,12 @@ Machine-readable: [`/api/gait.json`](https://izzosol.github.io/superintelligence
 | `upper_body.shoulder_pitch_counter_swing_deg` | 26 |
 | `leg_ik.thigh_length_m` / `shin_length_m` / `ankle_height_m` | 0.355 / 0.307 / 0.178 |
 | `velocity_limits.vx_max_m_s` / `vyaw_max_rad_s` | 0.4 / 0.8 |
+| `velocity_limits.run_vx_max_m_s` | 1.6 (run mode only) |
+| `cadence.run_formula` / `run_at_max_speed_hz` | `1.9 + 0.55 · min(1, \|vx\| / 1.6)` / 2.45 |
+| `stride.run_step_length_at_max_speed_m` | 0.327 |
+| `foot.run_lift_height_m` | 0.12 |
+| `pelvis.run_crouch_m` / `run_bounce_amplitude_m` | 0.035 / 0.025 |
+| `upper_body.run_shoulder_pitch_counter_swing_deg` / `run_elbow_base_deg` / `run_waist_pitch_lean_deg` | 48 / 56 / 10 |
 | `velocity_limits.linear_accel_m_s2` / `yaw_accel_rad_s2` | 1.2 / 3 |
 | `kick.duration_s` | 1.8 |
 | `bridge_dead_man_s` | 2 |
@@ -55,7 +76,7 @@ The mobile virtual stick, the MCP `sim_stick` tool and the bridge `stick` comman
 
 | Input | Maps to |
 |---|---|
-| `y` (up = +, down = −) | `vx = y · 0.4` m/s (forward/back) |
+| `y` (up = +, down = −) | `vx = y · active cap` m/s (forward/back) — active cap is 0.4 m/s walking, 1.6 m/s in run mode |
 | `x` (right = +, left = −) | `vyaw = −x · 0.8` rad/s (stick right turns right) |
 
-Deflection is proportional, clamped to the gait limits. `sim_set_velocity` takes `vx` (0..0.4 m/s) and `vyaw` (±0.8 rad/s) directly and clamps them. On release the stick springs back to center and velocity goes to 0.
+Deflection is proportional, clamped to the gait limits. `sim_set_velocity` / `set_velocity` take `vx` (0..1.6 m/s — the page caps it to 0.4 m/s unless run mode is on) and `vyaw` (±0.8 rad/s) directly and clamp them. On release the stick springs back to center and velocity goes to 0.

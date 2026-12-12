@@ -28,9 +28,11 @@ export function createDriveApi(sim: Sim) {
       if (mode === 'damp') sim.damp(); else if (mode === 'stand') sim.stand(); else if (mode === 'balance') sim.balance(); else throw new Error('mode must be damp, stand or balance')
       return { mode: sim.mode }
     },
-    /** Holds a velocity for `duration` seconds (default 0.5), then zero. vx forward m/s, vyaw rad/s. vy is not supported by the gait (ignored). */
+    /** Holds a velocity for `duration` seconds (default 0.5), then zero. vx forward m/s, vyaw rad/s. vy is not supported by the gait (ignored).
+     *  The vx cap is the active cap: 1.6 m/s in run mode, 0.4 m/s otherwise. The dead-man (holdUntil) still applies. */
     setVelocity(vx: number, vy: number, vyaw: number, duration = 0.5) {
-      const cvx = clamp(vx, -0.4, 0.4), cyaw = clamp(vyaw, -0.8, 0.8)
+      const cap = sim.run ? 1.6 : 0.4
+      const cvx = clamp(vx, -cap, cap), cyaw = clamp(vyaw, -0.8, 0.8)
       if (sim.mode === 'DAMP') throw new Error('robot is in DAMP: set_mode stand first')
       if (sim.mode === 'STAND') sim.mode = 'MOVE'
       sim.queue = []; sim.kick = null; sim.timeline.playing = false

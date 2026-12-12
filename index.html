@@ -27,6 +27,12 @@
       <div class="cap c2">SCANNING · NAVY SHELL · GOLD TRIM</div>
       <div class="cap c3">FACE · PORCELAIN · BROWN IRIS</div>
     </div>
+    <div class="letterbox top" aria-hidden="true"></div>
+    <div class="letterbox bottom" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="credit-corner l" aria-hidden="true">SUPER INTELLIGENT BEAUTY — SI-01</div>
+    <div class="credit-corner r" aria-hidden="true">MADE BY IZZO</div>
+    <div class="progress" aria-hidden="true"></div>
     <div class="title-card" aria-hidden="true">
       <div class="kicker">INTRODUCING</div>
       <h1>Super Intelligent Beauty</h1>
@@ -45,7 +51,7 @@
         </a>
         <a class="module" href="#/drive">
           <svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="7"/><path d="M32 10v15M32 39v15M10 32h15M39 32h15" opacity=".7"/><path d="M32 4l4 6h-8z" fill="currentColor"/></g></svg>
-          <div class="mt"><b>Drive</b><span>Walk, pose and kick · kinematic simulation</span></div>
+          <div class="mt"><b>Drive</b><span>Walk, run, pose and kick · kinematic simulation</span></div>
           <i class="go">Open ›</i>
         </a>
       </div>
@@ -65,28 +71,34 @@
         <li><a href="api/parts.json">/api/parts.json</a> recommended build parts: supplier, material, quantity, status</li>
         <li><a href="api/joints.json">/api/joints.json</a> 32 DOF with axes and limits</li>
         <li><a href="api/decisions.json">/api/decisions.json</a> the six open build decisions</li>
+        <li><a href="api/gait.json">/api/gait.json</a> gait parameters from the drive simulation, including run mode</li>
         <li><a href="api/state-schema.json">/api/state-schema.json</a> JSON schema of <code>get_state</code></li>
       </ul>
       <h3>MCP server</h3>
 <pre><code>git clone https://github.com/IzzoSol/superintelligence-beauty-robot.git
-cd superintelligence-beauty-robot/mcp &amp;&amp; npm install
-node server.js</code></pre>
+cd superintelligence-beauty-robot/mcp
+npm install
+npm run build
+npm start          # stdio server; hosts the sim bridge on ws://localhost:8765
+npm test           # stdio client test for the data tools</code></pre>
       <p>Client config (any MCP client that launches stdio servers):</p>
 <pre><code>{
   "mcpServers": {
     "si01": {
       "command": "node",
-      "args": ["/absolute/path/to/superintelligence-beauty-robot/mcp/server.js"]
+      "args": ["/absolute/path/to/superintelligence-beauty-robot/mcp/dist/server.js"]
     }
   }
 }</code></pre>
       <h3>Tools</h3>
       <ul class="eps">
-        <li><code>get_parts</code>, <code>get_joints</code>, <code>get_decisions</code>: read the public data (live site, with a local fallback)</li>
-        <li><code>get_state</code>, <code>set_mode</code> (damp / stand / balance), <code>set_velocity</code> (vx, vy, vyaw, duration; clamped to 0.4 m/s and 0.8 rad/s)</li>
-        <li><code>set_joints</code> (joint → radians, checked against limits), <code>set_pose</code> (stand, wave, sit, bow), <code>play_sequence</code>, <code>kick</code>, <code>reset_ball</code>, <code>stop</code></li>
+        <li><code>get_parts</code>, <code>get_joints</code>, <code>get_decisions</code>, <code>get_gait</code>: read the public data (live site, with a local fallback)</li>
+        <li><code>get_state</code>: live sim state — mode, action, joints (radians, with limits), velocity, base, timeline</li>
+        <li><code>set_mode</code> (damp / stand / balance), <code>set_velocity</code> (vx, vy, vyaw, duration; vx clamped to 1.6 m/s absolute, 0.4 m/s unless run mode is on; vyaw ±0.8 rad/s; vy ignored)</li>
+        <li><code>set_joints</code> (joint → radians, checked against limits — rejected if outside, never clamped), <code>set_pose</code> (stand, wave, sit, bow), <code>play_sequence</code>, <code>kick</code>, <code>reset_ball</code>, <code>stop</code></li>
+        <li><code>sim_*</code> versions of the same tools (<code>sim_status</code>, <code>sim_start</code>, <code>sim_pause</code>, <code>sim_stop</code>, <code>sim_reset</code>, <code>sim_set_velocity</code>, <code>sim_set_run</code>, <code>sim_action</code>, <code>sim_stick</code>) also work</li>
       </ul>
-      <p>The sim tools talk to the Drive page through a local bridge. Open <a href="?bridge=1#/drive">Drive with the bridge on</a>; the page connects to <code>ws://localhost:8765</code> while the server runs. Dead-man: motion stops 2 s after the last <code>set_velocity</code>.</p>
+      <p>The sim tools talk to the Drive page through a local bridge. Open <a href="?bridge=1#/drive">Drive with the bridge on</a>; the page connects to <code>ws://localhost:8765</code> while the server runs. Dead-man: motion stops 2 s after the last <code>set_velocity</code>. Run mode (<code>sim_set_run</code> / the Run button) raises the forward cap to 1.6 m/s with a real running gait; walk / stand / balance are unchanged.</p>
       <h3>Example</h3>
 <pre><code>you&gt; Stand SI-01 up, walk forward one metre, turn left 90 degrees and kick the ball.
 agent → set_mode {"mode":"stand"}

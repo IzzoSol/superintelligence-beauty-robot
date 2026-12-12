@@ -40,7 +40,13 @@ function legDofs(side: 'L' | 'R', fz: number, lift: number, hipH: number, lat: n
 }
 
 export const STEP_LIFT = 0.07
-export const cadence = (speed: number) => 1.0 + 0.45 * Math.min(1, Math.abs(speed) / 0.4)
+export const RUN_STEP_LIFT = 0.12
+export const WALK_MAX_VX = 0.4
+export const RUN_MAX_VX = 1.6
+/** Cadence (leg cycles / s). Walk: 1.0 Hz at rest rising to 1.45 Hz at 0.4 m/s. Run: 1.9 Hz rising to 2.45 Hz at 1.6 m/s. */
+export const cadence = (speed: number, run = false) =>
+  run ? 1.9 + 0.55 * Math.min(1, Math.abs(speed) / RUN_MAX_VX)
+      : 1.0 + 0.45 * Math.min(1, Math.abs(speed) / WALK_MAX_VX)
 
 function foot(p: number, S: number, H: number) {
   p = p - Math.floor(p)
@@ -49,17 +55,21 @@ function foot(p: number, S: number, H: number) {
   return { fz: -S / 2 + S * (0.5 - 0.5 * Math.cos(Math.PI * u)), lift: H * Math.sin(Math.PI * u), u }
 }
 
-/** Procedural walk. phase 0..1 is the left foot's phase; vx the forward speed (m/s); w the 0..1 gait weight. */
-export function gaitFrame(phase: number, vx: number, w: number, turnRate: number): Frame {
-  const f = cadence(vx)
+/** Procedural walk. phase 0..1 is the left foot's phase; vx the forward speed (m/s); w the 0..1 gait weight.
+ *  runW 0..1 blends in the run cycle (higher lift, flight bounce, forward lean, pumping arms); it ramps
+ *  in the sim so stand -> walk -> run never snaps. */
+export function gaitFrame(phase: number, vx: number, w: number, turnRate: number, runW = 0): Frame {
+  // blend walk/run cadence continuously by runW so the step rate never jumps mid-transition
+  const f = cadence(vx, false) * (1 - runW) + cadence(vx, true) * runW
   const S = vx / (2 * f)
-  const H = STEP_LIFT * w
+  const H = (STEP_LIFT + (RUN_STEP_LIFT - STEP_LIFT) * runW) * w
   const dofs: Record<string, number> = {}
   const add: Record<string, number> = {}
   const sx = 0.036 * w * Math.sin(2 * Math.PI * phase) // pelvis moves over the stance foot (left stance for phase 0..0.5)
-  const crouch = 0.02 * w
+  const crouch = (0.02 + 0.015 * runW) * w
   const bob = -0.01 * w * Math.cos(4 * Math.PI * phase)
-  const dy = -crouch + bob
+  const bounce = 0.025 * runW * w * (0.5 - 0.5 * Math.cos(4 * Math.PI * phase)) // airborne bounce, twice per cycle
+  const dy = -crouch + bob + bounce
   const hipH = HIP_Z + dy
   const L = foot(phase, S, H)
   const R = foot(phase + 0.5, S, H)
@@ -67,14 +77,16 @@ export function gaitFrame(phase: number, vx: number, w: number, turnRate: number
   legDofs('R', R.fz, R.lift, hipH, sx, 8 * Math.sin(Math.PI * R.u) * w, dofs)
   const n = Math.cos(2 * Math.PI * phase) // +1 when the left foot is furthest forward
   const amp = w * (Math.min(1, Math.abs(vx) / 0.3) * 0.85 + 0.15 + Math.min(0.4, Math.abs(turnRate)))
-  const swingL = -26 * amp * n
-  const swingR = 26 * amp * n
+  const swingAmp = 26 + 22 * runW // run pumps the arms harder
+  const swingL = -swingAmp * amp * n
+  const swingR = swingAmp * amp * n
   add.L_Shoulder_Pitch = swingL; add.R_Shoulder_Pitch = swingR
-  add.L_Elbow = w * 14 + Math.max(0, swingL) * 0.7
-  add.R_Elbow = w * 14 + Math.max(0, swingR) * 0.7
-  add.L_Shoulder_Roll = 4 * w; add.R_Shoulder_Roll = 4 * w
+  add.L_Elbow = w * (14 + 42 * runW) + Math.max(0, swingL) * 0.7 // run carries the elbows bent
+  add.R_Elbow = w * (14 + 42 * runW) + Math.max(0, swingR) * 0.7
+  add.L_Shoulder_Roll = (4 + 4 * runW) * w; add.R_Shoulder_Roll = (4 + 4 * runW) * w
   add.Waist_Yaw = 5 * amp * n // torso counter-rotates against the pelvis
   add.Waist_Roll = -2.5 * w * Math.sin(2 * Math.PI * phase) // lean back over the stance leg
+  add.Waist_Pitch = 10 * runW * w // run leans the torso forward (Waist_Pitch + = bow forward)
   add.Neck_Yaw = -add.Waist_Yaw * 0.8 // head stays roughly facing forward
   const yaw = -0.05 * amp * n
   return { dofs, add, sx, dy, yaw, com: [sx, 0] }

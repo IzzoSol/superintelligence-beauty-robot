@@ -124,7 +124,7 @@ function ViewTools() {
   return (
     <div className="view-tools">
       <button ref={rec} className="vt rec" type="button" />
-      <button className="vt hide" type="button" aria-pressed={hidden} aria-label={hidden ? 'Show controls' : 'Hide controls'} title={hidden ? 'Show controls' : 'Hide controls'} onClick={() => setHidden(!hidden)}>{hidden ? '▣' : '⛶'}</button>
+      <button className="vt hide" type="button" aria-pressed={hidden} aria-label={hidden ? 'Show controls' : 'Hide controls'} title={hidden ? 'Show controls' : 'Hide controls'} onClick={() => setHidden(!hidden)}>{hidden ? '▣ Show' : '⛶ Hide'}</button>
     </div>
   )
 }
@@ -150,7 +150,6 @@ function About({ onClose }: { onClose: () => void }) {
       <div className="box" onClick={(e) => e.stopPropagation()}>
         <h3>About</h3>
         <p><b>Super Intelligent Beauty (SI-01)</b> drive app. A browser kinematic simulation: the gait and kick are procedural animation, the ball is the only physics body. Nothing here controls hardware.</p>
-        <p>Codename: Tetsuo</p>
         <p style={{ color: 'var(--dim)' }}>The model is built from the SI-01 CAD parts sheet (design values, not measurements). Joint limits other than the ankle are placeholders.</p>
         <button onClick={onClose}>Close</button>
       </div>
@@ -205,9 +204,9 @@ export default function App() {
       <header>
         <span className="title">Super Intelligent Beauty (SI-01)<small>Drive</small></span>
         <span className={'badge ' + sim.mode}>{sim.mode}</span>
-        <button onClick={() => sim.exec('stand')}>Stand</button>
-        <button onClick={() => sim.exec('balance')}>Balance</button>
-        <button onClick={() => sim.exec('damp')}>Damp</button>
+        <button className="mode-btn" onClick={() => sim.exec('stand')}>Stand</button>
+        <button className="mode-btn" onClick={() => sim.exec('balance')}>Balance</button>
+        <button className="mode-btn" onClick={() => sim.exec('damp')}>Damp</button>
         <span className="spacer" />
         <button onClick={() => { viewOpts.follow = !viewOpts.follow; force((n) => n + 1) }}>Follow cam: {viewOpts.follow ? 'on' : 'off'}</button>
         <button onClick={() => { viewOpts.com = !viewOpts.com; force((n) => n + 1) }}>COM marker: {viewOpts.com ? 'on' : 'off'}</button>
@@ -219,6 +218,12 @@ export default function App() {
         <Viewport light={light} />
         <div className="overlay hint">WASD / arrows drive · K kick · R reset ball · Space stop · click the robot to select a joint</div>
         <DrivePad />
+        <div className="overlay modes" role="toolbar" aria-label="Mode">
+          <button onClick={() => sim.exec('stand')}>Stand</button>
+          <button onClick={() => sim.exec('balance')}>Balance</button>
+          <button onClick={() => sim.exec('damp')}>Damp</button>
+          <button onClick={() => sim.exec('reset all')}>Reset</button>
+        </div>
         <SimControls />
         <VirtualStick />
         <ViewTools />
@@ -236,10 +241,10 @@ export default function App() {
       <div className="status">
         <b>Simulation only, no hardware connected</b>
         <span>action: {sim.describeAction()}</span>
-        <span>x {b.x.toFixed(2)} m · z {b.z.toFixed(2)} m · heading {((b.heading * 180) / Math.PI).toFixed(0)}°</span>
+        <span className="st-pos">x {b.x.toFixed(2)} m · z {b.z.toFixed(2)} m · heading {((b.heading * 180) / Math.PI).toFixed(0)}°</span>
         <span>v {sim.vx.toFixed(2)} m/s</span>
         <span className="spacer" />
-        <span>kinematic simulation · ball: rigid-body physics</span>
+        <span className="st-note">kinematic simulation · ball: rigid-body physics</span>
       </div>
       <CaFoot />
       {about && <About onClose={() => setAbout(false)} />}

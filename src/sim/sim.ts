@@ -1,5 +1,5 @@
 import { DOFS, DOF_BY_NAME, clampDof, resolveDof } from './joints'
-import { gaitFrame, kickFrame, KICK_DURATION, cadence, smooth, type Frame } from './gait'
+import { gaitFrame, kickFrame, KICK_DURATION, cadence, smooth, RUN_MAX_VX, type Frame } from './gait'
 import { POSES, SEQUENCES, PRESET_NAMES, type Joints, type SeqKey } from './poses'
 
 export type Mode = 'DAMP' | 'STAND' | 'MOVE'
@@ -33,6 +33,8 @@ export class Sim {
   drive: { vx: number; vyaw: number } | null = null // held keys / on-screen pad
   holdUntil = 0 // ms timestamp: a timed external velocity command (api/bridge) stays active until then
   gaitW = 0
+  run = false // run mode: raises the speed cap to RUN_MAX_VX and blends in the run cycle
+  runW = 0 // 0..1 blend weight for the run cycle; ramps so walk <-> run never snaps
   phase = 0
   com: [number, number] = [0, 0]
   queue: Action[] = []
@@ -131,6 +133,20 @@ export class Sim {
     this.tweenTo(to, this.targetRoot.y, this.targetRoot.z, duration)
   }
 
+  /** Run mode on/off. The speed cap rises to RUN_MAX_VX only while run is on; the run cycle
+   *  itself blends in over ~0.25 s via runW, and velocity eases at the normal 1.2 m/s^2, so
+   *  toggling run mid-stride never snaps. The dead-man and clamps still apply. */
+  setRun(on: boolean) {
+    if (this.run === on) return
+    this.run = on
+    if (!on) { // ease back under the walk cap instead of cutting speed
+      if (this.drive) this.drive.vx = Math.max(-MAX_VX, Math.min(MAX_VX, this.drive.vx))
+      this.cmd.vx = Math.max(-MAX_VX, Math.min(MAX_VX, this.cmd.vx))
+    }
+    this.say('out', on ? `RUN on: speed cap ${RUN_MAX_VX} m/s, running gait` : 'RUN off: speed cap 0.4 m/s, walking gait')
+    this.notify()
+  }
+
   walk(meters: number) {
     if (!this.requireActive()) return
     let start = 0
@@ -140,6 +156,23 @@ export class Sim {
       step: () => {
         const rem = Math.abs(meters) - Math.abs(this.odo.dist - start) * 1
         this.cmd.vx = Math.sign(meters) * MAX_VX * Math.min(1, rem / 0.22 + 0.12)
+        this.cmd.vyaw = 0
+        if (rem <= 0.012) { this.cmd.vx = 0; return true }
+        return false
+      },
+    })
+  }
+  /** Run a distance at the run cap (requires run mode; use `walk` for walking). */
+  run(meters: number) {
+    if (!this.requireActive()) return
+    if (!this.run) { this.say('err', 'run mode is off: turn Run on first, then `run <m>`'); return }
+    let start = 0
+    this.enqueue({
+      label: `run ${meters.toFixed(2)} m`,
+      start: () => { start = this.odo.dist },
+      step: () => {
+        const rem = Math.abs(meters) - Math.abs(this.odo.dist - start) * 1
+        this.cmd.vx = Math.sign(meters) * RUN_MAX_VX * Math.min(1, rem / 0.5 + 0.12)
         this.cmd.vyaw = 0
         if (rem <= 0.012) { this.cmd.vx = 0; return true }
         return false
@@ -186,13 +219,13 @@ export class Sim {
     })
   }
 
-  /** Held-key / pad driving: -1..1 forward and turn. */
+  /** Held-key / pad driving: -1..1 forward and turn. The forward cap is RUN_MAX_VX in run mode, 0.4 m/s otherwise. */
   setDrive(f: number, turn: number) {
     if (f === 0 && turn === 0) { if (this.drive) { this.drive = null } return }
     if (this.mode === 'DAMP') return
     if (this.mode === 'STAND') { this.mode = 'MOVE'; this.say('info', 'mode STAND -> MOVE') }
     if (!this.drive) { this.queue = []; this.kick = null; this.timeline.playing = false }
-    this.drive = { vx: f * MAX_VX, vyaw: turn * MAX_YAW }
+    this.drive = { vx: f * (this.run ? RUN_MAX_VX : MAX_VX), vyaw: turn * MAX_YAW }
   }
 
   // ---- timeline ----
@@ -264,19 +297,21 @@ export class Sim {
     this.odo.dist += dx
     this.odo.yaw += this.vyaw * dt
 
-    // gait weight and phase
+    // gait weight and phase (run weight ramps alongside, so walk <-> run blends instead of snapping)
     const g = Math.abs(this.vx) + 0.25 * Math.abs(this.vyaw)
     const moving = g > 0.015 && !this.kick
     this.gaitW += ((moving ? 1 : 0) - this.gaitW) * Math.min(1, dt * (moving ? 5 : 7))
     if (this.gaitW < 0.003 && !moving) { this.gaitW = 0 }
-    if (this.gaitW > 0) this.phase = (this.phase + cadence(this.vx || 0.2) * dt) % 1
-    else this.phase = 0
+    this.runW += ((this.run && moving ? 1 : 0) - this.runW) * Math.min(1, dt * 4)
+    if (this.runW < 0.003) { this.runW = 0 }
+    // keep the last phase when the gait stops: restarting mid-cycle would snap the legs
+    if (this.gaitW > 0) this.phase = (this.phase + (cadence(this.vx, false) * (1 - this.runW) + cadence(this.vx, true) * this.runW) * dt) % 1
 
     // compose output
     let frame: Frame | null = null
     let weight = 0
     if (this.kick) { frame = kickFrame(this.kick.t, this.kick.side); weight = 1 }
-    else if (this.gaitW > 0) { frame = gaitFrame(this.phase, this.vx, this.gaitW, this.vyaw); weight = this.gaitW }
+    else if (this.gaitW > 0) { frame = gaitFrame(this.phase, this.vx, this.gaitW, this.vyaw, this.runW); weight = this.gaitW }
     const out = this.out
     for (const d of DOFS) out[d.name] = this.target[d.name]
     let ry = this.targetRoot.y, rz = this.targetRoot.z, sx = 0, yaw = 0
@@ -314,8 +349,18 @@ export class Sim {
     }
     switch (cmd) {
       case 'help':
-        this.say('out', 'pose <stand|wave|sit|bow> · joint <name> <deg> · joints · walk [forward|back] <m> · turn <left|right> <deg> · kick [left|right] · stop · stand · balance · damp · wait <s> · key [t] · play · pause · loop on|off · timeline clear · reset [ball|all] · state')
+        this.say('out', 'pose <stand|wave|sit|bow> · joint <name> <deg> · joints · walk [forward|back] <m> · run <m> (run mode on) · turn <left|right> <deg> · kick [left|right] · stop · stand · balance · damp · runmode on|off · wait <s> · key [t] · play · pause · loop on|off · timeline clear · reset [ball|all] · state')
         return
+      case 'run': {
+        let dir = 1
+        let a = args
+        if (/^(back|backward|backwards|reverse)$/i.test(a[0] ?? '')) { dir = -1; a = a.slice(1) } else if (/^(forward|forwards|fwd)$/i.test(a[0] ?? '')) a = a.slice(1)
+        const m = num(a[0], 'distance (m)')
+        if (Math.abs(m) > 20) throw new Error('distance limited to 20 m')
+        this.run(dir * m)
+        return
+      }
+      case 'runmode': this.setRun((args[0] ?? 'on').toLowerCase() !== 'off'); return
       case 'pose': if (!args[0]) throw new Error('usage: pose <name>'); this.pose(args[0]); return
       case 'joint': {
         const d = resolveDof(args[0] ?? '')
@@ -379,7 +424,7 @@ export class Sim {
     }
   }
 
-  describeAction() { return this.drive ? 'driving' : this.kick ? `kick ${this.kick.side === 'L' ? 'left' : 'right'}` : this.queue[0]?.label ?? (this.timeline.playing ? 'timeline' : 'idle') }
+  describeAction() { return this.drive ? (this.run && Math.abs(this.vx) > 0.5 ? 'running' : 'driving') : this.kick ? `kick ${this.kick.side === 'L' ? 'left' : 'right'}` : this.queue[0]?.label ?? (this.timeline.playing ? 'timeline' : 'idle') }
 }
 
 export const sim = new Sim()

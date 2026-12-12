@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // End-to-end test: spawns the stdio MCP server, lists tools, calls every data tool
-// and checks the results against the JSON data files.
+// and checks the results against the JSON data files. The sim tools are also called
+// with no drive page connected: they must fail cleanly with a bridge error, never crash.
+// To test the sim tools live, open the drive page with ?bridge=1 and call them from an
+// MCP client while the page is connected.
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
@@ -29,6 +32,7 @@ const { tools } = await client.listTools()
 const names = tools.map((t) => t.name).sort()
 console.log(`tools (${names.length}): ${names.join(', ')}`)
 for (const t of ['get_parts', 'get_joints', 'get_decisions', 'get_gait']) check(`tool listed: ${t}`, names.includes(t))
+for (const t of ['get_state', 'set_mode', 'set_velocity', 'set_joints', 'set_pose', 'play_sequence', 'kick', 'reset_ball', 'stop', 'sim_status', 'sim_start', 'sim_pause', 'sim_stop', 'sim_reset', 'sim_set_velocity', 'sim_set_run', 'sim_action', 'sim_stick']) check(`tool listed: ${t}`, names.includes(t))
 
 // get_parts
 const partsFile = data('parts.json')
@@ -53,6 +57,27 @@ for (const [tool, file, key] of [['get_joints', 'joints.json', 'groups'], ['get_
   check(`${tool} matches ${file}`, JSON.stringify(r) === JSON.stringify(f))
   check(`${tool} has no prices`, !PRICE.test(JSON.stringify(r)))
   console.log(`sample ${tool}:\n` + sample(tool === 'get_gait' ? { velocity_limits: r.velocity_limits, cadence: r.cadence, stride: r.stride, phase_timing: r.phase_timing, foot: r.foot } : r))
+}
+
+// run-mode gait values published in gait.json
+const gait = data('gait.json')
+check('gait.json run cap 1.6 m/s', gait.velocity_limits?.run_vx_max_m_s === 1.6, `run_vx_max_m_s=${gait.velocity_limits?.run_vx_max_m_s}`)
+check('gait.json run cadence 2.45 Hz', gait.cadence?.run_at_max_speed_hz === 2.45, `run_at_max_speed_hz=${gait.cadence?.run_at_max_speed_hz}`)
+check('gait.json run lift 0.12 m', gait.foot?.run_lift_height_m === 0.12, `run_lift_height_m=${gait.foot?.run_lift_height_m}`)
+check('gait.json run lean 10 deg', gait.upper_body?.run_waist_pitch_lean_deg === 10, `run_waist_pitch_lean_deg=${gait.upper_body?.run_waist_pitch_lean_deg}`)
+
+// sim tools with NO drive page connected: clean bridge error, never a crash
+for (const [tool, args] of [
+  ['sim_status', {}], ['get_state', {}],
+  ['sim_set_velocity', { vx: 0.3 }], ['set_velocity', { vx: 0.3 }],
+  ['sim_set_run', { on: true }], ['set_mode', { mode: 'stand' }],
+  ['set_joints', { joints: { L_Knee: 0.5 } }], ['set_pose', { name: 'wave' }],
+  ['play_sequence', { script: 'stand' }], ['kick', {}], ['reset_ball', {}],
+  ['sim_action', { name: 'wave' }], ['sim_stick', { x: 0, y: 0.5 }],
+  ['sim_start', {}], ['sim_pause', {}], ['sim_stop', {}], ['stop', {}], ['sim_reset', {}],
+]) {
+  const r = await client.callTool({ name: tool, arguments: args })
+  check(`${tool} without a page errors cleanly`, r.isError === true && /bridge|no drive page/i.test(r.content[0].text), r.content[0].text.slice(0, 120))
 }
 
 await client.close()

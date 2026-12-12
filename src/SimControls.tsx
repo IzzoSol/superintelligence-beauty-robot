@@ -1,5 +1,5 @@
 import { useSyncExternalStore, useState } from 'react'
-import { action, ctl, ctlSubscribe, ctlVersion, pause, reset, setSpeed, setTurn, start, stop, MAX_VX, MAX_YAW } from './api/simControl'
+import { action, ctl, ctlSubscribe, ctlVersion, pause, reset, setRun, setSpeed, setTurn, start, stop, MAX_VX, MAX_YAW, RUN_MAX_VX } from './api/simControl'
 import { bridgeRequested, installBridge } from './api/bridge'
 
 let bridgeStatus = ''
@@ -22,8 +22,8 @@ export function SimControls() {
       <button onClick={stop} aria-label="Stop">■ Stop</button>
       <button onClick={reset} aria-label="Reset pose and position">↺ Reset</button>
       <label className="ctl">
-        <span>Speed <b>{ctl.speed.toFixed(2)}</b> m/s</span>
-        <input type="range" min={0} max={MAX_VX} step={0.01} value={ctl.speed} onChange={(e) => setSpeed(+e.target.value)} aria-label="Forward speed" />
+        <span>Speed <b>{ctl.speed.toFixed(2)}</b> m/s{ctl.run ? ' · run' : ''}</span>
+        <input type="range" min={0} max={ctl.run ? RUN_MAX_VX : MAX_VX} step={0.01} value={ctl.speed} onChange={(e) => setSpeed(+e.target.value)} aria-label="Forward speed" />
       </label>
       <label className="ctl">
         <span>Turn <b>{ctl.turn.toFixed(2)}</b> rad/s</span>
@@ -31,6 +31,7 @@ export function SimControls() {
       </label>
       <button onClick={() => action('wave')}>Wave</button>
       <button onClick={() => action('kick')}>Kick</button>
+      <button className={ctl.run ? 'on' : ''} onClick={() => setRun(!ctl.run)} aria-pressed={ctl.run} title={ctl.run ? 'Run mode on: speed cap 1.6 m/s, running gait' : 'Run mode off: speed cap 0.4 m/s, walking gait'}>Run</button>
       {bridge && <span className={'bridge ' + bridge} title="Local MCP bridge (ws://localhost:8765)">bridge: {bridge}</span>}
     </div>
   )
