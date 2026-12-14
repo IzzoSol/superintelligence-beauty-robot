@@ -20,7 +20,7 @@ npm start          # stdio server; hosts the sim bridge on ws://localhost:8765
 npm test           # stdio client test: data tools + live bridge test (fake drive page)
 ```
 
-## Client config (Claude Desktop / Cursor)
+## Client config (any MCP client)
 ```json
 {
   "mcpServers": {
@@ -54,6 +54,9 @@ npm test           # stdio client test: data tools + live bridge test (fake driv
 | `kick` | `side?`: left, right | 1.8 s keyframed kick |
 | `reset_ball` | none | resets the ball to its start position |
 | `stop` | none | zeroes velocity, clears queued actions (same as `sim_stop`) |
+| `preflight` | `action?`, `max_state_age_ms?`, guard fields? | check before motion, sends nothing: mode, armed, sim health (fault/alert/temp/battery proxies), guard verdict, state age, `ready` + `reasons`; refuses without live state |
+| `set_guard` | `enabled?`, `max_joint_temp_c?`, `min_battery_pct?`, `stop_on_fault?` | user-owned guard rule, off by default; while on, motion verbs refuse and velocity zeroes on fault/temp/battery trip (`damp`/`stand` always allowed) |
+| `get_module_checklist` | none | per-module accounted counts from parts.json (head/torso/arms/legs/structure/power/compute/optional), mirror warning for arms+legs; no page needed |
 
 Example calls:
 ```json
@@ -69,13 +72,18 @@ Example calls:
 { "name": "play_sequence", "arguments": { "script": "walk forward 1; turn left 90; kick" } }
 { "name": "set_joints", "arguments": { "joints": { "L_Hip_Pitch": 0.3 } } }
 { "name": "get_state", "arguments": {} }
+{ "name": "preflight", "arguments": { "action": "set_velocity" } }
+{ "name": "set_guard", "arguments": { "enabled": true, "max_joint_temp_c": 60, "min_battery_pct": 20 } }
+{ "name": "get_module_checklist", "arguments": {} }
 ```
 
 ## Bridge setup
 The sim tools need the drive page open with the bridge on:
 https://izzosol.github.io/superintelligence-beauty-robot/drive/?bridge=1 (or `/#/drive?bridge=1`).
-With `?bridge=1` the page connects as a WebSocket client to the MCP server on `ws://localhost:8765` and accepts `{cmd: start | pause | stop | reset | status | get_state | set_velocity | set_mode | set_joints | set_pose | play_sequence | kick | reset_ball | stick | action}`. Without `?bridge=1` the page behaves as usual.
+With `?bridge=1` the page connects as a WebSocket client to the MCP server on `ws://localhost:8765` and accepts `{cmd: start | pause | stop | reset | status | get_state | set_velocity | set_mode | set_joints | set_pose | play_sequence | kick | reset_ball | stick | action | preflight | set_guard}`. Without `?bridge=1` the page behaves as usual.
 
 **Dead-man:** 2 s after the last motion command from the bridge, velocity goes to 0. Repeat `sim_set_velocity` / `set_velocity` or `sim_stick` to keep moving, or use `duration_ms` on `sim_stick` / `set_velocity`. If no drive page is connected, every sim tool returns a clear error.
 
 Values outside the gait limits are clamped: `vx` to 0..1.6 m/s (the page further caps it to 0.4 m/s unless run mode is on — see `sim_set_run`), `vyaw` to ±0.8 rad/s, stick `x`/`y` to ±1. `set_joints` is the exception: an angle outside its joint limits rejects the whole call instead of clamping.
+
+How to program her (verbs, preflight, guard, copy-paste examples): see [programming.md](programming.md).

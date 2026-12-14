@@ -15,7 +15,12 @@
     "paused": { "type": "boolean" },
     "run": { "type": "boolean", "description": "run mode on: forward cap 1.6 m/s, running gait" },
     "speedCap": { "type": "number", "description": "active forward cap in m/s: 0.4 walking, 1.6 in run mode" },
-    "commanded": { "type": "object", "properties": { "vx": { "type": "number", "description": "m/s" }, "vyaw": { "type": "number", "description": "rad/s" } } }
+    "commanded": { "type": "object", "properties": { "vx": { "type": "number", "description": "m/s" }, "vyaw": { "type": "number", "description": "rad/s" } } },
+    "timestamp_ms": { "type": "number", "description": "epoch ms when this state was generated; state age = now - timestamp_ms" },
+    "armed": { "type": "boolean", "description": "armed-equivalent: mode is not DAMP" },
+    "health": { "type": "object", "description": "simulated health proxies, not sensor readings", "properties": { "simulation": { "const": true }, "source": { "type": "string" }, "faults": { "type": "array", "items": { "type": "string" } }, "alerts": { "type": "array", "items": { "type": "string" } }, "hottest_joint_temp_c": { "type": "number" }, "battery_pct": { "type": "number" } } },
+    "guard": { "type": "object", "description": "user-owned guard rule, off by default", "properties": { "enabled": { "type": "boolean" }, "maxJointTempC": { "type": ["number", "null"] }, "minBatteryPct": { "type": ["number", "null"] }, "stopOnFault": { "type": "boolean" } } },
+    "dead_man": { "type": "object", "description": "bridge dead-man: velocity zeroes window_ms after the last motion command", "properties": { "active": { "type": "boolean" }, "window_ms": { "type": "number" }, "remaining_ms": { "type": ["number", "null"] } } }
   },
   "required": ["mode", "base", "velocity", "joints", "simulation"]
 }

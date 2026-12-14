@@ -1,6 +1,11 @@
 import { DOF_BY_NAME, DOFS, resolveDof } from '../sim/joints'
 import { PRESET_NAMES } from '../sim/poses'
 import type { Sim } from '../sim/sim'
+import { DEFAULT_GUARD, evaluatePreflight, guardTrips, simHealth, validateGuard, type GuardConfig, type PreflightAction } from './preflight'
+
+// Guard config is module-level so window.si01 and the bridge share one rule. Off by default.
+let guard: GuardConfig = { ...DEFAULT_GUARD }
+export const getGuard = () => ({ ...guard })
 
 const D2R = Math.PI / 180
 const R2D = 180 / Math.PI
@@ -12,6 +17,10 @@ const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
  * Angles in this API are radians; the console and sliders use degrees.
  */
 export function createDriveApi(sim: Sim) {
+  const checkGuard = () => {
+    const trips = guardTrips(simHealth(sim), guard)
+    if (trips.length) { sim.holdUntil = 0; sim.stop(false); throw new Error(`guard tripped: ${trips.join('; ')}`) }
+  }
   const api = {
     getState() {
       const joints: Record<string, { pos: number; target: number; min: number; max: number }> = {}
@@ -21,9 +30,24 @@ export function createDriveApi(sim: Sim) {
         base: { x: sim.base.x, z: sim.base.z, heading: sim.base.heading },
         velocity: { vx: sim.vx, vyaw: sim.vyaw },
         expression: sim.expression,
+        timestamp_ms: Date.now(),
+        armed: sim.mode !== 'DAMP',
+        health: simHealth(sim),
+        guard: { ...guard },
         joints, units: { angle: 'rad', distance: 'm' }, simulation: true,
         timeline: { keys: sim.timeline.keys.length, playing: sim.timeline.playing },
       }
+    },
+    /** Check before motion, send nothing: mode, armed, sim health, guard verdict for `action`.
+     *  Pass a guard override to test thresholds without storing them. */
+    preflight(action: PreflightAction = 'any', guardOverride?: Partial<GuardConfig>) {
+      const g = guardOverride ? validateGuard(guardOverride, guard) : guard
+      return { ...evaluatePreflight({ action, mode: sim.mode, health: simHealth(sim), guard: g }), state_timestamp_ms: Date.now() }
+    },
+    /** Set the user-owned guard rule (off by default). Motion verbs refuse while it trips. */
+    setGuard(patch: Partial<GuardConfig>) {
+      guard = validateGuard(patch, guard)
+      return { guard: { ...guard } }
     },
     setMode(mode: 'damp' | 'stand' | 'balance') {
       if (mode === 'damp') sim.damp(); else if (mode === 'stand') sim.stand(); else if (mode === 'balance') sim.balance(); else throw new Error('mode must be damp, stand or balance')
@@ -32,6 +56,7 @@ export function createDriveApi(sim: Sim) {
     /** Holds a velocity for `duration` seconds (default 0.5), then zero. vx forward m/s, vyaw rad/s. vy is not supported by the gait (ignored).
      *  The vx cap is the active cap: 1.6 m/s in run mode, 0.4 m/s otherwise. The dead-man (holdUntil) still applies. */
     setVelocity(vx: number, vy: number, vyaw: number, duration = 0.5) {
+      checkGuard()
       const cap = sim.run ? 1.6 : 0.4
       const cvx = clamp(vx, -cap, cap), cyaw = clamp(vyaw, -0.8, 0.8)
       if (sim.mode === 'DAMP') throw new Error('robot is in DAMP: set_mode stand first')
@@ -52,17 +77,19 @@ export function createDriveApi(sim: Sim) {
         deg[d.name] = v
       }
       if (sim.mode === 'DAMP') throw new Error('robot is in DAMP: set_mode stand first')
+      checkGuard()
       sim.setJoints(deg, clamp(duration, 0.1, 10))
       return { set: Object.keys(deg) }
     },
     setPose(name: string) {
+      checkGuard()
       if (!PRESET_NAMES.includes(name.toLowerCase())) throw new Error(`unknown pose "${name}" (${PRESET_NAMES.join(', ')})`)
       sim.pose(name)
       return { pose: name.toLowerCase() }
     },
     /** Commands as a console script, e.g. "walk 1; turn left 90; kick". */
     playSequence(script: string) { sim.exec(script); return { queued: script } },
-    kick(side: 'left' | 'right' = 'right') { sim.doKick(side === 'left' ? 'L' : 'R'); return { kick: side } },
+    kick(side: 'left' | 'right' = 'right') { checkGuard(); sim.doKick(side === 'left' ? 'L' : 'R'); return { kick: side } },
     /** Face expression: neutral | singing | smirk | shout. Returns the recorded expression;
      *  the visible face morph applies once the view wires sim.hooks.setExpression. */
     setExpression(name: string) { sim.setExpression(name); return { expression: sim.expression } },

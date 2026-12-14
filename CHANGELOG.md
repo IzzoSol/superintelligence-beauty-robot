@@ -2,6 +2,15 @@
 
 All changes are on `main`. The site deploys to GitHub Pages on every push to `main`. Times are UTC.
 
+## Preflight, guard, module checklist, programming docs (2026-12-14)
+
+- **Preflight (SIM)** — `preflight(action)` over MCP and `window.si01.preflight()`: checks before motion and sends nothing. Reports mode, armed-equivalent (not DAMP), simulated health (faults/alerts/hottest-joint/battery proxies, labelled not-sensor), guard verdict, state age, `ready` + `reasons`. Refuses without live state; does not reset the dead-man.
+- **Guard (SIM, off by default)** — `set_guard` / `si01.setGuard()`: user-owned thresholds (`max_joint_temp_c`, `min_battery_pct`, `stop_on_fault`). While enabled and tripped, motion verbs refuse and velocity zeroes; `damp`/`stand` always allowed. `balance` is now zero-velocity MOVE.
+- **Drive status** — status line and mobile HUD show armed/damped, guard on/off, dead-man countdown, state live. `get_state` adds `timestamp_ms`, `armed`, `health`, `guard`, `dead_man` (schema copies updated, kept identical).
+- **Module checklist** — `get_module_checklist` computes per-module accounted counts from parts.json (37/37 entries), with left/right mirror warnings for arms and legs.
+- **Docs** — new `docs/programming.md`: verbs, preflight, guard, copy-paste example programs (browser, MCP, sequence, checklist). Credits Tetsuo (@tetsuoai) as SI-01's creator and the Asimov documentation (docs.asimov.inc) as pattern reference only — no specs copied, no endorsement claimed.
+- **Tests** — root `npm run build` green; MCP `npm test` (client + live bridge suites) 126 PASS, 0 FAIL, 2026-12-14.
+
 ## Finish pass — face, run, joints, mobile, intro, MCP (`21bb776`, 2026-12-12 00:02 UTC)
 
 Live on main with this pass. Izzo's direction: push everything live — live is main.

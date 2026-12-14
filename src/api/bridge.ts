@@ -17,9 +17,12 @@ export const DEAD_MAN_MS = 2000
 // play_sequence scripts against this list because exec swallows bad verbs silently.
 const SEQ_VERBS = ['help', 'run', 'runmode', 'pose', 'joint', 'joints', 'walk', 'turn', 'kick', 'stop', 'stand', 'balance', 'damp', 'wait', 'key', 'play', 'pause', 'loop', 'timeline', 'reset', 'state']
 
-type Msg = { id?: unknown; cmd?: string; vx?: number; vy?: number; vyaw?: number; x?: number; y?: number; duration_ms?: number; duration_s?: number; name?: string; action?: string; mode?: string; joints?: Record<string, number>; script?: string; side?: string }
+type Msg = { id?: unknown; cmd?: string; action_name?: string; guard?: Record<string, unknown>; vx?: number; vy?: number; vyaw?: number; x?: number; y?: number; duration_ms?: number; duration_s?: number; name?: string; action?: string; mode?: string; joints?: Record<string, number>; script?: string; side?: string }
 let stickTimer: ReturnType<typeof setTimeout> | undefined
 let velTimer: ReturnType<typeof setTimeout> | undefined
+// Dead-man bookkeeping at module level so fullState() can report the countdown.
+let lastCmdAt = 0
+let bridgeDriving = false
 
 /** Drive state for bridge replies: the documented get_state shape (state-schema.json) plus the
  *  live control fields (running / paused / run / speedCap / commanded) the sim tools report.
@@ -29,7 +32,8 @@ function fullState() {
   const commanded = (stick.x !== 0 || stick.y !== 0)
     ? { vx: stick.y * activeCap(), vyaw: -stick.x * MAX_YAW }
     : { vx: ctl.speed, vyaw: ctl.turn }
-  return { ...api.getState(), running: ctl.running, paused: ctl.paused, run: ctl.run, speedCap: activeCap(), commanded }
+  return { ...api.getState(), running: ctl.running, paused: ctl.paused, run: ctl.run, speedCap: activeCap(), commanded,
+    dead_man: { active: bridgeDriving, window_ms: DEAD_MAN_MS, remaining_ms: bridgeDriving ? Math.max(0, DEAD_MAN_MS - (performance.now() - lastCmdAt)) : null } }
 }
 
 export function bridgeRequested() {
@@ -42,21 +46,22 @@ export function bridgeRequested() {
 export function installBridge(onStatus?: (s: 'connecting' | 'connected' | 'disconnected') => void) {
   if (!bridgeRequested()) return
   let ws: WebSocket | null = null
-  let lastCmd = performance.now()
-  let driving = false
+  lastCmdAt = performance.now()
+  bridgeDriving = false
 
   setInterval(() => {
-    if (driving && performance.now() - lastCmd > DEAD_MAN_MS) { driving = false; clearTimeout(stickTimer); clearTimeout(velTimer); releaseStick(); stop() }
+    if (bridgeDriving && performance.now() - lastCmdAt > DEAD_MAN_MS) { bridgeDriving = false; clearTimeout(stickTimer); clearTimeout(velTimer); releaseStick(); stop() }
   }, 100)
 
-  const handle = (m: Msg): string | undefined => {
-    if (m.cmd !== 'status' && m.cmd !== 'get_state') lastCmd = performance.now()
+  const handle = (m: Msg): { note?: string; result?: unknown } => {
+    // preflight/status/get_state send no motion and must not reset the dead-man.
+    if (!['status', 'get_state', 'preflight'].includes(m.cmd ?? '')) lastCmdAt = performance.now()
     let note: string | undefined
     switch (m.cmd) {
-      case 'start': start(); driving = true; break
-      case 'pause': pause(); driving = false; clearTimeout(velTimer); break
-      case 'stop': stop(); driving = false; clearTimeout(velTimer); break
-      case 'reset': reset(); driving = false; clearTimeout(velTimer); break
+      case 'start': start(); bridgeDriving = true; break
+      case 'pause': pause(); bridgeDriving = false; clearTimeout(velTimer); break
+      case 'stop': stop(); bridgeDriving = false; clearTimeout(velTimer); break
+      case 'reset': reset(); bridgeDriving = false; clearTimeout(velTimer); break
       case 'set_mode': api.setMode(String(m.mode ?? '').toLowerCase() as 'damp' | 'stand' | 'balance'); break
       case 'set_joints': api.setJoints(m.joints ?? {}, Number(m.duration_s ?? 0.8)); break
       case 'set_pose': api.setPose(String(m.name ?? '')); break
@@ -84,18 +89,18 @@ export function installBridge(onStatus?: (s: 'connecting' | 'connected' | 'disco
         const vyaw = Number(m.vyaw ?? 0)
         if (!Number.isFinite(vyaw)) throw new Error('vyaw must be a number')
         setTurn(vyaw)
-        start(); driving = true
+        start(); bridgeDriving = true
         clearTimeout(velTimer)
         const durMs = Number(m.duration_ms)
-        if (Number.isFinite(durMs) && durMs > 0) velTimer = setTimeout(() => { driving = false; stop() }, Math.min(durMs, 10000))
+        if (Number.isFinite(durMs) && durMs > 0) velTimer = setTimeout(() => { bridgeDriving = false; stop() }, Math.min(durMs, 10000))
         break
       }
       case 'stick': {
         clearTimeout(stickTimer)
         setStick(Number(m.x ?? 0), Number(m.y ?? 0))
-        driving = stick.x !== 0 || stick.y !== 0
+        bridgeDriving = stick.x !== 0 || stick.y !== 0
         const dur = Number(m.duration_ms)
-        if (driving && Number.isFinite(dur) && dur > 0) stickTimer = setTimeout(() => { releaseStick(); driving = false }, Math.min(dur, 10000))
+        if (bridgeDriving && Number.isFinite(dur) && dur > 0) stickTimer = setTimeout(() => { releaseStick(); bridgeDriving = false }, Math.min(dur, 10000))
         break
       }
       case 'action': {
@@ -108,10 +113,12 @@ export function installBridge(onStatus?: (s: 'connecting' | 'connected' | 'disco
         else action(String(m.name ?? m.action ?? ''))
         break
       }
+      case 'preflight': return { result: api.preflight((m.action_name as never) ?? 'any', m.guard as never) }
+      case 'set_guard': return { result: api.setGuard((m.guard ?? {}) as never) }
       case 'status': case 'get_state': break
       default: throw new Error(`unknown cmd "${m.cmd}"`)
     }
-    return note
+    return { note }
   }
 
   const connect = () => {
@@ -123,10 +130,11 @@ export function installBridge(onStatus?: (s: 'connecting' | 'connected' | 'disco
       try { m = JSON.parse(String(ev.data)) } catch { ws?.send(JSON.stringify({ ok: false, error: 'invalid JSON' })); return }
       let error: string | undefined
       let note: string | undefined
-      try { note = handle(m) } catch (e) { error = (e as Error).message }
-      ws?.send(JSON.stringify({ id: m.id, ok: !error, error, ...(note ? { note } : {}), cmd: m.cmd, state: fullState() }))
+      let result: unknown
+      try { const r = handle(m); note = r.note; result = r.result } catch (e) { error = (e as Error).message }
+      ws?.send(JSON.stringify({ id: m.id, ok: !error, error, ...(note ? { note } : {}), ...(result !== undefined ? { result } : {}), cmd: m.cmd, state: fullState() }))
     }
-    ws.onclose = () => { onStatus?.('disconnected'); if (driving) { driving = false; clearTimeout(stickTimer); clearTimeout(velTimer); releaseStick(); stop() } setTimeout(connect, 2000) }
+    ws.onclose = () => { onStatus?.('disconnected'); if (bridgeDriving) { bridgeDriving = false; clearTimeout(stickTimer); clearTimeout(velTimer); releaseStick(); stop() } setTimeout(connect, 2000) }
     ws.onerror = () => { try { ws?.close() } catch { /* ignore */ } }
   }
   connect()

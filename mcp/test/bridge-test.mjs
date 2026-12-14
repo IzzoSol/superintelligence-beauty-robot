@@ -38,6 +38,10 @@ const state = {
   timeline: { keys: 0, playing: false },
   running: false, paused: false, run: false, speedCap: 0.4,
   commanded: { vx: 0, vyaw: 0 },
+  timestamp_ms: Date.now(), armed: true,
+  health: { simulation: true, source: 'simulated proxy, not a sensor reading', faults: [], alerts: [], hottest_joint_temp_c: 25, battery_pct: 100 },
+  guard: { enabled: false, maxJointTempC: null, minBatteryPct: null, stopOnFault: true },
+  dead_man: { active: false, window_ms: 2000, remaining_ms: null },
 }
 const received = [] // every command the bridge forwarded, in order
 const cap = () => (state.run ? 1.6 : 0.4)
@@ -46,7 +50,22 @@ function handle(m) {
   received.push(m.cmd)
   const err = (e) => ({ id: m.id, ok: false, error: e, state })
   switch (m.cmd) {
-    case 'status': case 'get_state': return { id: m.id, ok: true, state }
+    case 'status': case 'get_state': state.timestamp_ms = Date.now(); state.armed = state.mode !== 'DAMP'; return { id: m.id, ok: true, state }
+    case 'preflight': {
+      // Mirror src/api/preflight.ts: check only, send no motion.
+      const guard = { ...state.guard, ...(m.guard ?? {}) }
+      const reasons = []
+      const motion = !['damp', 'stand'].includes(m.action_name ?? 'any')
+      if (motion && state.mode === 'DAMP') reasons.push('robot is in DAMP: set_mode stand first')
+      if (motion && guard.enabled) {
+        if (guard.stopOnFault && state.health.faults.length) reasons.push(`fault present: ${state.health.faults.join(', ')}`)
+        if (guard.maxJointTempC !== null && state.health.hottest_joint_temp_c > guard.maxJointTempC) reasons.push(`hottest joint ${state.health.hottest_joint_temp_c} C (sim) above guard limit ${guard.maxJointTempC} C`)
+        if (guard.minBatteryPct !== null && state.health.battery_pct < guard.minBatteryPct) reasons.push(`battery ${state.health.battery_pct}% (sim) below guard minimum ${guard.minBatteryPct}%`)
+      }
+      state.timestamp_ms = Date.now()
+      return { id: m.id, ok: true, state, result: { ready: reasons.length === 0, action: m.action_name ?? 'any', mode: state.mode, armed: state.mode !== 'DAMP', reasons, warnings: guard.enabled ? [] : ['guard is off (default): thresholds are reported, not enforced'], health: state.health, guard, sent_motion: false, simulation: true, state_timestamp_ms: Date.now() } }
+    }
+    case 'set_guard': state.guard = { ...state.guard, ...(m.guard ?? {}) }; return { id: m.id, ok: true, state, result: { guard: state.guard } }
     case 'start': state.running = true; state.paused = false; return { id: m.id, ok: true, state }
     case 'pause': state.paused = true; state.velocity = { vx: 0, vyaw: 0 }; return { id: m.id, ok: true, state }
     case 'stop': state.running = false; state.paused = false; state.velocity = { vx: 0, vyaw: 0 }; state.commanded = { vx: 0, vyaw: 0 }; return { id: m.id, ok: true, state }
@@ -60,6 +79,8 @@ function handle(m) {
       return { id: m.id, ok: true, state }
     }
     case 'set_velocity': {
+      if (state.guard.enabled && state.guard.maxJointTempC !== null && state.health.hottest_joint_temp_c > state.guard.maxJointTempC)
+        return err(`guard tripped: hottest joint ${state.health.hottest_joint_temp_c} C (sim) above guard limit ${state.guard.maxJointTempC} C`)
       if (m.vx !== undefined && Number(m.vx) < 0) return err(`vx is forward only (0 to 1.6 m/s in run mode, 0.4 m/s otherwise)`)
       if (state.mode === 'DAMP') state.mode = 'STAND'
       const vx = m.vx === undefined ? state.commanded.vx : Math.min(cap(), Number(m.vx))
@@ -211,6 +232,31 @@ r = await call('stop')
 check('stop ok (same as sim_stop)', !r.isError && r.body.ok === true)
 r = await call('sim_reset')
 check('sim_reset ok', !r.isError && r.body.state.mode === 'STAND' && r.body.state.base.x === 0)
+
+// preflight + guard: check sends no motion, guard off by default, trips when enabled
+r = await call('set_mode', { mode: 'stand' })
+const cmdsBefore = received.length
+r = await call('preflight', { action: 'set_velocity' })
+check('preflight ready in STAND, guard off by default', !r.isError && r.body.ready === true && r.body.armed === true && r.body.guard.enabled === false, `reasons=${JSON.stringify(r.body.reasons)}`)
+check('preflight sent no motion', r.body.sent_motion === false && received.slice(cmdsBefore).join(',') === 'preflight')
+check('preflight reports sim health + state age', r.body.health?.simulation === true && typeof r.body.state_age_ms === 'number' && r.body.state_age_ms < 2000, `age=${r.body.state_age_ms}ms temp=${r.body.health?.hottest_joint_temp_c}C batt=${r.body.health?.battery_pct}%`)
+r = await call('preflight', { action: 'set_velocity', enabled: true, max_joint_temp_c: 20 })
+check('preflight with hypothetical guard trips on temp', r.body.ready === false && /above guard limit/.test(r.body.reasons.join(' ')), r.body.reasons.join('; '))
+r = await call('set_mode', { mode: 'damp' })
+r = await call('preflight', { action: 'set_velocity' })
+check('preflight refuses motion in DAMP', r.body.ready === false && r.body.armed === false && /DAMP/.test(r.body.reasons.join(' ')))
+r = await call('preflight', { action: 'stand' })
+check('preflight always allows stand (exit DAMP)', r.body.ready === true)
+r = await call('set_mode', { mode: 'stand' })
+r = await call('set_guard', { enabled: true, max_joint_temp_c: 20 })
+check('set_guard stores the rule', !r.isError && r.body.result.guard.enabled === true && r.body.result.guard.maxJointTempC === 20)
+r = await call('set_velocity', { vx: 0.3 })
+check('guard trips: set_velocity refused', r.isError && /guard tripped/.test(r.raw.content[0].text))
+r = await call('set_guard', { enabled: false })
+r = await call('set_velocity', { vx: 0.3 })
+check('guard off again: set_velocity ok', !r.isError && r.body.ok === true)
+r = await call('get_state')
+check('get_state carries armed/health/guard/dead_man', 'armed' in r.body.state && 'health' in r.body.state && 'guard' in r.body.state && 'dead_man' in r.body.state)
 
 // every sim tool forwarded exactly one bridge command each (no duplicates / drops)
 const simCmds = received.filter((c) => c !== 'status' && c !== 'get_state')

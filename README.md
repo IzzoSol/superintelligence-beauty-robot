@@ -15,6 +15,8 @@ SI-01 is a 1.75 m android officer concept: porcelain face, glossy black bob, nav
 - **Teardown** (`#/teardown`) — exploded 3D viewer of the design sheet's 240 parts (18 optional), with search, assembly order, per-part dimensions, Build It guide, joints, recommended parts and the six open build decisions. It is a separate single-file viewer (`public/teardown/index.html`); the shell Hide button is an overlay that hides its panels so the stage fills the screen (the teardown file itself is untouched, the choice persists in `localStorage`).
 - **MCP / API** (`#/api`) — public JSON data and an MCP server that lets any agent read the build data and drive the live sim. The Drive page also exposes a programmatic API as `window.si01` (`getState`, `setMode`, `setVelocity`, `setJoints`, `setPose`, `playSequence`, `kick`, `resetBall`, `stop`, `exec` — angles in radians).
 
+Programming her movement (preflight, guard, mode verbs, examples): [docs/programming.md](docs/programming.md).
+
 ## Public API (static JSON, no server needed)
 
 | Endpoint | Contents |
@@ -37,7 +39,7 @@ npm start          # stdio server; hosts the sim bridge on ws://localhost:8765
 npm test           # stdio client test: data tools + run values + clean bridge errors with no page
 ```
 
-Client config (Claude Desktop / Cursor):
+Client config (any MCP client):
 
 ```json
 {

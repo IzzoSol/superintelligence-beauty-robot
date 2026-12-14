@@ -89,7 +89,7 @@ export class Sim {
   }
 
   stand() { this.mode = 'STAND'; this.stop(false); this.tweenTo({}, 0, 0, 0.8); this.say('out', 'STAND: holding the standing pose') }
-  balance() { if (this.mode === 'DAMP') { this.say('err', 'robot is in DAMP: run `stand` first'); return } this.mode = 'MOVE'; this.say('out', 'MOVE: balancing in place (simulated)') }
+  balance() { if (this.mode === 'DAMP') { this.say('err', 'robot is in DAMP: run `stand` first'); return } this.mode = 'MOVE'; this.cmd = { vx: 0, vyaw: 0 }; this.holdUntil = 0; this.say('out', 'MOVE: balancing in place (simulated)') }
   damp() {
     this.stop(false); this.mode = 'DAMP'
     this.tweenTo({ Neck_Pitch: -25, Waist_Pitch: 12, L_Shoulder_Roll: 6, R_Shoulder_Roll: 6, L_Elbow: 12, R_Elbow: 12, L_Knee: 4, R_Knee: 4 }, 0, 0, 1.2)

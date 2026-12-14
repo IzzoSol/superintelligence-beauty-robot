@@ -82,7 +82,7 @@ simple('get_joints', 'joints.json', 'Get SI-01 joints', 'Joint groups, degrees o
 simple('get_decisions', 'decisions.json', 'Get SI-01 build decisions', 'Open build decisions for SI-01 and what the design sheet does or does not specify.')
 simple('get_gait', 'gait.json', 'Get SI-01 gait specs', 'Gait parameters used by the SI-01 drive simulation: cadence, step length, stance/swing timing, foot lift, pelvis motion, velocity limits and kick keyframes.')
 
-type Reply = { ok: boolean; error?: string; note?: string; state?: Record<string, unknown> }
+type Reply = { ok: boolean; error?: string; note?: string; result?: unknown; state?: Record<string, unknown> }
 const simResult = (r: Reply, extra: Record<string, unknown> = {}) =>
   r.ok
     ? text({ ok: true, ...extra, ...(r.note ? { note: r.note } : {}), state: r.state })
@@ -270,6 +270,109 @@ server.registerTool(
     inputSchema: {},
   },
   async () => simResult(await sendCommand('stop')),
+)
+
+
+// ---- Preflight + guard + module checklist ----
+// Preflight checks before motion and sends nothing: the page evaluates mode,
+// armed-equivalent, sim health (faults/alerts/hottest-joint/battery proxies)
+// and the guard rule, and reports ready + reasons. Without a live page it
+// refuses cleanly instead of guessing. The guard is user-owned, off by default.
+
+const guardSchema = {
+  enabled: z.boolean().optional().describe('turn the guard rule on/off (default off)'),
+  max_joint_temp_c: z.number().nullable().optional().describe('refuse motion above this hottest-joint temperature in C (sim proxy); null clears'),
+  min_battery_pct: z.number().nullable().optional().describe('refuse motion below this battery % (sim value); null clears'),
+  stop_on_fault: z.boolean().optional().describe('refuse motion while any fault is present (default true when guard is on)'),
+}
+const toGuard = (g: Record<string, unknown> = {}) => ({
+  ...(g.enabled !== undefined ? { enabled: g.enabled } : {}),
+  ...(g.max_joint_temp_c !== undefined ? { maxJointTempC: g.max_joint_temp_c } : {}),
+  ...(g.min_battery_pct !== undefined ? { minBatteryPct: g.min_battery_pct } : {}),
+  ...(g.stop_on_fault !== undefined ? { stopOnFault: g.stop_on_fault } : {}),
+})
+
+server.registerTool(
+  'preflight',
+  {
+    title: 'preflight',
+    description: 'Check before motion, send nothing. Reports mode, armed-equivalent (not DAMP), sim health (faults, alerts, hottest-joint temp and battery proxies — simulation values, not sensors), guard verdict, state age, and ready + reasons for the named action. Optional guard fields test thresholds without storing them. Refuses (ready:false) without live state. Needs the drive page open with ?bridge=1.',
+    inputSchema: {
+      action: z.enum(['stand', 'balance', 'damp', 'set_velocity', 'set_joints', 'set_pose', 'kick', 'play_sequence', 'any']).optional().describe('action you are about to send (default any)'),
+      max_state_age_ms: z.number().optional().describe('refuse if the returned state is older than this (default 2000)'),
+      ...guardSchema,
+    },
+  },
+  async ({ action, max_state_age_ms, ...g }) => {
+    const r = await sendCommand('preflight', { action_name: action ?? 'any', guard: toGuard(g) })
+    if (!r.ok || !r.result) return text({ ok: false, ready: false, action: action ?? 'any', reasons: [`no live state: ${r.error ?? 'drive page did not answer'}`], sent_motion: false, simulation: true, bridge: bridgeInfo() })
+    const result = r.result as Record<string, unknown>
+    const age = typeof result.state_timestamp_ms === 'number' ? Math.max(0, Date.now() - result.state_timestamp_ms) : null
+    const maxAge = max_state_age_ms ?? 2000
+    const reasons = [...((result.reasons as string[]) ?? [])]
+    if (age !== null && age > maxAge) reasons.push(`state is ${age} ms old, over the ${maxAge} ms limit`)
+    return text({ ok: true, ...result, ready: reasons.length === 0, reasons, state_age_ms: age, state: r.state })
+  },
+)
+
+server.registerTool(
+  'set_guard',
+  {
+    title: 'set_guard',
+    description: 'Set the user-owned guard rule on the drive page (off by default). While enabled, motion verbs (set_velocity, set_joints, set_pose, kick) are refused and velocity is zeroed if a fault is present (stop_on_fault), the hottest-joint sim temperature exceeds max_joint_temp_c, or the sim battery falls below min_battery_pct. damp/stand always stay available. Needs the drive page open with ?bridge=1.',
+    inputSchema: guardSchema,
+  },
+  async (g) => {
+    const r = await sendCommand('set_guard', { guard: toGuard(g) })
+    return r.ok ? text({ ok: true, result: r.result, state: r.state }) : simResult(r)
+  },
+)
+
+// Teardown module checklist: parts.json entries grouped into build modules with
+// accounted counts (entries, total quantity, sourced vs pending). Counts are
+// computed from the data file, never hand-written. Left/right parts are mirror
+// pairs: label actuator IDs before assembly and do not swap sides.
+const MODULES: { id: string; label: string; match: RegExp; mirror: boolean }[] = [
+  { id: 'head', label: 'Head and neck', match: /neck|head/i, mirror: false },
+  { id: 'torso', label: 'Torso and waist', match: /waist/i, mirror: false },
+  { id: 'arms', label: 'Arms (shoulder, elbow, wrist, fingers)', match: /shoulder|elbow|wrist|finger/i, mirror: true },
+  { id: 'legs', label: 'Legs and pelvis (hip, knee, ankle)', match: /hip|knee|ankle/i, mirror: true },
+  { id: 'structure', label: 'Structure, shell and fasteners', match: /frame|shell|fastener|joint bearings/i, mirror: false },
+  { id: 'power', label: 'Power (battery, BMS, distribution)', match: /battery|power/i, mirror: false },
+  { id: 'compute', label: 'Compute and sensors', match: /compute|imu|sensors|encoders/i, mirror: false },
+  { id: 'optional', label: 'Optional props', match: /optional/i, mirror: false },
+]
+
+server.registerTool(
+  'get_module_checklist',
+  {
+    title: 'get_module_checklist',
+    description: 'Build-module checklist computed from parts.json: per module (head, torso, arms, legs, structure, power, compute, optional) the accounted entry count, total quantity, sourced vs pending counts and subsystem names. Mirror modules (arms, legs) carry a left/right warning: label joint/actuator IDs before assembly. No prices, no drive page needed.',
+    inputSchema: {},
+  },
+  async () => {
+    try {
+      const all = (load('parts.json').parts as Json[]) ?? []
+      const used = new Set<Json>()
+      const modules = MODULES.map((m) => {
+        const parts = all.filter((p) => !used.has(p) && m.match.test(String(p.subsystem ?? '')))
+        parts.forEach((p) => used.add(p))
+        return {
+          id: m.id, label: m.label,
+          entries: parts.length,
+          quantity: parts.reduce((n, p) => n + (Number(p.qty) || 0), 0),
+          sourced: parts.filter((p) => String(p.status ?? '').toLowerCase() === 'sourced').length,
+          pending: parts.filter((p) => String(p.status ?? '').toLowerCase() !== 'sourced').length,
+          subsystems: [...new Set(parts.map((p) => String(p.subsystem)))],
+          ...(m.mirror ? { mirror_warning: 'left/right mirror pair: label each joint/actuator ID (see get_joints) before assembly; do not swap sides' } : {}),
+        }
+      })
+      const unassigned = all.filter((p) => !used.has(p))
+      return text({ robot: 'Super Intelligent Beauty (SI-01)', simulation: true, total_entries: all.length, accounted: all.length - unassigned.length, unassigned: unassigned.map((p) => p.subsystem), modules })
+    } catch (e) {
+      return fail((e as Error).message)
+    }
+  },
 )
 
 startBridgeServer()

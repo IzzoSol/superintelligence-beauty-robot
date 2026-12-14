@@ -32,7 +32,7 @@ const { tools } = await client.listTools()
 const names = tools.map((t) => t.name).sort()
 console.log(`tools (${names.length}): ${names.join(', ')}`)
 for (const t of ['get_parts', 'get_joints', 'get_decisions', 'get_gait']) check(`tool listed: ${t}`, names.includes(t))
-for (const t of ['get_state', 'set_mode', 'set_velocity', 'set_joints', 'set_pose', 'play_sequence', 'kick', 'reset_ball', 'stop', 'sim_status', 'sim_start', 'sim_pause', 'sim_stop', 'sim_reset', 'sim_set_velocity', 'sim_set_run', 'sim_action', 'sim_stick']) check(`tool listed: ${t}`, names.includes(t))
+for (const t of ['get_state', 'set_mode', 'set_velocity', 'set_joints', 'set_pose', 'play_sequence', 'kick', 'reset_ball', 'stop', 'sim_status', 'sim_start', 'sim_pause', 'sim_stop', 'sim_reset', 'sim_set_velocity', 'sim_set_run', 'sim_action', 'sim_stick', 'preflight', 'set_guard', 'get_module_checklist']) check(`tool listed: ${t}`, names.includes(t))
 
 // get_parts
 const partsFile = data('parts.json')
@@ -79,6 +79,19 @@ for (const [tool, args] of [
   const r = await client.callTool({ name: tool, arguments: args })
   check(`${tool} without a page errors cleanly`, r.isError === true && /bridge|no drive page/i.test(r.content[0].text), r.content[0].text.slice(0, 120))
 }
+
+// module checklist: counts computed from parts.json, every entry accounted for
+const checklist = parse(await client.callTool({ name: 'get_module_checklist', arguments: {} }))
+check('get_module_checklist accounts for every part', checklist.accounted === partsFile.parts.length && checklist.total_entries === partsFile.parts.length, `accounted=${checklist.accounted}/${checklist.total_entries}`)
+check('get_module_checklist modules sum to total', checklist.modules.reduce((n, m) => n + m.entries, 0) === partsFile.parts.length)
+check('get_module_checklist mirror warning on arms+legs', checklist.modules.filter((m) => m.mirror_warning).map((m) => m.id).join(',') === 'arms,legs')
+check('get_module_checklist has no prices', !PRICE.test(JSON.stringify(checklist)))
+
+// preflight without a page: structured refusal, no motion sent, never a crash
+const pf = parse(await client.callTool({ name: 'preflight', arguments: { action: 'set_velocity' } }))
+check('preflight without a page refuses cleanly', pf.ready === false && pf.sent_motion === false && /no live state/.test(pf.reasons.join(' ')), pf.reasons.join('; '))
+const sg = await client.callTool({ name: 'set_guard', arguments: { enabled: true, max_joint_temp_c: 60 } })
+check('set_guard without a page errors cleanly', sg.isError === true && /bridge|no drive page/i.test(sg.content[0].text))
 
 await client.close()
 console.log(`\nRESULT: ${failures === 0 ? 'ALL PASS' : failures + ' FAILED'}`)

@@ -15,7 +15,7 @@ let nextId = 1
 let listenError: string | null = null
 const pending = new Map<number, { resolve: (v: BridgeReply) => void; timer: NodeJS.Timeout }>()
 
-export interface BridgeReply { ok: boolean; error?: string; state?: Record<string, unknown> }
+export interface BridgeReply { ok: boolean; error?: string; note?: string; result?: unknown; state?: Record<string, unknown> }
 
 export function startBridgeServer() {
   const wss = new WebSocketServer({ host: HOST, port: BRIDGE_PORT })

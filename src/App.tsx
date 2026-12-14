@@ -8,6 +8,7 @@ import { ctl, ctlSubscribe, ctlVersion, pause, start } from './api/simControl'
 import { VirtualStick } from './VirtualStick'
 import { attachRecorder } from './recorder'
 import { CA_CSS, caFooterHTML, wireCopy } from './caFooter'
+import { getGuard } from './api/driveApi'
 
 const useSim = () => { useSyncExternalStore(sim.subscribe, sim.getVersion) }
 
@@ -149,7 +150,7 @@ function MobileHud() {
   const running = ctl.running && !ctl.paused
   return (
     <>
-      <div className="overlay mobile-hud-status">{sim.mode} · {ctl.speed.toFixed(2)} m/s</div>
+      <div className="overlay mobile-hud-status">{sim.mode} · {sim.mode === 'DAMP' ? 'damped' : 'armed'} · {ctl.speed.toFixed(2)} m/s</div>
       <button type="button" className="mobile-hud-start primary" onClick={() => (running ? pause() : start())}>{running ? '❚❚ Pause' : '▶ Start'}</button>
     </>
   )
@@ -269,6 +270,7 @@ export default function App() {
         <span>action: {sim.describeAction()}</span>
         <span className="st-pos">x {b.x.toFixed(2)} m · z {b.z.toFixed(2)} m · heading {((b.heading * 180) / Math.PI).toFixed(0)}°</span>
         <span>v {sim.vx.toFixed(2)} m/s</span>
+        <span>{sim.mode === 'DAMP' ? 'damped' : 'armed'} · guard {getGuard().enabled ? 'on' : 'off'} · dead-man {sim.holdUntil > performance.now() ? `${((sim.holdUntil - performance.now()) / 1000).toFixed(1)}s` : '—'} · state live</span>
         <span className="spacer" />
         <span className="st-note">kinematic simulation · ball: rigid-body physics</span>
       </div>
