@@ -92,3 +92,4 @@ body.td-route .td-hide { display:block }
 .landing{padding-bottom:max(40px,calc(env(safe-area-inset-bottom) + 30px))}
 
 body:has(#drive.on) #caHome, body:has(#teardown.on) #caHome{display:none}
+@media (max-width:720px){.topnav{overflow:hidden}.tabs{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.credit{flex:none}}

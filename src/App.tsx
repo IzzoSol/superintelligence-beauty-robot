@@ -235,8 +235,8 @@ export default function App() {
         <button className="mode-btn" onClick={() => sim.exec('balance')}>Balance</button>
         <button className="mode-btn" onClick={() => sim.exec('damp')}>Damp</button>
         <span className="spacer" />
-        <button onClick={() => { viewOpts.follow = !viewOpts.follow; force((n) => n + 1) }}>Follow cam: {viewOpts.follow ? 'on' : 'off'}</button>
-        <button onClick={() => { viewOpts.com = !viewOpts.com; force((n) => n + 1) }}>COM marker: {viewOpts.com ? 'on' : 'off'}</button>
+        <button aria-pressed={viewOpts.follow} onClick={() => { viewOpts.follow = !viewOpts.follow; force((n) => n + 1) }}>Follow cam: {viewOpts.follow ? 'on' : 'off'}</button>
+        <button aria-pressed={viewOpts.com} onClick={() => { viewOpts.com = !viewOpts.com; force((n) => n + 1) }}>COM marker: {viewOpts.com ? 'on' : 'off'}</button>
         <button onClick={toggleTheme}>{light ? 'Dark' : 'Light'}</button>
         <button onClick={() => setAbout(true)}>About</button>
       </header>

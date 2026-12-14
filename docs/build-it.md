@@ -39,7 +39,7 @@ Machine-readable: [`/api/decisions.json`](https://izzosol.github.io/superintelli
 
 *Not in the sheet. Recommended build:*
 
-- The recommended parts add up to about 32 kg on the robot from their listed per-part masses, or about 35 kg with the outfit and mic prop. Several of those masses are lot estimates.
+- The recommended parts add up to about 32 kg on the robot from their listed per-part masses, or about 35 kg with the outfit. Several of those masses are lot estimates.
 - Breakdown: actuators about 10.9 kg; battery 4 kg; structure (CNC, MJF, SLM) about 7.5 kg; bearings about 3.3 kg; shells and face about 2.9 kg.
 - The viewer’s 52 kg is a labelled proposal, not a sheet value. Final mass: TBD, weigh the build.
 
@@ -49,7 +49,7 @@ Machine-readable: [`/api/decisions.json`](https://izzosol.github.io/superintelli
 
 - Compute: NVIDIA Jetson Orin Nano Super Developer Kit (up to 67 TOPS, 8 GB).
 - Buses: 2 × Waveshare USB-CAN-A to the CubeMars actuators; TTL serial bus for the ST3215 and XL330 servos (the XL330 bus adapter is TBD).
-- Sensors: BNO085 9-axis IMU in the torso; AS5047P 14-bit output-side encoders (the actuators include their own motor encoders); 2 × OV2735 USB cameras behind the eyes; 2 × INMP441 I2S mics.
+- Sensors: BNO085 9-axis IMU in the torso; AS5047P 14-bit output-side encoders (the actuators include their own motor encoders); 2 × OV2735 USB cameras behind the eyes.
 - Software: the Drive simulator follows a DAMP / STAND / MOVE mode model with velocity caps of 0.4 m/s and 0.8 rad/s. It is a kinematic simulation, not a balance controller.
 - Balance and gait controller on hardware, CAN bitrate and IDs: TBD.
 

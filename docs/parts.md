@@ -1,6 +1,6 @@
 # Recommended build parts
 
-Recommended parts chosen to fit the sheet envelopes. Picks are suggestions; the sheet does not specify them. No prices are published.
+Recommended parts chosen to fit the sheet envelopes. Picks are suggestions; the sheet does not specify them. Priced BOM checked 2026-12-14: see [bom.md](bom.md) and `/api/parts.csv`. Subtotal $8,557.40 for priced/estimated lines only — not total build cost; fabrication, battery, bearings, plating and tools are quote-needed.
 
 Machine-readable: [`/api/parts.json`](https://izzosol.github.io/superintelligence-beauty-robot/api/parts.json). 37 part lines; 2 are pending supplier quote (THK RB 5013 hip bearings, 48 V battery pack).
 
@@ -18,7 +18,7 @@ The design sheet states no mass, and no per-part masses are listed anywhere: `pa
 | **Listed categories** | **~28.6 kg** |
 | Unallocated remainder (compute, wiring, fasteners, sensors and other small items — not broken out in any source) | ~3.4 kg |
 | **Robot total (estimate)** | **~32 kg** |
-| With outfit and mic prop | ~35 kg |
+| With outfit | ~35 kg |
 
 Per-part masses are TBD where the table says so — the final mass is TBD, weigh the build. The viewer's 52 kg is a labelled proposal, not a sheet value.
 
@@ -47,7 +47,6 @@ Per-part masses are TBD where the table says so — the final mass is TBD, weigh
 | Fasteners | Hardened steel dowel pins Dia 3-12 mm, cut to length | — | <a href="https://www.mcmaster.com/products/dowel-pins/" target="_blank" rel="noopener">McMaster-Carr</a> | Hardened steel | 24 | TBD | sourced |
 | Head / eyes (optional eyes) | Waveshare OV2735 2MP USB camera (A) | OV2735 2MP USB Camera (A) | <a href="https://www.waveshare.com/ov2735-2mp-usb-camera-a.htm" target="_blank" rel="noopener">Waveshare</a> | PCB + lens | 2 | TBD | sourced |
 | Head / eyes | LED / small display behind eye lens | — | generic (no specific listing verified) | LED | 2 | TBD | sourced |
-| Head / eyes | INMP441 I2S MEMS microphone module | INMP441 | <a href="https://www.taydaelectronics.com/inmp441-omnidirectional-microphone-i2s-interface-module.html" target="_blank" rel="noopener">Tayda Electronics</a> | PCB | 2 | TBD | sourced |
 | Battery and BMS | 48 V 20 Ah Li-ion 18650 13S6P pack (~960 Wh) with built-in BMS, CAN | — | <a href="https://www.krlpower.com/battery/48v-20000mah-lithium-ion-battery-18650/" target="_blank" rel="noopener">KRL Power (OEM)</a> | 18650 Li-ion cells, aluminium/plastic case | 1 | 4 kg | Pending supplier quote |
 | Battery and BMS | 54.6 V Li-ion charger, 5-10 A | — | generic (no specific listing verified) | — | 1 | TBD | sourced |
 | Power distribution and wiring | Studica Power Control Panel | — | <a href="https://www.studica.com/power-control-panel" target="_blank" rel="noopener">Studica</a> | Plastic panel, copper bus | 1 | TBD | sourced |
@@ -59,5 +58,4 @@ Per-part masses are TBD where the table says so — the final mass is TBD, weigh
 | Compute | Waveshare USB-CAN-A | USB-CAN-A | <a href="https://www.waveshare.com/usb-can-a.htm" target="_blank" rel="noopener">Waveshare</a> | PCB | 2 | TBD | sourced |
 | IMU / sensors / encoders | BNO085 9-axis IMU module (GY-BNO085) | BNO085 (Digi-Key 9445940) | <a href="https://shillehtek.com/blogs/shillehtek-product-manuals/bno085-imu-pre-soldered-orientation-sensor-manual" target="_blank" rel="noopener">ShillehTek / CEVA</a> | PCB | 1 | TBD | sourced |
 | IMU / sensors / encoders | AS5047P encoder board, 14-bit | AS5047P | <a href="https://www.tindie.com/products/smallrobots/as5047p-encoder-board-for-robots-motor-control/" target="_blank" rel="noopener">SmallRobots (Tindie)</a> | PCB | 6 | TBD | sourced |
-| Optional outfit and mic props | Navy jacket, pencil skirt, cap, gold trim, brass buttons, belt | — | tailor / costume supplier | Wool blend, metal buttons | 1 | incl. in ~35 kg total | sourced |
-| Optional outfit and mic props | Retro chrome mic and stand | — | generic (no specific listing verified) | Chrome-plated metal | 1 | TBD | sourced |
+| Optional outfit | Navy jacket, pencil skirt, cap, gold trim, brass buttons, belt | — | tailor / costume supplier | Wool blend, metal buttons | 1 | incl. in ~35 kg total | sourced |

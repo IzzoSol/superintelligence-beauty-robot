@@ -1,6 +1,6 @@
 # Superintelligence Beauty Robot
 
-**Super Intelligent Beauty (SI-01)**: a browser drive app and an interactive teardown with a full build guide, in one site.
+**Super Intelligence Beauty (SI-01)**: a browser drive app and an interactive teardown with a full build guide, in one site.
 
 **Live:** https://izzosol.github.io/superintelligence-beauty-robot/ · made by Izzo ([@IzzoSol](https://x.com/IzzoSol))
 
@@ -114,3 +114,8 @@ shots/                      local-drive-390.png — mobile Drive screenshot (390
 Apache-2.0. Copyright 2026 Israel Hicks (IzzoSol). See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 CA: F5eymT86pT8TEV81WbNviTX9RgyNTJ4jausUgfnipump
+
+
+## Credit
+
+Super Intelligence Beauty (SI-01) character created by Tetsuo ([@tetsuoai](https://x.com/tetsuoai)). AgenC: [@a_g_e_n_c](https://x.com/a_g_e_n_c). DIY build: [docs/bom.md](docs/bom.md) · [docs/assembly.md](docs/assembly.md) · [docs/fabrication-manifest.md](docs/fabrication-manifest.md) · [docs/sdk-proposal.md](docs/sdk-proposal.md)

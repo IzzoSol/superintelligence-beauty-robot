@@ -4,7 +4,7 @@ A short note on what SI-01 is, what is concept and what is built. Nothing here i
 
 ## The concept
 
-**Super Intelligent Beauty (SI-01)** — a 1.75 m android officer. Porcelain face, warm brown eyes, glossy black blunt bob with full straight bangs, peaked navy cap with a gold spread-wing eagle badge. Navy double-breasted uniform with gold buttons and trim, red-trimmed epaulettes with stars-and-stripes shoulder panels, belt with a gold buckle, navy pencil skirt. Mirror-chrome articulated hands with real finger segments and knuckle joints, mirror-chrome segmented legs with clean knee rings, chrome high-heel boots. A faint thin white halo ring behind the head.
+**Super Intelligence Beauty (SI-01)** — a 1.75 m android officer. Porcelain face, warm brown eyes, glossy black blunt bob with full straight bangs, peaked navy cap with a gold spread-wing eagle badge. Navy double-breasted uniform with gold buttons and trim, red-trimmed epaulettes with stars-and-stripes shoulder panels, belt with a gold buckle, navy pencil skirt. Mirror-chrome articulated hands with real finger segments and knuckle joints, mirror-chrome segmented legs with clean knee rings, chrome high-heel boots. A faint thin white halo ring behind the head.
 
 She is presented as an officer, not a mascot: upright posture, crisp diction in the reference material, a salute, a stage. The build sheet (design spec v2) fixes her geometry: 240 parts, 18 optional, joint pivots in millimetres from the floor between the feet, overall height 1750 mm. Dimensions are design values scaled from the reference render, not physical measurements.
 
@@ -18,7 +18,7 @@ She is presented as an officer, not a mascot: upright posture, crisp diction in 
 ## What is still concept
 
 - **Hardware.** No robot is built. No actuator, battery, or controller choice is locked — those are the six open decisions, and the recommended-build numbers are suggestions from real supplier specs, not a tested build. The recommended actuators suit slow walking and posing, not running; run mode is a simulation feature.
-- **Mass.** ~32 kg robot / ~35 kg with outfit and mic is a design estimate from listed category masses (the five categories sum to ~28.6 kg; ~3.4 kg is unallocated). Final mass is TBD — weigh the build.
+- **Mass.** ~32 kg robot / ~35 kg with outfit is a design estimate from listed category masses (the five categories sum to ~28.6 kg; ~3.4 kg is unallocated). Final mass is TBD — weigh the build.
 - **The face image.** The written target-face spec ships in the repo ([target face spec](reference/si01-target-face.md)); the reference image binary is pending upload. The detail sheet is still a second source image not yet copied into the repo.
 
 ## Status

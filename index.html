@@ -5,12 +5,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#05070b" />
-  <meta name="description" content="Super Intelligent Beauty (SI-01): drive her in the browser, explore the teardown and build guide, and connect any agent over MCP." />
-  <title>Super Intelligent Beauty (SI-01)</title>
+  <meta name="description" content="Super Intelligence Beauty (SI-01): drive her in the browser, explore the teardown and build guide, and connect any agent over MCP." />
+  <title>Super Intelligence Beauty (SI-01)</title>
 </head>
 <body>
   <nav class="topnav">
-    <a class="brand" href="#/" aria-label="Home"><span class="dot"></span><span class="long">Super Intelligent Beauty (SI-01)</span><span class="short">SI-01</span></a>
+    <a class="brand" href="#/" aria-label="Home"><span class="dot"></span><span class="long">Super Intelligence Beauty (SI-01)</span><span class="short">SI-01</span></a>
     <div class="tabs" role="tablist">
       <a href="#/drive" data-route="drive">Drive</a>
       <a href="#/teardown" data-route="teardown">Teardown</a>
@@ -30,18 +30,18 @@
     <div class="letterbox top" aria-hidden="true"></div>
     <div class="letterbox bottom" aria-hidden="true"></div>
     <div class="grain" aria-hidden="true"></div>
-    <div class="credit-corner l" aria-hidden="true">SUPER INTELLIGENT BEAUTY — SI-01</div>
+    <div class="credit-corner l" aria-hidden="true">SUPER INTELLIGENCE BEAUTY — SI-01</div>
     <div class="credit-corner r" aria-hidden="true">MADE BY IZZO</div>
     <div class="progress" aria-hidden="true"></div>
     <div class="title-card" aria-hidden="true">
       <div class="kicker">INTRODUCING</div>
-      <h1>Super Intelligent Beauty</h1>
+      <h1>Super Intelligence Beauty</h1>
       <div class="sub">(SI-01)</div>
       <div class="rule"></div>
     </div>
     <button class="skip" type="button">Skip intro ›</button>
     <div class="landing">
-      <h2 class="landing-title">Super Intelligent Beauty <span>(SI-01)</span></h2>
+      <h2 class="landing-title">Super Intelligence Beauty <span>(SI-01)</span></h2>
       <p class="landing-sub">Superintelligence Beauty Robot · choose a module</p>
       <div class="modules">
         <a class="module" href="#/teardown">
@@ -69,6 +69,7 @@
       <h3>Static API</h3>
       <ul class="eps">
         <li><a href="api/parts.json">/api/parts.json</a> recommended build parts: supplier, material, quantity, status</li>
+        <li><a href="api/parts.csv">/api/parts.csv</a> priced DIY BOM (checked 2026-12-14, $8,557.40 priced subtotal, quote-needed lines labelled)</li>
         <li><a href="api/joints.json">/api/joints.json</a> 32 DOF with axes and limits</li>
         <li><a href="api/decisions.json">/api/decisions.json</a> the six open build decisions</li>
         <li><a href="api/gait.json">/api/gait.json</a> gait parameters from the drive simulation, including run mode</li>
@@ -104,7 +105,7 @@ npm test           # stdio client test for the data tools</code></pre>
 agent → set_mode {"mode":"stand"}
 agent → play_sequence {"script":"walk forward 1; turn left 90; reset ball; kick"}
 agent → get_state {}   ← {"mode":"MOVE","action":"kick right", ...}</code></pre>
-      <p class="fine">Simulation only, no hardware connected. Apache-2.0 · Copyright 2026 Israel Hicks (IzzoSol).</p>
+      <p class="fine">Simulation only, no hardware connected. Character created by Tetsuo (<a href="https://x.com/tetsuoai" target="_blank" rel="noopener noreferrer">@tetsuoai</a>) · AgenC (<a href="https://x.com/a_g_e_n_c" target="_blank" rel="noopener noreferrer">@a_g_e_n_c</a>). Apache-2.0 · Copyright 2026 Israel Hicks (IzzoSol).</p>
     </div>
   </section>
   <script type="module" src="/src/shell/main.ts"></script>

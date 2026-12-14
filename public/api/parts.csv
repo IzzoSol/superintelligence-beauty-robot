@@ -1,0 +1,12 @@
+part,qty,unit_usd,line_usd,source,checked,status
+CubeMars AK80-6 KV100,8,469.90,3759.20,https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html,2026-12-14,listed
+CubeMars AK45-10 KV75,9,119.90,1079.10,https://www.cubemars.com/product/AK45-10-robotic-actuatuor.html,2026-12-14,listed
+CubeMars AK70-10 KV100,3,398.90,1196.70,https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html,2026-12-14,verify variant before order
+CubeMars AK60-6 V1.1,6,279.90,1679.40,secondary listing,2026-12-14,unverified
+Waveshare ST3215,6,20.00,120.00,secondary range,2026-12-14,estimate
+DYNAMIXEL XL330-M288-T,12,27.00,324.00,secondary,2026-12-14,estimate
+NVIDIA Jetson Orin Nano Super,1,399.00,399.00,NVIDIA via secondary,2026-12-14,recheck before order
+Fabrication CNC/MJF/SLM/plating,1,,,quote from STEP/STL manifest,,quote-needed
+Battery 48V pack and charger,1,,,supplier quote,,quote-needed
+Bearings THK/SKF,1,,,supplier quote,,quote-needed
+Tools gantry E-stop harness fasteners,1,,,quote,,quote-needed
