@@ -1,11 +1,24 @@
 # URDF / MJCF (PROPOSAL / SIM)
 
 Machine-readable kinematic models generated from our own
-[`joints.json`](/api/joints.json) by `scripts/gen_urdf_mjcf.py` —
+[`joints.json`](../public/api/joints.json) by `scripts/gen_urdf_mjcf.py` —
 regenerate, never hand-edit the outputs:
 
-- [`/api/si01.urdf`](/api/si01.urdf) — 33 links, 32 revolute joints
-- [`/api/si01.xml`](/api/si01.xml) — MuJoCo MJCF, same tree and limits
+- [`si01.urdf`](../public/api/si01.urdf) — 33 links, 32 revolute joints
+- [`si01.xml`](../public/api/si01.xml) — MuJoCo MJCF, same tree and
+  limits, plus a floating base (`freejoint` on the pelvis) and one
+  position actuator per joint (`<Joint>_pos`, 32 total) so the model
+  is drivable in simulation. Actuator `ctrlrange` equals the joint
+  limits in radians; no `kp`/`kv`/`forcerange` is set — gains and
+  force caps are TBD (simulator defaults apply), not tuned values
+  and not hardware ratings. The MJCF also carries explicit gravity
+  (0 0 −9.81), a PROPOSAL 2 ms timestep (not a controller rate), and
+  a ground plane (`floor`, z = 0, no friction/contact parameters set
+  — simulator defaults, TBD to measure) so the floating-base model
+  has something to stand on instead of falling through the void. At
+  the zero pose the foot soles sit about 29 mm above that plane
+  (validator-checked, 0–50 mm), so the model settles/drops slightly
+  on load; that is PROPOSAL geometry, not a standing/balance claim.
 
 Honesty labels: joint limits are placeholders except the ankles (CAD
 sheet). Thigh 0.355 m, shin 0.307 m and ankle height 0.178 m come from

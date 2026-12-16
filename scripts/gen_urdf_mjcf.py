@@ -80,8 +80,17 @@ kids={}
 for name,par,child,xyz in CH: kids.setdefault(par,[]).append((name,child,xyz))
 mj=ET.Element("mujoco",{"model":"si01_super_intelligence_beauty"})
 ET.SubElement(mj,"compiler",{"angle":"radian"})
+# Explicit gravity + a PROPOSAL 2 ms step so a sim run is reproducible;
+# neither is a tuned/controller rate (those stay TBD, docs/software.md).
+ET.SubElement(mj,"option",{"gravity":"0 0 -9.81","timestep":"0.002"})
 dft=ET.SubElement(mj,"default"); ET.SubElement(dft,"joint",{"limited":"true","damping":"0.5"})
 wb=ET.SubElement(mj,"worldbody")
+# Ground plane at z=0: without it the floating-base model falls through
+# the void. No friction/contact parameters set (simulator defaults,
+# TBD to measure) and no balance controller is implied. At the zero
+# pose the foot soles sit ~29 mm above this plane (validator-checked),
+# so the model settles/drops slightly on load -- PROPOSAL geometry.
+ET.SubElement(wb,"geom",{"name":"floor","type":"plane","size":"5 5 0.1"})
 def body(parent,name,pos):
     m,s=LINKS[name]; b=ET.SubElement(parent,"body",{"name":name,"pos":" ".join(map(str,pos))})
     ET.SubElement(b,"inertial",{"mass":str(m),"diaginertia":" ".join(f"{v:.5f}" for v in inertia(m,s))})
@@ -92,9 +101,17 @@ def body(parent,name,pos):
             "axis":" ".join(str(d["sign"]*c) for c in AXIS[d["axis"]]),
             "range":f'{d["min_rad"]} {d["max_rad"]}'}))
     return b
-root=body(wb,"pelvis",(0,0,0.95))  # PROPOSAL root height
-# Deployable actor sensors only (15 joints pos/vel + torso IMU); no
-# foot/contact/force sensors — none in the BOM.
+pelvis=body(wb,"pelvis",(0,0,0.95))  # PROPOSAL root height
+pelvis.insert(0,ET.Element("freejoint",{"name":"root"}))  # floating base for gait sim
+# One position actuator per joint so the model is drivable in sim.
+# ctrlrange = joint limits (rad). No kp/kv/forcerange set: gains and
+# force caps are TBD (simulator defaults apply) — PROPOSAL, not tuned,
+# not a hardware rating. Actuator order follows CH (kinematic tree).
+act=ET.SubElement(mj,"actuator")
+for name,par,child,xyz in CH:
+    d=J[name]
+    ET.SubElement(act,"position",{"name":f"{name}_pos","joint":name,
+        "ctrllimited":"true","ctrlrange":f'{d["min_rad"]} {d["max_rad"]}'})
 for b in mj.iter("body"):
     if b.get("name")=="torso":
         ET.SubElement(b,"site",{"name":"imu_site","pos":"0 0 0"})

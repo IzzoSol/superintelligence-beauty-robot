@@ -1,11 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mujoco model="si01_super_intelligence_beauty">
   <compiler angle="radian" />
+  <option gravity="0 0 -9.81" timestep="0.002" />
   <default>
     <joint limited="true" damping="0.5" />
   </default>
   <worldbody>
+    <geom name="floor" type="plane" size="5 5 0.1" />
     <body name="pelvis" pos="0 0 0.95">
+      <freejoint name="root" />
       <inertial mass="4.91" diaginertia="0.06367 0.05319 0.08412" />
       <geom type="box" size="0.15 0.17 0.1" />
       <body name="waist_yaw_link" pos="0 0 0.1">
@@ -171,6 +174,40 @@
       </body>
     </body>
   </worldbody>
+  <actuator>
+    <position name="Waist_Yaw_pos" joint="Waist_Yaw" ctrllimited="true" ctrlrange="-0.7854 0.7854" />
+    <position name="Waist_Pitch_pos" joint="Waist_Pitch" ctrllimited="true" ctrlrange="-0.4363 0.6109" />
+    <position name="Waist_Roll_pos" joint="Waist_Roll" ctrllimited="true" ctrlrange="-0.4363 0.4363" />
+    <position name="Neck_Yaw_pos" joint="Neck_Yaw" ctrllimited="true" ctrlrange="-1.2217 1.2217" />
+    <position name="Neck_Pitch_pos" joint="Neck_Pitch" ctrllimited="true" ctrlrange="-0.6981 0.7854" />
+    <position name="Neck_Roll_pos" joint="Neck_Roll" ctrllimited="true" ctrlrange="-0.5236 0.5236" />
+    <position name="L_Shoulder_Pitch_pos" joint="L_Shoulder_Pitch" ctrllimited="true" ctrlrange="-0.8727 2.9671" />
+    <position name="L_Shoulder_Roll_pos" joint="L_Shoulder_Roll" ctrllimited="true" ctrlrange="-0.3491 2.618" />
+    <position name="L_Shoulder_Yaw_pos" joint="L_Shoulder_Yaw" ctrllimited="true" ctrlrange="-1.3963 1.3963" />
+    <position name="L_Elbow_pos" joint="L_Elbow" ctrllimited="true" ctrlrange="0 2.5307" />
+    <position name="L_Wrist_Pitch_pos" joint="L_Wrist_Pitch" ctrllimited="true" ctrlrange="-1.2217 1.2217" />
+    <position name="L_Wrist_Roll_pos" joint="L_Wrist_Roll" ctrllimited="true" ctrlrange="-0.4363 0.4363" />
+    <position name="L_Wrist_Yaw_pos" joint="L_Wrist_Yaw" ctrllimited="true" ctrlrange="-1.3963 1.3963" />
+    <position name="L_Hip_Pitch_pos" joint="L_Hip_Pitch" ctrllimited="true" ctrlrange="-0.3491 2.0944" />
+    <position name="L_Hip_Roll_pos" joint="L_Hip_Roll" ctrllimited="true" ctrlrange="-0.4363 0.7854" />
+    <position name="L_Hip_Yaw_pos" joint="L_Hip_Yaw" ctrllimited="true" ctrlrange="-0.6981 0.6981" />
+    <position name="L_Knee_pos" joint="L_Knee" ctrllimited="true" ctrlrange="0 2.4435" />
+    <position name="L_Ankle_Pitch_pos" joint="L_Ankle_Pitch" ctrllimited="true" ctrlrange="-0.7854 0.3491" />
+    <position name="L_Ankle_Roll_pos" joint="L_Ankle_Roll" ctrllimited="true" ctrlrange="-0.3491 0.3491" />
+    <position name="R_Shoulder_Pitch_pos" joint="R_Shoulder_Pitch" ctrllimited="true" ctrlrange="-0.8727 2.9671" />
+    <position name="R_Shoulder_Roll_pos" joint="R_Shoulder_Roll" ctrllimited="true" ctrlrange="-0.3491 2.618" />
+    <position name="R_Shoulder_Yaw_pos" joint="R_Shoulder_Yaw" ctrllimited="true" ctrlrange="-1.3963 1.3963" />
+    <position name="R_Elbow_pos" joint="R_Elbow" ctrllimited="true" ctrlrange="0 2.5307" />
+    <position name="R_Wrist_Pitch_pos" joint="R_Wrist_Pitch" ctrllimited="true" ctrlrange="-1.2217 1.2217" />
+    <position name="R_Wrist_Roll_pos" joint="R_Wrist_Roll" ctrllimited="true" ctrlrange="-0.4363 0.4363" />
+    <position name="R_Wrist_Yaw_pos" joint="R_Wrist_Yaw" ctrllimited="true" ctrlrange="-1.3963 1.3963" />
+    <position name="R_Hip_Pitch_pos" joint="R_Hip_Pitch" ctrllimited="true" ctrlrange="-0.3491 2.0944" />
+    <position name="R_Hip_Roll_pos" joint="R_Hip_Roll" ctrllimited="true" ctrlrange="-0.4363 0.7854" />
+    <position name="R_Hip_Yaw_pos" joint="R_Hip_Yaw" ctrllimited="true" ctrlrange="-0.6981 0.6981" />
+    <position name="R_Knee_pos" joint="R_Knee" ctrllimited="true" ctrlrange="0 2.4435" />
+    <position name="R_Ankle_Pitch_pos" joint="R_Ankle_Pitch" ctrllimited="true" ctrlrange="-0.7854 0.3491" />
+    <position name="R_Ankle_Roll_pos" joint="R_Ankle_Roll" ctrllimited="true" ctrlrange="-0.3491 0.3491" />
+  </actuator>
   <sensor>
     <jointpos name="Waist_Yaw_pos" joint="Waist_Yaw" />
     <jointvel name="Waist_Yaw_vel" joint="Waist_Yaw" />
