@@ -1,12 +1,12 @@
 {
- "robot": "Super Intelligent Beauty (SI-01)",
+ "robot": "Super Intelligence Beauty (SI-01)",
  "dof": 32,
  "units": {
   "angle": "deg and rad",
   "length": "m"
  },
  "axes": "scene frame: +X robot left, +Y up, +Z forward",
- "note": "Ankle limits come from the CAD sheet; every other limit is a placeholder, not validated on hardware.",
+ "note": "Ankle limits come from the CAD sheet; every other limit is a placeholder, not validated on hardware. sign: rotation about the scene axis = sign * joint value (sim convention, src/sim/joints.ts); right-side roll/yaw signs are mirrored so a positive value is the same anatomical motion on both sides. Sign conventions still need a CAD/hardware check.",
  "groups": [
   {
    "group": "Neck",
@@ -16,6 +16,7 @@
     {
      "name": "Neck_Yaw",
      "axis": "y",
+     "sign": 1,
      "motion": "Yaw · turn (+ left)",
      "min_deg": -70,
      "max_deg": 70,
@@ -26,6 +27,7 @@
     {
      "name": "Neck_Pitch",
      "axis": "x",
+     "sign": -1,
      "motion": "Pitch · nod (+ up)",
      "min_deg": -40,
      "max_deg": 45,
@@ -36,6 +38,7 @@
     {
      "name": "Neck_Roll",
      "axis": "z",
+     "sign": -1,
      "motion": "Roll · tilt (+ left)",
      "min_deg": -30,
      "max_deg": 30,
@@ -53,6 +56,7 @@
     {
      "name": "Waist_Yaw",
      "axis": "y",
+     "sign": 1,
      "motion": "Yaw · turn (+ left)",
      "min_deg": -45,
      "max_deg": 45,
@@ -63,6 +67,7 @@
     {
      "name": "Waist_Pitch",
      "axis": "x",
+     "sign": 1,
      "motion": "Pitch · bow (+ forward)",
      "min_deg": -25,
      "max_deg": 35,
@@ -73,6 +78,7 @@
     {
      "name": "Waist_Roll",
      "axis": "z",
+     "sign": -1,
      "motion": "Roll · lean (+ left)",
      "min_deg": -25,
      "max_deg": 25,
@@ -90,6 +96,7 @@
     {
      "name": "L_Shoulder_Pitch",
      "axis": "x",
+     "sign": -1,
      "motion": "Pitch · flex (+ forward)",
      "min_deg": -50,
      "max_deg": 170,
@@ -100,6 +107,7 @@
     {
      "name": "L_Shoulder_Roll",
      "axis": "z",
+     "sign": 1,
      "motion": "Roll · abduct (+ outward)",
      "min_deg": -20,
      "max_deg": 150,
@@ -110,6 +118,7 @@
     {
      "name": "L_Shoulder_Yaw",
      "axis": "y",
+     "sign": 1,
      "motion": "Yaw · rotate",
      "min_deg": -80,
      "max_deg": 80,
@@ -127,6 +136,7 @@
     {
      "name": "R_Shoulder_Pitch",
      "axis": "x",
+     "sign": -1,
      "motion": "Pitch · flex (+ forward)",
      "min_deg": -50,
      "max_deg": 170,
@@ -137,6 +147,7 @@
     {
      "name": "R_Shoulder_Roll",
      "axis": "z",
+     "sign": -1,
      "motion": "Roll · abduct (+ outward)",
      "min_deg": -20,
      "max_deg": 150,
@@ -147,6 +158,7 @@
     {
      "name": "R_Shoulder_Yaw",
      "axis": "y",
+     "sign": -1,
      "motion": "Yaw · rotate",
      "min_deg": -80,
      "max_deg": 80,
@@ -164,6 +176,7 @@
     {
      "name": "L_Elbow",
      "axis": "x",
+     "sign": -1,
      "motion": "flex",
      "min_deg": 0,
      "max_deg": 145,
@@ -181,6 +194,7 @@
     {
      "name": "R_Elbow",
      "axis": "x",
+     "sign": -1,
      "motion": "flex",
      "min_deg": 0,
      "max_deg": 145,
@@ -198,6 +212,7 @@
     {
      "name": "L_Wrist_Pitch",
      "axis": "x",
+     "sign": -1,
      "motion": "Pitch · flex",
      "min_deg": -70,
      "max_deg": 70,
@@ -208,6 +223,7 @@
     {
      "name": "L_Wrist_Roll",
      "axis": "z",
+     "sign": 1,
      "motion": "Roll · deviation",
      "min_deg": -25,
      "max_deg": 25,
@@ -218,6 +234,7 @@
     {
      "name": "L_Wrist_Yaw",
      "axis": "y",
+     "sign": 1,
      "motion": "Yaw · forearm roll",
      "min_deg": -80,
      "max_deg": 80,
@@ -235,6 +252,7 @@
     {
      "name": "R_Wrist_Pitch",
      "axis": "x",
+     "sign": -1,
      "motion": "Pitch · flex",
      "min_deg": -70,
      "max_deg": 70,
@@ -245,6 +263,7 @@
     {
      "name": "R_Wrist_Roll",
      "axis": "z",
+     "sign": -1,
      "motion": "Roll · deviation",
      "min_deg": -25,
      "max_deg": 25,
@@ -255,6 +274,7 @@
     {
      "name": "R_Wrist_Yaw",
      "axis": "y",
+     "sign": -1,
      "motion": "Yaw · forearm roll",
      "min_deg": -80,
      "max_deg": 80,
@@ -272,6 +292,7 @@
     {
      "name": "L_Hip_Pitch",
      "axis": "x",
+     "sign": -1,
      "motion": "Pitch · flex (+ forward)",
      "min_deg": -20,
      "max_deg": 120,
@@ -282,6 +303,7 @@
     {
      "name": "L_Hip_Roll",
      "axis": "z",
+     "sign": 1,
      "motion": "Roll · abduct (+ outward)",
      "min_deg": -25,
      "max_deg": 45,
@@ -292,6 +314,7 @@
     {
      "name": "L_Hip_Yaw",
      "axis": "y",
+     "sign": 1,
      "motion": "Yaw · rotate",
      "min_deg": -40,
      "max_deg": 40,
@@ -309,6 +332,7 @@
     {
      "name": "R_Hip_Pitch",
      "axis": "x",
+     "sign": -1,
      "motion": "Pitch · flex (+ forward)",
      "min_deg": -20,
      "max_deg": 120,
@@ -319,6 +343,7 @@
     {
      "name": "R_Hip_Roll",
      "axis": "z",
+     "sign": -1,
      "motion": "Roll · abduct (+ outward)",
      "min_deg": -25,
      "max_deg": 45,
@@ -329,6 +354,7 @@
     {
      "name": "R_Hip_Yaw",
      "axis": "y",
+     "sign": -1,
      "motion": "Yaw · rotate",
      "min_deg": -40,
      "max_deg": 40,
@@ -346,6 +372,7 @@
     {
      "name": "L_Knee",
      "axis": "x",
+     "sign": 1,
      "motion": "flex",
      "min_deg": 0,
      "max_deg": 140,
@@ -363,6 +390,7 @@
     {
      "name": "R_Knee",
      "axis": "x",
+     "sign": 1,
      "motion": "flex",
      "min_deg": 0,
      "max_deg": 140,
@@ -380,6 +408,7 @@
     {
      "name": "L_Ankle_Pitch",
      "axis": "x",
+     "sign": -1,
      "motion": "Pitch · dorsi (+) / plantar (-)",
      "min_deg": -45,
      "max_deg": 20,
@@ -390,6 +419,7 @@
     {
      "name": "L_Ankle_Roll",
      "axis": "z",
+     "sign": 1,
      "motion": "Roll · inversion / eversion",
      "min_deg": -20,
      "max_deg": 20,
@@ -407,6 +437,7 @@
     {
      "name": "R_Ankle_Pitch",
      "axis": "x",
+     "sign": -1,
      "motion": "Pitch · dorsi (+) / plantar (-)",
      "min_deg": -45,
      "max_deg": 20,
@@ -417,6 +448,7 @@
     {
      "name": "R_Ankle_Roll",
      "axis": "z",
+     "sign": -1,
      "motion": "Roll · inversion / eversion",
      "min_deg": -20,
      "max_deg": 20,

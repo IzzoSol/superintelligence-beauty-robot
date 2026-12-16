@@ -30,7 +30,7 @@ export function SimControls() {
         <input type="range" min={-MAX_YAW} max={MAX_YAW} step={0.05} value={ctl.turn} onChange={(e) => setTurn(+e.target.value)} onDoubleClick={() => setTurn(0)} aria-label="Turn rate" />
       </label>
       <button onClick={() => action('wave')}>Wave</button>
-      <button onClick={() => action('kick')}>Kick</button>
+      <button className="kick-btn" onClick={() => action('kick')}>Kick</button>
       <button className={ctl.run ? 'on' : ''} onClick={() => setRun(!ctl.run)} aria-pressed={ctl.run} title={ctl.run ? 'Run mode on: speed cap 1.6 m/s, running gait' : 'Run mode off: speed cap 0.4 m/s, walking gait'}>Run</button>
       {bridge === 'connected' && <span className={'bridge ' + bridge} title="Local MCP bridge (ws://localhost:8765)">bridge: {bridge}</span>}
     </div>

@@ -28,7 +28,7 @@ h3 { margin:0 0 6px; font-size:11px; letter-spacing:.08em; text-transform:upperc
 .center { position:relative; min-width:0; min-height:0 }
 .center canvas { display:block }
 .overlay { position:absolute; display:flex; gap:6px; align-items:center }
-.pad { left:12px; bottom:12px; display:grid; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,44px); gap:4px }
+.pad { left:12px; bottom:12px; display:grid; grid-template-columns:repeat(3,56px); grid-template-rows:repeat(2,56px); gap:6px }
 .pad button { font-size:16px; padding:0; user-select:none; touch-action:none }
 .tools { right:12px; top:64px; flex-direction:column; align-items:flex-end }
 .hint { left:12px; top:10px; color:var(--dim); font-size:11px; background:color-mix(in srgb,var(--panel) 80%,transparent); padding:4px 8px; border-radius:6px; pointer-events:none }
@@ -44,12 +44,12 @@ h3 { margin:0 0 6px; font-size:11px; letter-spacing:.08em; text-transform:upperc
 .tlk { font:11px ui-monospace,monospace; color:var(--dim) }
 /* Simulation control bar */
 .simctl { left:50%; bottom:12px; transform:translateX(-50%); flex-wrap:wrap; justify-content:center; max-width:calc(100% - 180px); padding:6px 8px; gap:6px; background:color-mix(in srgb,var(--panel) 88%,transparent); border:1px solid var(--line); border-radius:10px; backdrop-filter:blur(6px) }
-.simctl button { min-height:36px; padding:6px 12px; white-space:nowrap }
+.simctl button { min-height:48px; padding:6px 12px; white-space:nowrap }
 .simctl button.on { box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 60%,transparent) }
 .simctl button:disabled { opacity:.5; cursor:default }
 .simctl .ctl { display:flex; flex-direction:column; gap:2px; font-size:11px; color:var(--dim); min-width:120px }
 .simctl .ctl b { color:var(--text); font-variant-numeric:tabular-nums }
-.simctl .ctl input[type=range] { width:100%; height:28px; accent-color:var(--accent); touch-action:none }
+.simctl .ctl input[type=range] { width:100%; height:48px; accent-color:var(--accent); touch-action:none }
 .simctl .bridge { font-size:11px; color:var(--dim) }
 .simctl .bridge.connected { color:var(--ok) } .simctl .bridge.disconnected { color:var(--warn) }
 @media (max-width: 1100px) { .simctl { max-width:calc(100% - 24px); bottom:64px } }
@@ -63,29 +63,29 @@ h3 { margin:0 0 6px; font-size:11px; letter-spacing:.08em; text-transform:upperc
   .status { flex-wrap:wrap; height:auto; padding:4px 10px }
   .hint { display:none }
   .simctl { left:12px; right:12px; transform:none; bottom:64px; max-width:none }
-  .simctl button { min-height:44px; min-width:44px; font-size:14px }
+  .simctl button { min-height:48px; min-width:48px; font-size:14px }
   .simctl .ctl { flex:1 1 140px }
-  .simctl .ctl input[type=range] { height:36px }
+  .simctl .ctl input[type=range] { height:48px }
 }
 .simctl .toggle { display:none; min-width:36px; padding:4px 8px }
 .simctl .mini { display:none; font-size:12px; color:var(--dim) }
 @media (max-width: 900px) {
-  .simctl .toggle { display:inline-block; min-height:44px; min-width:44px }
+  .simctl .toggle { display:inline-block; min-height:48px; min-width:48px }
   .simctl.collapsed > :not(.toggle):not(.mini) { display:none }
   .simctl.collapsed .mini { display:inline }
   .simctl.collapsed { left:auto; right:12px; bottom:64px }
 }
 .view-tools { position:absolute; right:10px; top:10px; display:flex; gap:8px; z-index:6 }
-.vt { width:44px; height:44px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; gap:3px; font-size:18px; background:color-mix(in srgb,var(--panel) 85%,transparent); border:1px solid var(--line); color:var(--text) }
-.vt.hide { width:auto; padding:0 12px; border-radius:22px; font-size:13px; font-weight:600 }
+.vt { width:52px; height:52px; min-width:52px; min-height:52px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; gap:3px; font-size:18px; background:color-mix(in srgb,var(--panel) 85%,transparent); border:1px solid var(--line); color:var(--text) }
+.vt.hide { width:auto; padding:0 16px; border-radius:26px; font-size:13px; font-weight:600 }
 .rec-dot { width:16px; height:16px; border-radius:50%; background:#e0242b; display:inline-block }
-.vt.rec.recording { width:auto; min-width:44px; padding:0 10px; border-radius:22px; font:600 12px ui-monospace,monospace }
+.vt.rec.recording { width:auto; min-width:52px; padding:0 10px; border-radius:22px; font:600 12px ui-monospace,monospace }
 .vt.rec.recording .rec-dot { width:10px; height:10px; border-radius:2px }
 .ca-slot { grid-column:1/4 }
 .side, .right, .pad, .tools, header, .status { transition:transform .25s ease, opacity .25s ease }
-body.hide-controls .app { display:block; position:fixed; inset:0; height:100dvh }
+body.hide-controls .app { display:block; position:fixed; inset:0; height:100% }
 body.hide-controls .app > header, body.hide-controls .side, body.hide-controls .right, body.hide-controls .status, body.hide-controls .ca-slot, body.hide-controls .pad, body.hide-controls .tools, body.hide-controls .hint { display:none !important }
-body.hide-controls .center { position:fixed; inset:0; width:100vw; height:100dvh }
+body.hide-controls .center { position:fixed; inset:0; width:100%; height:100% }
 @media (max-width:768px) {
   body { overflow:auto; overflow-x:clip }
   html { overflow-x:clip }
@@ -93,14 +93,14 @@ body.hide-controls .center { position:fixed; inset:0; width:100vw; height:100dvh
   .app > header { order:0; height:auto; min-height:44px; flex:none; overflow:visible; flex-wrap:wrap; gap:8px; padding:6px 8px }
   .app > header > * { flex:none; white-space:nowrap }
   .title { max-width:46vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px }
-  .app > header button { min-height:32px; padding:4px 9px; font-size:12px }
+  .app > header button { min-height:48px; padding:4px 10px; font-size:13px }
   .center { order:1; width:100%; height:60vh; height:60dvh; flex:none }
-  .side { order:2; border-right:0; border-top:1px solid var(--line); overflow:hidden; max-height:42px }
+  .side { order:2; border-right:0; border-top:1px solid var(--line); overflow:hidden; max-height:52px }
   .right { order:3; border-left:0; display:contents }
-  .right .sec { order:3; border-top:1px solid var(--line); overflow:hidden; max-height:42px }
-  .console { order:4; border-top:1px solid var(--line); overflow:hidden; max-height:42px; min-height:0; flex:none }
+  .right .sec { order:3; border-top:1px solid var(--line); overflow:hidden; max-height:52px }
+  .console { order:4; border-top:1px solid var(--line); overflow:hidden; max-height:52px; min-height:0; flex:none }
   .side.m-open, .right .sec.m-open, .console.m-open { max-height:none; overflow:auto }
-  .side > h3, .right h3:first-child, .console > h3 { cursor:pointer; padding:8px 4px; margin:0; min-height:40px; display:flex; align-items:center; justify-content:space-between }
+  .side > h3, .right h3:first-child, .console > h3 { cursor:pointer; padding:8px 4px; margin:0; min-height:52px; display:flex; align-items:center; justify-content:space-between }
   .side > h3::after, .sec > h3:first-child::after, .console > h3::after { content:'▾'; color:var(--dim) }
   .side.m-open > h3::after, .sec.m-open > h3:first-child::after, .console.m-open > h3::after { content:'▴' }
   .console.m-open { min-height:260px }
@@ -108,9 +108,9 @@ body.hide-controls .center { position:fixed; inset:0; width:100vw; height:100dvh
   .ca-slot { order:6 }
   .hint { display:none }
   .tools { top:auto; bottom:10px; right:10px; flex-direction:row; flex-wrap:wrap; justify-content:flex-end; max-width:58% }
-  .tools button { min-height:36px; font-size:12px; padding:4px 9px }
-  .pad { left:8px; bottom:8px; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,44px) }
-  .dof input[type=range] { height:32px }
+  .tools button { min-height:48px; font-size:13px; padding:4px 12px }
+  .pad { left:max(8px,env(safe-area-inset-left)); bottom:8px; grid-template-columns:repeat(3,56px); grid-template-rows:repeat(2,56px) }
+  .dof input[type=range] { height:48px }
 }
 /* Mobile full-screen HUD (Menlo pattern): hidden everywhere except the
  * phone hide-controls mode, where it is the only overlay besides the stick,
@@ -128,25 +128,25 @@ body.hide-controls .view-tools { position:fixed; right:10px; top:calc(var(--nav,
   body.hide-controls .app .center { display:block }
   /* stick bottom-right in the thumb zone, Kick FAB bottom-left, Start centred
    * between them, one short status line top-left */
-  body.hide-controls .vstick { display:block !important; position:absolute !important; left:auto !important; right:14px !important; top:auto !important; bottom:14px !important; margin:0 !important; z-index:5 }
-  body.hide-controls .vkick { display:block !important; position:absolute !important; left:14px !important; right:auto !important; top:auto !important; bottom:14px !important; margin:0 !important; z-index:5 }
-  body.hide-controls .mobile-hud-start { display:block; position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:5; min-width:104px; min-height:52px; font-size:15px; font-weight:700; border-radius:26px; padding:6px 18px; touch-action:manipulation }
-  body.hide-controls .mobile-hud-status { display:block; position:absolute; left:10px; top:10px; z-index:5; font-size:11.5px; color:var(--dim); background:color-mix(in srgb,var(--panel) 80%,transparent); padding:4px 8px; border-radius:6px; pointer-events:none; white-space:nowrap }
+  body.hide-controls .vstick { display:block !important; position:absolute !important; left:auto !important; right:max(14px,env(safe-area-inset-right)) !important; top:auto !important; bottom:max(14px,env(safe-area-inset-bottom)) !important; margin:0 !important; z-index:5 }
+  body.hide-controls .vkick { display:block !important; position:absolute !important; left:max(14px,env(safe-area-inset-left)) !important; right:auto !important; top:auto !important; bottom:max(14px,env(safe-area-inset-bottom)) !important; margin:0 !important; z-index:5 }
+  body.hide-controls .mobile-hud-start { display:block; position:absolute; left:50%; bottom:max(16px,env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:5; min-width:120px; min-height:56px; font-size:16px; font-weight:700; border-radius:26px; padding:6px 18px; touch-action:manipulation }
+  body.hide-controls .mobile-hud-status { display:block; position:absolute; left:max(10px,env(safe-area-inset-left)); top:max(10px,env(safe-area-inset-top)); max-width:calc(100% - 196px); overflow:hidden; text-overflow:ellipsis; z-index:5; font-size:11.5px; color:var(--dim); background:color-mix(in srgb,var(--panel) 80%,transparent); padding:4px 8px; border-radius:6px; pointer-events:none; white-space:nowrap }
 }
 /* mobile: sim controls, stick and action buttons sit in a strip BELOW the viewport so the robot is never covered */
 @media (max-width:768px) {
   .app .center { height:auto; display:flex; flex-wrap:wrap; align-items:center; background:var(--bg) }
-  .center > div:first-child { flex:0 0 100%; width:100% !important; height:56dvh !important; position:relative }
+  .center > div:first-child { flex:0 0 100%; width:100% !important; height:62dvh !important; position:relative }
   .center .simctl { position:static; transform:none; order:1; flex:1 1 100%; margin:6px 8px 0; max-width:none }
-  .center .simctl button { min-height:44px; min-width:44px; font-size:14px }
+  .center .simctl button { min-height:52px; min-width:52px; font-size:14px }
   .center .simctl .ctl { flex:1 1 140px }
-  .center .simctl .ctl input[type=range] { height:36px }
-  .center .vstick { position:relative; left:auto; bottom:auto; order:2; flex:none; margin:8px 0 8px 14px; width:116px; height:116px }
+  .center .simctl .ctl input[type=range] { height:48px }
+  .center .vstick { position:relative; left:auto; bottom:auto; order:2; flex:none; margin:8px 0 8px 14px; width:144px; height:144px }
   .center .tools { position:static; order:3; flex:1 1 0; max-width:none; margin:8px; flex-direction:row; flex-wrap:wrap; justify-content:flex-end; align-content:center }
   .center .vkick { position:static; order:4; flex:none; margin:8px 14px 8px 0 }
-  .center .tools button { min-height:40px }
+  .center .tools button { min-height:48px }
 }
-body.hide-controls .app .center > div:first-child { height:100dvh !important; flex-basis:100% }
+body.hide-controls .app .center > div:first-child { height:100% !important; flex-basis:100% }
 
 /* Mobile drive pattern: full-screen-ish robot view, joystick in the bottom-right thumb zone,
    D-pad bottom-left, big mode buttons overlaid on the left edge, status as one compact line.
@@ -154,11 +154,90 @@ body.hide-controls .app .center > div:first-child { height:100dvh !important; fl
 .modes { display:none }
 @media (max-width:768px) {
   .app > header .mode-btn { display:none }
-  .app > header button { min-height:44px; min-width:44px; font-size:13px }
-  .modes { display:flex; flex-direction:column; gap:8px; left:8px; top:28dvh; transform:translateY(-50%); z-index:5 }
-  .modes button { min-height:44px; min-width:64px; font-size:13px; font-weight:600; background:color-mix(in srgb,var(--panel) 88%,transparent); backdrop-filter:blur(6px) }
-  .center .vstick { position:absolute; left:auto; right:12px; top:calc(56dvh - 128px); bottom:auto; order:0; margin:0; z-index:5 }
-  .pad { top:calc(56dvh - 100px); bottom:auto; z-index:5 }
+  .app > header button { min-height:48px; min-width:48px; font-size:13px }
+  .modes { display:flex; flex-direction:column; gap:10px; left:max(8px,env(safe-area-inset-left)); top:31dvh; transform:translateY(-50%); z-index:5 }
+  .modes button { min-height:52px; min-width:76px; font-size:14px; font-weight:600; background:color-mix(in srgb,var(--panel) 88%,transparent); backdrop-filter:blur(6px) }
+  .center .vstick { position:absolute; left:auto; right:max(12px,env(safe-area-inset-right)); top:calc(62dvh - 156px); bottom:auto; order:0; margin:0; z-index:5 }
+  .pad { top:calc(62dvh - 124px); bottom:auto; z-index:5 }
   .status { flex-wrap:nowrap; overflow:hidden; gap:8px }
   .status .st-pos, .status .st-note, .status .spacer { display:none }
+}
+
+/* ---- Mobile usability pass (Menlo pattern) ----
+ * Full-screen robot first; big thumb stick bottom-right, Kick bottom-left,
+ * mode buttons on the left edge, one short status line, everything else
+ * behind the single Show/Hide toggle. All touch targets >=48px. */
+button { touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+button:focus-visible, input:focus-visible, h3[role=button]:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+.view-tools { right:max(10px,env(safe-area-inset-right)); top:max(10px,env(safe-area-inset-top)) }
+@media (max-width:768px) {
+  /* de-crowd: Stop / Reset-all already live in the sim bar, Kick is the big
+     FAB — keep only the unique Reset-ball in the tools row */
+  .center .tools button:nth-child(2), .center .tools button:nth-child(3) { display:none }
+  .center .simctl .kick-btn { display:none }
+  .row button { min-height:48px; min-width:48px; padding:6px 12px }
+  .group > .gh { min-height:48px; align-items:center }
+  .console input[type=text] { min-height:52px; font-size:16px } /* 16px stops iOS focus zoom */
+  .console.m-open .log { min-height:120px }
+  input[type=checkbox] { width:24px; height:24px }
+  .status { white-space:nowrap; text-overflow:ellipsis; padding-bottom:max(6px,env(safe-area-inset-bottom)) }
+  .status > * { overflow:hidden; text-overflow:ellipsis }
+  .modal .box { max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); overflow:auto }
+  .modal .box button { min-height:48px; min-width:96px }
+}
+/* Landscape phones (e.g. 844x390) otherwise fall into the desktop 3-column
+ * grid: keep the robot dominant, controls in the thumb corners. */
+@media (pointer:coarse) and (max-height:500px) {
+  body { overflow:auto; overflow-x:clip }
+  .app { display:flex; flex-direction:column; height:auto; min-height:100% }
+  .app > header { order:0; flex-wrap:wrap; height:auto; min-height:52px; padding:4px 8px; gap:8px }
+  .app > header button { min-height:48px; min-width:48px }
+  .app > header .mode-btn { display:none }
+  .center { order:1; width:100%; height:auto; display:flex; flex-wrap:wrap; align-items:center }
+  .center > div:first-child { flex:0 0 100%; width:100% !important; height:calc(100dvh - 60px) !important; position:relative }
+  .modes { display:flex; flex-direction:column; gap:8px; left:max(8px,env(safe-area-inset-left)); top:50%; transform:translateY(-50%); z-index:5 }
+  .modes button { min-height:48px; min-width:72px; font-size:14px; font-weight:600; background:color-mix(in srgb,var(--panel) 88%,transparent) }
+  .center .vstick { position:absolute; right:max(12px,env(safe-area-inset-right)); bottom:max(12px,env(safe-area-inset-bottom)); top:auto; left:auto; width:128px; height:128px; margin:0; z-index:5 }
+  .center .vkick { position:absolute; left:max(96px,calc(env(safe-area-inset-left) + 96px)); bottom:max(12px,env(safe-area-inset-bottom)); margin:0; z-index:5 }
+  .center .simctl { position:static; transform:none; order:2; flex:1 1 100%; margin:6px 8px; max-width:none }
+  .center .simctl button { min-height:48px; min-width:48px }
+  .center .tools { display:none }
+  .side, .right, .status, .ca-slot { order:3 }
+  .hint { display:none }
+  body.hide-controls .center > div:first-child { height:100% !important }
+  body.hide-controls .vkick { left:max(14px,env(safe-area-inset-left)) !important }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side, .right, .pad, .tools, header, .status, .vknob.spring { transition:none }
+}
+/* Reference palette (2026-12-14 4-view): navy dress uniform, gold trim,
+ * chrome limbs. Phone primary actions take the gold so they read as part of
+ * her uniform, not generic blue; navy panels already match. Scoped to the
+ * phone HUD/FAB so desktop chrome is unchanged. */
+@media (max-width:768px) {
+  body.hide-controls .mobile-hud-start { background:#d9b545; border-color:#d9b545; color:#14100a }
+  .vkick { background:#d9b545; border-color:#d9b545; color:#14100a }
+  body.hide-controls .mobile-hud-status { border:1px solid #d9b54566 }
+  .modes button { border-color:#d9b54555 }
+}
+
+/* likeness2 mobile (Lane G D2-D6,D8,D9): safe-area + >=48px in landscape/tablet/hide modes */
+body.hide-controls .view-tools { right:max(10px,env(safe-area-inset-right)); top:calc(var(--nav, 0px) + max(10px,env(safe-area-inset-top))) }
+label:has(> input[type=checkbox]) { min-height:48px }
+.ca-slot > div { padding-bottom:max(4px,env(safe-area-inset-bottom)) !important }
+@media (max-width:380px) {
+  body.hide-controls .mobile-hud-start { bottom:calc(max(14px,env(safe-area-inset-bottom)) + 158px); min-width:96px }
+}
+@media (pointer:coarse) and (max-height:500px) {
+  .app > header { padding-left:max(8px,env(safe-area-inset-left)); padding-right:max(8px,env(safe-area-inset-right)) }
+  .center .simctl { margin-left:max(8px,env(safe-area-inset-left)); margin-right:max(8px,env(safe-area-inset-right)) }
+  .row button { min-height:48px; min-width:48px; padding:6px 12px }
+  .group > .gh { min-height:48px; align-items:center }
+  .dof input[type=range] { height:48px }
+  .console input[type=text] { min-height:52px; font-size:16px }
+  input[type=checkbox] { width:24px; height:24px }
+}
+@media (min-width:769px) and (max-width:900px) {
+  .app > header button, .tools button, .row button { min-height:48px; min-width:48px }
+  .group > .gh { min-height:48px; align-items:center }
 }

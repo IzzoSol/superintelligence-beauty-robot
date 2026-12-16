@@ -18,9 +18,11 @@ She is presented as an officer, not a mascot: upright posture, crisp diction in 
 ## What is still concept
 
 - **Hardware.** No robot is built. No actuator, battery, or controller choice is locked — those are the six open decisions, and the recommended-build numbers are suggestions from real supplier specs, not a tested build. The recommended actuators suit slow walking and posing, not running; run mode is a simulation feature.
-- **Mass.** ~32 kg robot / ~35 kg with outfit is a design estimate from listed category masses (the five categories sum to ~28.6 kg; ~3.4 kg is unallocated). Final mass is TBD — weigh the build.
+- **Mass.** ~32 kg robot / ~35 kg with outfit (no microphone) is a design estimate from listed category masses (the five categories sum to ~28.6 kg; ~3.4 kg is unallocated). Final mass is TBD — weigh the build.
 - **The face image.** The written target-face spec ships in the repo ([target face spec](reference/si01-target-face.md)); the reference image binary is pending upload. The detail sheet is still a second source image not yet copied into the repo.
 
 ## Status
 
 Concept drop: the character, the look, the sim, the teardown and the open API are live at https://izzosol.github.io/superintelligence-beauty-robot/. The build itself is open — the decisions, the parts and the TBDs are all on the table.
+
+SI-01 was created by Tetsuo ([@tetsuoai](https://x.com/tetsuoai)); AgenC ([@a_g_e_n_c](https://x.com/a_g_e_n_c)) is also credited. No microphone is part of the model or the build — mic is out.

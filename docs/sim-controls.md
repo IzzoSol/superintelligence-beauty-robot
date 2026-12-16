@@ -97,3 +97,5 @@ The Drive page exposes the same verbs the bridge uses, for scripts and the brows
 ## Status bar
 
 Shows the sim mode, current action (`idle`, `driving`, `running`, `kick …`, queued action, `timeline`), base position (x / z / heading) and velocity. The footer states it plainly: simulation only, no hardware connected.
+
+SI-01 was created by Tetsuo ([@tetsuoai](https://x.com/tetsuoai)); AgenC ([@a_g_e_n_c](https://x.com/a_g_e_n_c)) is also credited. No microphone is part of the model or the build — mic is out.

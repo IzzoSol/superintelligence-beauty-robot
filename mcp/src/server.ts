@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copyright 2026 Super Intelligent Beauty (SI-01) contributors
+// Copyright 2026 Super Intelligence Beauty (SI-01) contributors
 // SPDX-License-Identifier: Apache-2.0
 //
 // SI-01 stdio MCP server: read-only tools over the public data feeds
@@ -54,7 +54,7 @@ server.registerTool(
   'get_parts',
   {
     title: 'Get SI-01 parts',
-    description: 'Recommended build parts for Super Intelligent Beauty (SI-01), with subsystem, supplier, supplier URL, material, quantity and status. Optional filters by subsystem and status (case-insensitive substring). No prices.',
+    description: 'Recommended build parts for Super Intelligence Beauty (SI-01), with subsystem, supplier, supplier URL, material, quantity and status. Optional filters by subsystem and status (case-insensitive substring). No prices.',
     inputSchema: {
       subsystem: z.string().optional().describe('Filter: substring of the subsystem, e.g. "hip", "knee", "battery"'),
       status: z.string().optional().describe('Filter: substring of the status, e.g. "sourced"'),
@@ -368,7 +368,7 @@ server.registerTool(
         }
       })
       const unassigned = all.filter((p) => !used.has(p))
-      return text({ robot: 'Super Intelligent Beauty (SI-01)', simulation: true, total_entries: all.length, accounted: all.length - unassigned.length, unassigned: unassigned.map((p) => p.subsystem), modules })
+      return text({ robot: 'Super Intelligence Beauty (SI-01)', simulation: true, total_entries: all.length, accounted: all.length - unassigned.length, unassigned: unassigned.map((p) => p.subsystem), modules })
     } catch (e) {
       return fail((e as Error).message)
     }

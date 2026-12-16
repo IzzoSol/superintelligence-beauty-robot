@@ -1,4 +1,4 @@
-// Copyright 2026 Super Intelligent Beauty (SI-01) contributors
+// Copyright 2026 Super Intelligence Beauty (SI-01) contributors
 // SPDX-License-Identifier: Apache-2.0
 //
 // Hosts the local WebSocket bridge on ws://localhost:8765. The drive page connects
@@ -17,6 +17,13 @@ const pending = new Map<number, { resolve: (v: BridgeReply) => void; timer: Node
 
 export interface BridgeReply { ok: boolean; error?: string; note?: string; result?: unknown; state?: Record<string, unknown> }
 
+// Browser pages send an Origin header; only the published site and local dev
+// may impersonate the drive page. No-Origin connections are local tools/tests
+// (same trust level as this process — see SECURITY.md).
+const ALLOWED_ORIGINS = [/^https:\/\/izzosol\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/]
+export const originAllowed = (origin: string | undefined) =>
+  !origin || ALLOWED_ORIGINS.some((re) => re.test(origin))
+
 export function startBridgeServer() {
   const wss = new WebSocketServer({ host: HOST, port: BRIDGE_PORT })
   wss.on('error', (e: NodeJS.ErrnoException) => {
@@ -24,7 +31,8 @@ export function startBridgeServer() {
     console.error(`[si01-mcp] bridge not started: ${listenError}`)
   })
   wss.on('listening', () => console.error(`[si01-mcp] bridge listening on ws://${HOST}:${BRIDGE_PORT}`))
-  wss.on('connection', (ws) => {
+  wss.on('connection', (ws, req) => {
+    if (!originAllowed(req.headers.origin)) { ws.close(1008, 'origin not allowed'); return }
     if (page && page.readyState === WebSocket.OPEN) page.close()
     page = ws
     ws.on('message', (raw) => {

@@ -39,7 +39,7 @@ Machine-readable: [`/api/decisions.json`](https://izzosol.github.io/superintelli
 
 *Not in the sheet. Recommended build:*
 
-- The recommended parts add up to about 32 kg on the robot from their listed per-part masses, or about 35 kg with the outfit. Several of those masses are lot estimates.
+- The recommended build is estimated at about 32 kg on the robot, or about 35 kg with the outfit (no microphone — mic is out). No per-part masses are listed anywhere; the five categories below sum to about 28.6 kg, so the total includes about 3.4 kg unallocated (compute, wiring, fasteners, sensors — see [parts.md](parts.md)). Several masses are lot estimates.
 - Breakdown: actuators about 10.9 kg; battery 4 kg; structure (CNC, MJF, SLM) about 7.5 kg; bearings about 3.3 kg; shells and face about 2.9 kg.
 - The viewer’s 52 kg is a labelled proposal, not a sheet value. Final mass: TBD, weigh the build.
 
@@ -51,7 +51,7 @@ Machine-readable: [`/api/decisions.json`](https://izzosol.github.io/superintelli
 - Buses: 2 × Waveshare USB-CAN-A to the CubeMars actuators; TTL serial bus for the ST3215 and XL330 servos (the XL330 bus adapter is TBD).
 - Sensors: BNO085 9-axis IMU in the torso; AS5047P 14-bit output-side encoders (the actuators include their own motor encoders); 2 × OV2735 USB cameras behind the eyes.
 - Software: the Drive simulator follows a DAMP / STAND / MOVE mode model with velocity caps of 0.4 m/s and 0.8 rad/s. It is a kinematic simulation, not a balance controller.
-- Balance and gait controller on hardware, CAN bitrate and IDs: TBD.
+- Balance and gait controller on hardware, CAN bitrate: TBD. Proposed bus IDs: [wiring.md](wiring.md).
 
 ## Tolerances & fits
 
@@ -61,3 +61,5 @@ Machine-readable: [`/api/decisions.json`](https://izzosol.github.io/superintelli
 - Bearings: THK RB 5013 is 50 × 80 × 13 mm, and its 80 mm OD is wider than the 70 mm hip_joint part, so check the housing. SKF 7204 BEP is 20 × 47 × 14 mm; use a 12 mm bore bearing if the knee pin stays Ø12.
 - Process: MJF PA12 is ±0.3 mm. Chrome mating surfaces need an allowance for the 20–50 µm plating stack.
 - Shaft and housing fit classes, CNC tolerance block, gear backlash limits: TBD.
+
+SI-01 was created by Tetsuo ([@tetsuoai](https://x.com/tetsuoai)); AgenC ([@a_g_e_n_c](https://x.com/a_g_e_n_c)) is also credited. No microphone is part of the model or the build — mic is out.

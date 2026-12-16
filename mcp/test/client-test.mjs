@@ -1,4 +1,4 @@
-// Copyright 2026 Super Intelligent Beauty (SI-01) contributors
+// Copyright 2026 Super Intelligence Beauty (SI-01) contributors
 // SPDX-License-Identifier: Apache-2.0
 //
 // End-to-end test: spawns the stdio MCP server, lists tools, calls every data tool
@@ -85,6 +85,10 @@ const checklist = parse(await client.callTool({ name: 'get_module_checklist', ar
 check('get_module_checklist accounts for every part', checklist.accounted === partsFile.parts.length && checklist.total_entries === partsFile.parts.length, `accounted=${checklist.accounted}/${checklist.total_entries}`)
 check('get_module_checklist modules sum to total', checklist.modules.reduce((n, m) => n + m.entries, 0) === partsFile.parts.length)
 check('get_module_checklist mirror warning on arms+legs', checklist.modules.filter((m) => m.mirror_warning).map((m) => m.id).join(',') === 'arms,legs')
+check('parts list has no microphone (mic is out)', !/microphone|INMP441|retro chrome mic/i.test(JSON.stringify(partsFile.parts)))
+const teardown = readFileSync(join(MCP, '..', 'public', 'teardown', 'index.html'), 'utf8')
+check('teardown has no mic model/parts (mic is out)', !/INMP441|buildMic|id:'mic'|Retro chrome mic|addPart\('mic'|addDetail\('mic'/.test(teardown))
+check('teardown credits Tetsuo + AgenC, 234 modeled', teardown.includes('@tetsuoai') && teardown.includes('@a_g_e_n_c') && teardown.includes('234 PARTS MODELED'))
 check('get_module_checklist has no prices', !PRICE.test(JSON.stringify(checklist)))
 
 // preflight without a page: structured refusal, no motion sent, never a crash

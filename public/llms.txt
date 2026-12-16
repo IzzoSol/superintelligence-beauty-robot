@@ -1,0 +1,66 @@
+# Super Intelligence Beauty (SI-01) — agent index
+
+> Fan build project. Character created by Tetsuo (@tetsuoai, https://x.com/tetsuoai);
+> AgenC: @a_g_e_n_c (https://x.com/a_g_e_n_c). Likeness is priority #1.
+> Mic is out: no microphone in the model, parts or BOM.
+> Licence: Apache-2.0 (see LICENSE / NOTICE in the repo).
+> Reference pattern only: https://docs.asimov.inc/ — no material from
+> there is copied into this project; SI numbers are SI's own or TBD.
+
+Labels: LIVE = openable today. SIM = browser simulation only, no
+hardware connected. PROPOSAL = design only, not built or powered.
+
+## Live / sim surfaces
+- Site (LIVE, Drive is SIM): https://izzosol.github.io/superintelligence-beauty-robot/
+- Drive sim: https://izzosol.github.io/superintelligence-beauty-robot/#/drive
+- Teardown (234 parts modeled; mic excluded): https://izzosol.github.io/superintelligence-beauty-robot/#/teardown
+
+## Machine-readable data (LIVE static files)
+- /api/parts.json — 35 recommended part lines, no prices
+- /api/parts.csv — priced DIY BOM rows, dated, with vendor + range notes
+- /api/joints.json — 32 DOF, axes, per-joint sign (R roll/yaw mirrored) and limits (ankle from CAD sheet, rest placeholder)
+- /api/joints.csv — same 32 DOF in actuator-ID order with recommended actuator + bus (generated; id = labelling order)
+- /api/actuator-map.json — PROPOSAL wiring map generated from docs/assembly.md: label_id 1-32, actuator, bus CAN-A 15 / CAN-B 11 / TTL 6, proposed per-bus ID (unique per bus, freeze at bench), rail_v; fingers F1-F12 outside the 32; CAN bitrate TBD
+- /api/calibration.json — PROPOSAL joint calibration record generated from joints.json + actuator-map.json: 32 DOF label_id 1-32, measured fields null, all UNCALIBRATED (calibrated: 0) until hardware bring-up; fingers F1-F12 outside the 32
+- /api/power-budget.json — PROPOSAL power-budget record generated from actuator-map.json: rails 48/24/12/5 V, joint loads 17/9/6 + fingers F1-F12 on 5 V, pack fit UNPROVEN, measured fields null, all rails UNMEASURED (measured_rails: 0), no runtime claim
+- /api/decisions.json — open build decisions with recommended-build numbers
+- /api/gait.json — sim gait parameters, including run mode (SIM)
+- /api/state-schema.json — schema of the sim get_state result (SIM)
+- /api/fabrication-manifest.csv — structure rows; cad_file empty = CAD not exported yet
+- /api/si01.urdf and /api/si01.xml — generated URDF / MJCF skeletons from joints.json
+  (placeholder limits and inertias; not validated on hardware)
+
+## Repo docs (build / operate / program)
+- docs/build-paths.md — self-source only (no kit), included/not-included, LIVE/SIM/PROPOSAL status table
+- docs/bom.md — tiered DIY pricing ranges, order gates (PROPOSAL)
+- docs/calibration.md — joint calibration record procedure, UNCALIBRATED until hardware exists (PROPOSAL)
+- docs/assembly.md — 32-joint actuator ID map + assembly checklist (PROPOSAL)
+- docs/module-verification.md — per-module pass/fail gates before joining (PROPOSAL)
+- docs/power-budget.md — power-budget record procedure, UNMEASURED until hardware exists (PROPOSAL)
+- docs/electrical-harness.md — power tree, bus branches, harness table (PROPOSAL)
+- docs/tools.md — tools and supplies by build tier (PROPOSAL)
+- docs/safety-bringup.md — E-stop, gantry, staged first power (PROPOSAL)
+- docs/testing.md — end-to-end assembly/bring-up gates 0-4, stop conditions (PROPOSAL/SIM)
+- docs/battery-compute-bringup.md — battery fit/bench/rail gates + compute bench/bus/sensor gates (PROPOSAL)
+- docs/fabrication-manifest.md — what must be fabricated; CAD gap labelled
+- docs/cad-urdf.md — URDF/MJCF generation and their limits
+- docs/sdk-proposal.md — hardware SDK surface design (PROPOSAL)
+- docs/programming.md — programming movement via MCP / window.si01 (SIM)
+- docs/mcp.md — MCP server tools and bridge (SIM)
+- docs/locomotion-training.md — training lane design (PROPOSAL)
+- docs/part-organisation.md — per-module part checklists
+- docs/troubleshooting.md — sim faults today, hardware fault tree (PROPOSAL)
+- docs/maintenance-repair.md — swap-don't-rebuild, spares, quarantine, log (PROPOSAL)
+- docs/telemetry-logging.md — JSONL session log format + /api/session-log-schema.json (PROPOSAL, no logger yet)
+- docs/protocol.md — bridge wire protocol, commands, 2 s dead-man (SIM)
+- docs/sdk-examples.md — runnable MCP examples: data+preflight, guarded sim drive (SIM)
+- skills/si01-robot/SKILL.md — agent skill: data first, preflight/guard, mode order, caps, SIM labelling
+- mcp/examples/ — data-and-preflight.mjs (no motion), drive-sim.mjs (opt-in flag)
+- SECURITY.md — local bridge trust model, origin allowlist (SIM)
+- CONTRIBUTING.md — labels, checks, likeness/mic rules
+
+## Rules for agents using this data
+- Never present SIM or PROPOSAL items as live hardware behaviour.
+- Joint limits marked placeholder are not safe hardware limits.
+- Prices are dated ranges, not quotes; re-check before ordering.
+- Validate local copies before use: python3 tools/validate_api.py

@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SI-01 session log record (one JSON Lines record; see docs/telemetry-logging.md)",
+  "description": "PROPOSAL until hardware exists. Mic is out: no audio channel. Null means not measured, never zero.",
+  "type": "object",
+  "required": [
+    "type",
+    "t_ms",
+    "simulation"
+  ],
+  "properties": {
+    "type": {
+      "enum": [
+        "header",
+        "sample",
+        "event",
+        "footer"
+      ]
+    },
+    "t_ms": {
+      "type": "number",
+      "minimum": 0,
+      "description": "ms since session start, monotonic, never decreases within a file"
+    },
+    "simulation": {
+      "type": "boolean",
+      "description": "on every record; SIM and hardware never share a file"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "sim",
+        "hardware"
+      ]
+    },
+    "wall_clock_iso": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "software_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "joints_revision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "stage": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "bring-up stage or test gate, e.g. safety-bringup Stage 1"
+    },
+    "sample_period_ms": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "TBD until measured on hardware; recorded in header"
+    },
+    "operator_note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "DAMP",
+        "STAND",
+        "MOVE"
+      ]
+    },
+    "commanded": {
+      "type": "object",
+      "properties": {
+        "vx": {
+          "type": "number"
+        },
+        "vyaw": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "vx",
+        "vyaw"
+      ]
+    },
+    "joints": {
+      "type": "object",
+      "description": "keyed by exact joints.json names (32 DOF)",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "pos_rad",
+          "vel_rad_s",
+          "cmd_rad",
+          "temp_c",
+          "current_a",
+          "fault"
+        ],
+        "properties": {
+          "pos_rad": {
+            "type": "number"
+          },
+          "vel_rad_s": {
+            "type": "number"
+          },
+          "cmd_rad": {
+            "type": "number"
+          },
+          "temp_c": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "current_a": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fault": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "imu": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "gyro_rad_s",
+        "accel_m_s2",
+        "quat_wxyz"
+      ],
+      "properties": {
+        "gyro_rad_s": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "accel_m_s2": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "quat_wxyz": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        }
+      }
+    },
+    "power": {
+      "type": "object",
+      "properties": {
+        "battery_pct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bus_v": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "event": {
+      "enum": [
+        "mode_change",
+        "estop_press",
+        "estop_release",
+        "dead_man_expiry",
+        "guard_trip",
+        "fault_raised",
+        "fault_cleared",
+        "actuator_swap",
+        "quarantine",
+        "sample_period_change",
+        "operator_note"
+      ]
+    },
+    "joint": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "joint name for joint-scoped events, else null"
+    },
+    "detail": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "end_reason": {
+      "enum": [
+        "operator_stop",
+        "estop",
+        "fault"
+      ]
+    },
+    "sample_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "event_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_joint_temp_c": {
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "header"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "session_id",
+          "source",
+          "wall_clock_iso",
+          "stage",
+          "sample_period_ms"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "sample"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "mode",
+          "commanded",
+          "joints",
+          "imu",
+          "power"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "event"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "event",
+          "joint",
+          "detail"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "footer"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "end_reason",
+          "sample_count",
+          "event_count",
+          "max_joint_temp_c"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": false
+}

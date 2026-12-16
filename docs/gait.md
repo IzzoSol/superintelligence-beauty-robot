@@ -80,3 +80,5 @@ The mobile virtual stick, the MCP `sim_stick` tool and the bridge `stick` comman
 | `x` (right = +, left = −) | `vyaw = −x · 0.8` rad/s (stick right turns right) |
 
 Deflection is proportional, clamped to the gait limits. `sim_set_velocity` / `set_velocity` take `vx` (0..1.6 m/s — the page caps it to 0.4 m/s unless run mode is on) and `vyaw` (±0.8 rad/s) directly and clamp them. On release the stick springs back to center and velocity goes to 0.
+
+SI-01 was created by Tetsuo ([@tetsuoai](https://x.com/tetsuoai)); AgenC ([@a_g_e_n_c](https://x.com/a_g_e_n_c)) is also credited. No microphone is part of the model or the build — mic is out.

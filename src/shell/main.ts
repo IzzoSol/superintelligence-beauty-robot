@@ -6,13 +6,19 @@ const home = $('#home')
 const params = new URLSearchParams(location.search)
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 let intro: Intro | null = null
-let introOver = false
+let introSeen = false
+try { introSeen = sessionStorage.getItem('si01-intro-seen') === '1' && !params.has('intro') } catch { /* ignore */ }
+let introOver = introSeen
 
 function finishIntro() {
-  if (introOver) return
+  if (introOver && home.classList.contains('landed')) return
+  const skipWasFocused = document.activeElement === document.querySelector('.skip')
   introOver = true
+  try { sessionStorage.setItem('si01-intro-seen', '1') } catch { /* ignore */ }
   home.classList.add('landed')
   home.classList.remove('playing')
+  // the skip button is about to become visibility:hidden; don't drop focus to <body>
+  if (skipWasFocused) document.querySelector<HTMLElement>('.landing .module')?.focus({ preventScroll: true })
 }
 
 function routeOf() { return (location.hash.replace(/^#\/?/, '').split('?')[0] || '') as '' | 'drive' | 'teardown' | 'api' }
@@ -80,9 +86,9 @@ function bootIntro() {
     if (!reduce && !introOver) home.classList.add('playing')
     // tap the stage while the intro plays to skip cleanly (alongside Skip + Escape/Enter/Space)
     canvas.addEventListener('click', () => { if (!introOver) { intro?.skip(); finishIntro() } })
+    const pr = document.querySelector<HTMLElement>('.progress')
     intro = startIntro(canvas, {
       onTime: (t) => {
-        const pr = document.querySelector<HTMLElement>('.progress')
         if (pr) pr.style.width = Math.min(100, (t / INTRO_END) * 100) + '%'
         if (t >= 0.2) home.classList.add('s1')
         if (t >= 2.9) home.classList.add('s2')
@@ -104,7 +110,12 @@ function bootIntro() {
 }
 
 $('.skip').addEventListener('click', () => { intro?.skip(); finishIntro() })
-window.addEventListener('keydown', (e) => { if (!introOver && ['Escape', 'Enter', ' '].includes(e.key)) { intro?.skip(); finishIntro() } })
+window.addEventListener('keydown', (e) => {
+  if (introOver || !['Escape', 'Enter', ' '].includes(e.key)) return
+  if ((e.target as HTMLElement)?.closest?.('a,button,input,textarea,select,[contenteditable]')) return
+  if (e.key === ' ') e.preventDefault()
+  intro?.skip(); finishIntro()
+})
 window.addEventListener('hashchange', render)
 if (routeOf() !== '') introOver = true
 render()

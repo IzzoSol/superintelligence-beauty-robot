@@ -2,13 +2,14 @@
   "name": "superintelligence-beauty-robot",
   "private": true,
   "version": "0.1.0",
-  "description": "Super Intelligent Beauty (SI-01): drive app, teardown and build guide",
+  "description": "Super Intelligence Beauty (SI-01): drive app, teardown and build guide",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "validate": "python3 tools/validate_api.py"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

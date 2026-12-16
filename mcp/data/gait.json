@@ -1,5 +1,5 @@
 {
- "robot": "Super Intelligent Beauty (SI-01)",
+ "robot": "Super Intelligence Beauty (SI-01)",
  "note": "Values taken from the drive app's gait code (src/sim/gait.ts, src/sim/sim.ts, src/sim/links.ts, src/api/driveApi.ts). The drive view is a kinematic simulation: procedural gait with two-bone leg IK, no balance controller. Unknown values are null with a note.",
  "sources": [
   "src/sim/gait.ts",

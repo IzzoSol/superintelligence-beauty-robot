@@ -87,3 +87,5 @@ With `?bridge=1` the page connects as a WebSocket client to the MCP server on `w
 Values outside the gait limits are clamped: `vx` to 0..1.6 m/s (the page further caps it to 0.4 m/s unless run mode is on — see `sim_set_run`), `vyaw` to ±0.8 rad/s, stick `x`/`y` to ±1. `set_joints` is the exception: an angle outside its joint limits rejects the whole call instead of clamping.
 
 How to program her (verbs, preflight, guard, copy-paste examples): see [programming.md](programming.md).
+
+SI-01 was created by Tetsuo ([@tetsuoai](https://x.com/tetsuoai)); AgenC ([@a_g_e_n_c](https://x.com/a_g_e_n_c)) is also credited. No microphone is part of the model or the build — mic is out.

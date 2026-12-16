@@ -1,0 +1,33 @@
+id,joint,group,side,axis,sign,motion,min_deg,max_deg,min_rad,max_rad,limit_source,actuator_recommended,bus
+1,Neck_Yaw,Neck,C,y,1,Yaw · turn (+ left),-70,70,-1.2217,1.2217,placeholder,AK45-10,CAN-B (arms/neck)
+2,Neck_Pitch,Neck,C,x,-1,Pitch · nod (+ up),-40,45,-0.6981,0.7854,placeholder,AK45-10,CAN-B (arms/neck)
+3,Neck_Roll,Neck,C,z,-1,Roll · tilt (+ left),-30,30,-0.5236,0.5236,placeholder,AK45-10,CAN-B (arms/neck)
+4,Waist_Yaw,Waist,C,y,1,Yaw · turn (+ left),-45,45,-0.7854,0.7854,placeholder,AK70-10,CAN-A (legs/waist)
+5,Waist_Pitch,Waist,C,x,1,Pitch · bow (+ forward),-25,35,-0.4363,0.6109,placeholder,AK70-10,CAN-A (legs/waist)
+6,Waist_Roll,Waist,C,z,-1,Roll · lean (+ left),-25,25,-0.4363,0.4363,placeholder,AK70-10,CAN-A (legs/waist)
+7,L_Shoulder_Pitch,L_Shoulder,L,x,-1,Pitch · flex (+ forward),-50,170,-0.8727,2.9671,placeholder,AK60-6,CAN-B
+8,L_Shoulder_Roll,L_Shoulder,L,z,1,Roll · abduct (+ outward),-20,150,-0.3491,2.618,placeholder,AK60-6,CAN-B
+9,L_Shoulder_Yaw,L_Shoulder,L,y,1,Yaw · rotate,-80,80,-1.3963,1.3963,placeholder,AK60-6,CAN-B
+10,R_Shoulder_Pitch,R_Shoulder,R,x,-1,Pitch · flex (+ forward),-50,170,-0.8727,2.9671,placeholder,AK60-6,CAN-B
+11,R_Shoulder_Roll,R_Shoulder,R,z,-1,Roll · abduct (+ outward),-20,150,-0.3491,2.618,placeholder,AK60-6,CAN-B
+12,R_Shoulder_Yaw,R_Shoulder,R,y,-1,Yaw · rotate,-80,80,-1.3963,1.3963,placeholder,AK60-6,CAN-B
+13,L_Elbow,L_Elbow,L,x,-1,flex,0,145,0,2.5307,placeholder,AK45-10,CAN-B
+14,R_Elbow,R_Elbow,R,x,-1,flex,0,145,0,2.5307,placeholder,AK45-10,CAN-B
+15,L_Wrist_Pitch,L_Wrist,L,x,-1,Pitch · flex,-70,70,-1.2217,1.2217,placeholder,ST3215,TTL servo bus
+16,L_Wrist_Roll,L_Wrist,L,z,1,Roll · deviation,-25,25,-0.4363,0.4363,placeholder,ST3215,TTL servo bus
+17,L_Wrist_Yaw,L_Wrist,L,y,1,Yaw · forearm roll,-80,80,-1.3963,1.3963,placeholder,ST3215,TTL servo bus
+18,R_Wrist_Pitch,R_Wrist,R,x,-1,Pitch · flex,-70,70,-1.2217,1.2217,placeholder,ST3215,TTL servo bus
+19,R_Wrist_Roll,R_Wrist,R,z,-1,Roll · deviation,-25,25,-0.4363,0.4363,placeholder,ST3215,TTL servo bus
+20,R_Wrist_Yaw,R_Wrist,R,y,-1,Yaw · forearm roll,-80,80,-1.3963,1.3963,placeholder,ST3215,TTL servo bus
+21,L_Hip_Pitch,L_Hip,L,x,-1,Pitch · flex (+ forward),-20,120,-0.3491,2.0944,placeholder,AK80-6,CAN-A
+22,L_Hip_Roll,L_Hip,L,z,1,Roll · abduct (+ outward),-25,45,-0.4363,0.7854,placeholder,AK80-6,CAN-A
+23,L_Hip_Yaw,L_Hip,L,y,1,Yaw · rotate,-40,40,-0.6981,0.6981,placeholder,AK80-6,CAN-A
+24,R_Hip_Pitch,R_Hip,R,x,-1,Pitch · flex (+ forward),-20,120,-0.3491,2.0944,placeholder,AK80-6,CAN-A
+25,R_Hip_Roll,R_Hip,R,z,-1,Roll · abduct (+ outward),-25,45,-0.4363,0.7854,placeholder,AK80-6,CAN-A
+26,R_Hip_Yaw,R_Hip,R,y,-1,Yaw · rotate,-40,40,-0.6981,0.6981,placeholder,AK80-6,CAN-A
+27,L_Knee,L_Knee,L,x,1,flex,0,140,0,2.4435,placeholder,AK80-6,CAN-A
+28,R_Knee,R_Knee,R,x,1,flex,0,140,0,2.4435,placeholder,AK80-6,CAN-A
+29,L_Ankle_Pitch,L_Ankle,L,x,-1,Pitch · dorsi (+) / plantar (-),-45,20,-0.7854,0.3491,CAD sheet,AK45-10,CAN-A
+30,L_Ankle_Roll,L_Ankle,L,z,1,Roll · inversion / eversion,-20,20,-0.3491,0.3491,CAD sheet,AK45-10,CAN-A
+31,R_Ankle_Pitch,R_Ankle,R,x,-1,Pitch · dorsi (+) / plantar (-),-45,20,-0.7854,0.3491,CAD sheet,AK45-10,CAN-A
+32,R_Ankle_Roll,R_Ankle,R,z,-1,Roll · inversion / eversion,-20,20,-0.3491,0.3491,CAD sheet,AK45-10,CAN-A

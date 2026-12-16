@@ -1,5 +1,5 @@
 import { DOFS, DOF_BY_NAME, clampDof, resolveDof } from './joints'
-import { gaitFrame, kickFrame, KICK_DURATION, cadence, smooth, RUN_MAX_VX, type Frame } from './gait'
+import { gaitFrame, kickFrame, KICK_DURATION, cadence, smooth, critDamp, RUN_MAX_VX, type Frame } from './gait'
 import { POSES, SEQUENCES, PRESET_NAMES, type Joints, type SeqKey } from './poses'
 
 export type Mode = 'DAMP' | 'STAND' | 'MOVE'
@@ -37,8 +37,11 @@ export class Sim {
   drive: { vx: number; vyaw: number } | null = null // held keys / on-screen pad
   holdUntil = 0 // ms timestamp: a timed external velocity command (api/bridge) stays active until then
   gaitW = 0
+  gaitWVel = 0 // critically damped gait-weight velocity (see critDamp in gait.ts)
   run = false // run mode: raises the speed cap to RUN_MAX_VX and blends in the run cycle
   runW = 0 // 0..1 blend weight for the run cycle; ramps so walk <-> run never snaps
+  runWVel = 0
+  accel = { x: 0, yaw: 0 } // jerk-limited acceleration state, so speed changes ease in/out
   phase = 0
   com: [number, number] = [0, 0]
   queue: Action[] = []
@@ -89,7 +92,7 @@ export class Sim {
   }
 
   stand() { this.mode = 'STAND'; this.stop(false); this.tweenTo({}, 0, 0, 0.8); this.say('out', 'STAND: holding the standing pose') }
-  balance() { if (this.mode === 'DAMP') { this.say('err', 'robot is in DAMP: run `stand` first'); return } this.mode = 'MOVE'; this.cmd = { vx: 0, vyaw: 0 }; this.holdUntil = 0; this.say('out', 'MOVE: balancing in place (simulated)') }
+  balance() { if (this.mode === 'DAMP') { this.say('err', 'robot is in DAMP: run `stand` first'); return } this.stop(false); this.mode = 'MOVE'; this.holdUntil = 0; this.say('out', 'MOVE: balancing in place (simulated)') }
   damp() {
     this.stop(false); this.mode = 'DAMP'
     this.tweenTo({ Neck_Pitch: -25, Waist_Pitch: 12, L_Shoulder_Roll: 6, R_Shoulder_Roll: 6, L_Elbow: 12, R_Elbow: 12, L_Knee: 4, R_Knee: 4 }, 0, 0, 1.2)
@@ -307,9 +310,19 @@ export class Sim {
     }
     if (this.holdUntil && performance.now() > this.holdUntil) { this.holdUntil = 0; this.cmd = { vx: 0, vyaw: 0 } }
     const want = this.drive ?? this.cmd
-    const accV = 1.2 * dt, accY = 3 * dt
-    this.vx += Math.max(-accV, Math.min(accV, want.vx - this.vx))
-    this.vyaw += Math.max(-accY, Math.min(accY, want.vyaw - this.vyaw))
+    // Jerk-limited velocity: acceleration itself ramps (8 m/s^3, 20 rad/s^3) instead of switching
+    // on/off in one frame, so stride length S = vx / 2f and every joint driven by it ease through
+    // start/stop and the run-cap cut instead of kinking. Peak accel is unchanged (1.2 / 3).
+    const jerk = (cur: number, vel: number, target: number, aMax: number, jMax: number) => {
+      const wantA = Math.max(-aMax, Math.min(aMax, (target - vel) / Math.max(dt, 1e-4)))
+      return cur + Math.max(-jMax * dt, Math.min(jMax * dt, wantA - cur))
+    }
+    this.accel.x = jerk(this.accel.x, this.vx, want.vx, 1.2, 8)
+    this.accel.yaw = jerk(this.accel.yaw, this.vyaw, want.vyaw, 3, 20)
+    this.vx += this.accel.x * dt
+    this.vyaw += this.accel.yaw * dt
+    if (Math.abs(want.vx - this.vx) < 0.002) { this.vx = want.vx; this.accel.x = 0 }
+    if (Math.abs(want.vyaw - this.vyaw) < 0.002) { this.vyaw = want.vyaw; this.accel.yaw = 0 }
 
     // base motion
     this.base.heading += this.vyaw * dt
@@ -322,14 +335,14 @@ export class Sim {
     // gait weight and phase (run weight ramps alongside, so walk <-> run blends instead of snapping)
     const g = Math.abs(this.vx) + 0.25 * Math.abs(this.vyaw)
     const moving = g > 0.015 && !this.kick
-    this.gaitW += ((moving ? 1 : 0) - this.gaitW) * Math.min(1, dt * (moving ? 5 : 7))
-    if (this.gaitW < 0.003 && !moving) { this.gaitW = 0 }
+    ;[this.gaitW, this.gaitWVel] = critDamp(this.gaitW, this.gaitWVel, moving ? 1 : 0, moving ? 7 : 9, dt)
+    this.gaitW = Math.min(1, Math.max(0, this.gaitW))
     // The run cycle engages only once she is actually moving fast: below ~0.45 m/s run mode
     // is still a walk (fast tiny steps at 1.9 Hz look wrong), and the gate ramps 0.45 -> 0.8 m/s
     // so walk <-> run blends instead of snapping. Velocity still eases at 1.2 m/s^2.
     const runTarget = this.run && moving ? smooth((Math.abs(this.vx) - 0.45) / 0.35) : 0
-    this.runW += (runTarget - this.runW) * Math.min(1, dt * 4)
-    if (this.runW < 0.003) { this.runW = 0 }
+    ;[this.runW, this.runWVel] = critDamp(this.runW, this.runWVel, runTarget, 6, dt)
+    this.runW = Math.min(1, Math.max(0, this.runW))
     // keep the last phase when the gait stops: restarting mid-cycle would snap the legs
     if (this.gaitW > 0) this.phase = (this.phase + (cadence(this.vx, false) * (1 - this.runW) + cadence(this.vx, true) * this.runW) * dt) % 1
 

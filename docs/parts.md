@@ -1,8 +1,8 @@
 # Recommended build parts
 
-Recommended parts chosen to fit the sheet envelopes. Picks are suggestions; the sheet does not specify them. Priced BOM checked 2026-12-14: see [bom.md](bom.md) and `/api/parts.csv`. Subtotal $8,557.40 for priced/estimated lines only — not total build cost; fabrication, battery, bearings, plating and tools are quote-needed.
+Recommended parts chosen to fit the sheet envelopes. Picks are suggestions; the sheet does not specify them. Priced BOM checked 2026-12-14: see [bom.md](bom.md). Subtotal $8,557.40 for priced/estimated lines only — not total build cost; fabrication, battery, bearings, plating and tools are quote-needed. No microphone is in the build — do not order one.
 
-Machine-readable: [`/api/parts.json`](https://izzosol.github.io/superintelligence-beauty-robot/api/parts.json). 37 part lines; 2 are pending supplier quote (THK RB 5013 hip bearings, 48 V battery pack).
+Machine-readable: [`/api/parts.json`](https://izzosol.github.io/superintelligence-beauty-robot/api/parts.json) and [`/api/parts.csv`](https://izzosol.github.io/superintelligence-beauty-robot/api/parts.csv) (generated from the JSON by `scripts/gen_parts_csv.py` — one row per part line for ordering/quoting; regenerate after any parts edit, do not hand-edit the CSV). 35 part lines; 2 are pending supplier quote (THK RB 5013 hip bearings, 48 V battery pack). Order sequence, quote gates and receiving inspection: [ordering.md](ordering.md).
 
 ## Mass budget (design estimates)
 
@@ -18,7 +18,7 @@ The design sheet states no mass, and no per-part masses are listed anywhere: `pa
 | **Listed categories** | **~28.6 kg** |
 | Unallocated remainder (compute, wiring, fasteners, sensors and other small items — not broken out in any source) | ~3.4 kg |
 | **Robot total (estimate)** | **~32 kg** |
-| With outfit | ~35 kg |
+| With outfit (no microphone — mic is out of the build) | ~35 kg |
 
 Per-part masses are TBD where the table says so — the final mass is TBD, weigh the build. The viewer's 52 kg is a labelled proposal, not a sheet value.
 
@@ -59,3 +59,5 @@ Per-part masses are TBD where the table says so — the final mass is TBD, weigh
 | IMU / sensors / encoders | BNO085 9-axis IMU module (GY-BNO085) | BNO085 (Digi-Key 9445940) | <a href="https://shillehtek.com/blogs/shillehtek-product-manuals/bno085-imu-pre-soldered-orientation-sensor-manual" target="_blank" rel="noopener">ShillehTek / CEVA</a> | PCB | 1 | TBD | sourced |
 | IMU / sensors / encoders | AS5047P encoder board, 14-bit | AS5047P | <a href="https://www.tindie.com/products/smallrobots/as5047p-encoder-board-for-robots-motor-control/" target="_blank" rel="noopener">SmallRobots (Tindie)</a> | PCB | 6 | TBD | sourced |
 | Optional outfit | Navy jacket, pencil skirt, cap, gold trim, brass buttons, belt | — | tailor / costume supplier | Wool blend, metal buttons | 1 | incl. in ~35 kg total | sourced |
+
+SI-01 was created by Tetsuo ([@tetsuoai](https://x.com/tetsuoai)); AgenC ([@a_g_e_n_c](https://x.com/a_g_e_n_c)) is also credited. No microphone is part of the model or the build — mic is out.

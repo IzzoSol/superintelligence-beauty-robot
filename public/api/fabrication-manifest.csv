@@ -1,0 +1,7 @@
+part,qty,process,material,finish,cad_file,tolerance,quote_status,checked
+"CNC-machined 7075-T6 aluminium parts (hip_joint, thigh_frame, brackets)",1,CNC,Aluminium 7075-T6,,,TBD - no CAD file yet,quote-needed,2026-12-14
+"CNC 7075-T6 frames, struts, brackets (thigh_frame, forearm_frame, upper_arm_frame, calf struts)",1,CNC,Aluminium 7075-T6,,,TBD - no CAD file yet,quote-needed,2026-12-14
+MJF PA12 nylon printed brackets/covers,1,MJF,PA12 nylon,,,TBD - no CAD file yet,quote-needed,2026-12-14
+SLM 316L stainless printed joint inserts/brackets,1,SLM,316L stainless steel,,,TBD - no CAD file yet,quote-needed,2026-12-14
+"Plating-grade ABS shells, decorative chrome plated (etch -> electroless Ni -> copper -> nickel -> chrome)",1,plating,ABS + Cu/Ni/Cr stack (~20-50 um total),,,TBD - no CAD file yet,quote-needed,2026-12-14
+"SLA resin print, painted porcelain finish",1,SLA,"Resin, painted",,,TBD - no CAD file yet,quote-needed,2026-12-14

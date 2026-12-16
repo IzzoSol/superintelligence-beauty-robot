@@ -100,4 +100,7 @@ left/right mirror pairs: label each joint/actuator ID (names from
 ## Credits
 
 - Character: Super Intelligence Beauty (SI-01), created by Tetsuo — [@tetsuoai](https://x.com/tetsuoai).
+- AgenC — [@a_g_e_n_c](https://x.com/a_g_e_n_c).
 - Pattern reference: [Asimov documentation](https://docs.asimov.inc/) — preflight, guard, mode verbs and module-checklist shape only; no specifications copied, no endorsement claimed.
+
+No microphone is part of the model or the build — mic is out.

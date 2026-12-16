@@ -1,6 +1,6 @@
 {
-  "robot": "Super Intelligent Beauty (SI-01)",
-  "note": "Recommended parts chosen to fit the sheet envelopes. Picks are suggestions; the sheet does not specify them. No prices are published.",
+  "robot": "Super Intelligence Beauty (SI-01)",
+  "note": "Recommended parts chosen to fit the sheet envelopes. Picks are suggestions; the sheet does not specify them. Priced DIY BOM: docs/bom.md and /api/parts.csv (checked 2026-12-14). Microphone is out: no mic in the model, parts or BOM.",
   "parts": [
     {
       "subsystem": "Hip actuators (6 DOF: pitch/roll/yaw x2)",
@@ -255,17 +255,6 @@
       "link_type": "none"
     },
     {
-      "subsystem": "Head / eyes",
-      "part": "INMP441 I2S MEMS microphone module",
-      "supplier": "Tayda Electronics",
-      "supplier_url": "https://www.taydaelectronics.com/inmp441-omnidirectional-microphone-i2s-interface-module.html",
-      "material": "PCB",
-      "qty": 2,
-      "status": "sourced",
-      "part_number": "INMP441",
-      "link_type": "buy"
-    },
-    {
       "subsystem": "Battery and BMS",
       "part": "48 V 20 Ah Li-ion 18650 13S6P pack (~960 Wh) with built-in BMS, CAN",
       "supplier": "KRL Power (OEM)",
@@ -280,7 +269,7 @@
       "subsystem": "Battery and BMS",
       "part": "54.6 V Li-ion charger, 5-10 A",
       "supplier": "generic (no specific listing verified)",
-      "material": "\u2014",
+      "material": "—",
       "qty": 1,
       "status": "sourced",
       "part_number": null,
@@ -312,7 +301,7 @@
       "subsystem": "Power distribution and wiring",
       "part": "48 V to 24 V DC-DC converter, high current",
       "supplier": "generic (no specific listing verified)",
-      "material": "\u2014",
+      "material": "—",
       "qty": 1,
       "status": "sourced",
       "part_number": null,
@@ -322,7 +311,7 @@
       "subsystem": "Power distribution and wiring",
       "part": "DC-DC 5 V converter",
       "supplier": "generic (no specific listing verified)",
-      "material": "\u2014",
+      "material": "—",
       "qty": 1,
       "status": "sourced",
       "part_number": null,
@@ -383,20 +372,10 @@
       "link_type": "buy"
     },
     {
-      "subsystem": "Optional outfit and mic props",
+      "subsystem": "Optional outfit",
       "part": "Navy jacket, pencil skirt, cap, gold trim, brass buttons, belt",
       "supplier": "tailor / costume supplier",
       "material": "Wool blend, metal buttons",
-      "qty": 1,
-      "status": "sourced",
-      "part_number": null,
-      "link_type": "none"
-    },
-    {
-      "subsystem": "Optional outfit and mic props",
-      "part": "Retro chrome mic and stand",
-      "supplier": "generic (no specific listing verified)",
-      "material": "Chrome-plated metal",
       "qty": 1,
       "status": "sourced",
       "part_number": null,

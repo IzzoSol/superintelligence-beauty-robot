@@ -17,8 +17,8 @@ function JointPanel() {
   const acc = useAccordion()
   const [open, setOpen] = useState<Record<string, boolean>>({ L_Hip: true, L_Knee: true, L_Ankle: true })
   return (
-    <div className={'side' + acc.cls} onClick={acc.onClick}>
-      <h3>Joints · 32 DOF</h3>
+    <div className={'side' + acc.cls} onClick={acc.onClick} onKeyDown={acc.onKeyDown}>
+      <h3 tabIndex={0} role="button" aria-expanded={acc.open}>Joints · 32 DOF</h3>
       {GROUPS.map((g) => {
         const sel = sim.selected === g.id
         const isOpen = open[g.id] || sel
@@ -55,8 +55,8 @@ function PosePanel() {
     a.download = 'si01-timeline.json'; a.click()
   }
   return (
-    <div className={'sec' + acc.cls} onClick={acc.onClick}>
-      <h3>Pose presets</h3>
+    <div className={'sec' + acc.cls} onClick={acc.onClick} onKeyDown={acc.onKeyDown}>
+      <h3 tabIndex={0} role="button" aria-expanded={acc.open}>Pose presets</h3>
       <div className="row">{PRESET_NAMES.map((p) => <button key={p} onClick={() => sim.exec(`pose ${p}`)}>{p}</button>)}</div>
       <h3>Timeline · {tl.keys.length} keyframes</h3>
       <div className="row">
@@ -82,8 +82,8 @@ function Console() {
   useEffect(() => { logRef.current?.scrollTo(0, 1e9) })
   const submit = () => { if (!text.trim()) return; hist.current.unshift(text); hi.current = -1; sim.exec(text); setText('') }
   return (
-    <div className={'console' + acc.cls} onClick={acc.onClick}>
-      <h3>Command console</h3>
+    <div className={'console' + acc.cls} onClick={acc.onClick} onKeyDown={acc.onKeyDown}>
+      <h3 tabIndex={0} role="button" aria-expanded={acc.open}>Command console</h3>
       <div className="log" ref={logRef}>
         {sim.log.length === 0 && <div className="info">Type `help`. Try: pose wave · walk forward 2 · turn left 90 · kick</div>}
         {sim.log.map((l) => <div key={l.id} className={l.kind}>{l.kind === 'in' ? '> ' : ''}{l.text}</div>)}
@@ -109,7 +109,11 @@ function useAccordion() {
     if (!mq()) return
     if ((e.target as HTMLElement).closest('h3')) setOpen((o) => !o)
   }
-  return { cls: open ? ' m-open' : '', onClick }
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!mq()) return
+    if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).closest('h3')) { e.preventDefault(); setOpen((o) => !o) }
+  }
+  return { cls: open ? ' m-open' : '', onClick, onKeyDown, open }
 }
 
 function ViewTools() {
@@ -125,7 +129,6 @@ function ViewTools() {
   const rec = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     document.body.classList.toggle('hide-controls', hidden)
-    try { localStorage.setItem('si01-hide-controls', hidden ? '1' : '0') } catch { /* ignore */ }
     const fire = () => window.dispatchEvent(new Event('resize'))
     fire(); const t = setTimeout(fire, 280)
     return () => clearTimeout(t)
@@ -134,7 +137,7 @@ function ViewTools() {
   return (
     <div className="view-tools">
       <button ref={rec} className="vt rec" type="button" />
-      <button className="vt hide" type="button" aria-pressed={hidden} aria-label={hidden ? 'Show controls' : 'Hide controls'} title={hidden ? 'Show controls' : 'Hide controls'} onClick={() => setHidden(!hidden)}>{hidden ? '▣ Show' : '⛶ Hide'}</button>
+      <button className="vt hide" type="button" aria-pressed={hidden} aria-label={hidden ? 'Show controls' : 'Hide controls'} title={hidden ? 'Show controls' : 'Hide controls'} aria-expanded={!hidden} onClick={() => { const next = !hidden; setHidden(next); try { localStorage.setItem('si01-hide-controls', next ? '1' : '0') } catch { /* ignore */ } }}>{hidden ? '▣ Show' : '⛶ Hide'}</button>
     </div>
   )
 }
@@ -163,10 +166,10 @@ function DrivePad() {
   })
   return (
     <div className="overlay pad">
-      <span /><button title="Forward (W / ↑)" {...hold(1, 0)}>▲</button><span />
-      <button title="Turn left (A / ←)" {...hold(0, 1)}>◀</button>
-      <button title="Back (S / ↓)" {...hold(-1, 0)}>▼</button>
-      <button title="Turn right (D / →)" {...hold(0, -1)}>▶</button>
+      <span /><button type="button" aria-label="Drive forward" title="Forward (W / ↑)" {...hold(1, 0)}>▲</button><span />
+      <button type="button" aria-label="Turn left" title="Turn left (A / ←)" {...hold(0, 1)}>◀</button>
+      <button type="button" aria-label="Drive back" title="Back (S / ↓)" {...hold(-1, 0)}>▼</button>
+      <button type="button" aria-label="Turn right" title="Turn right (D / →)" {...hold(0, -1)}>▶</button>
     </div>
   )
 }
@@ -176,8 +179,9 @@ function About({ onClose }: { onClose: () => void }) {
     <div className="modal" onClick={onClose}>
       <div className="box" onClick={(e) => e.stopPropagation()}>
         <h3>About</h3>
-        <p><b>Super Intelligent Beauty (SI-01)</b> drive app. A browser kinematic simulation: the gait and kick are procedural animation, the ball is the only physics body. Nothing here controls hardware.</p>
+        <p><b>Super Intelligence Beauty (SI-01)</b> drive app. A browser kinematic simulation: the gait and kick are procedural animation, the ball is the only physics body. Nothing here controls hardware.</p>
         <p style={{ color: 'var(--dim)' }}>The model is built from the SI-01 CAD parts sheet (design values, not measurements). Joint limits other than the ankle are placeholders.</p>
+        <p style={{ color: 'var(--dim)' }}>Character created by Tetsuo (<a href="https://x.com/tetsuoai" target="_blank" rel="noopener noreferrer">@tetsuoai</a>) · AgenC (<a href="https://x.com/a_g_e_n_c" target="_blank" rel="noopener noreferrer">@a_g_e_n_c</a>).</p>
         <button onClick={onClose}>Close</button>
       </div>
     </div>
@@ -229,14 +233,14 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <span className="title">Super Intelligent Beauty (SI-01)<small>Drive</small></span>
+        <span className="title">Super Intelligence Beauty (SI-01)<small>Drive</small></span>
         <span className={'badge ' + sim.mode}>{sim.mode}</span>
         <button className="mode-btn" onClick={() => sim.exec('stand')}>Stand</button>
         <button className="mode-btn" onClick={() => sim.exec('balance')}>Balance</button>
         <button className="mode-btn" onClick={() => sim.exec('damp')}>Damp</button>
         <span className="spacer" />
-        <button aria-pressed={viewOpts.follow} onClick={() => { viewOpts.follow = !viewOpts.follow; force((n) => n + 1) }}>Follow cam: {viewOpts.follow ? 'on' : 'off'}</button>
-        <button aria-pressed={viewOpts.com} onClick={() => { viewOpts.com = !viewOpts.com; force((n) => n + 1) }}>COM marker: {viewOpts.com ? 'on' : 'off'}</button>
+        <button aria-pressed={viewOpts.follow} onClick={() => { viewOpts.follow = !viewOpts.follow; force((n) => n + 1) }} aria-label={`Follow camera ${viewOpts.follow ? 'on' : 'off'}`}>Follow: {viewOpts.follow ? 'on' : 'off'}</button>
+        <button aria-pressed={viewOpts.com} onClick={() => { viewOpts.com = !viewOpts.com; force((n) => n + 1) }} aria-label={`Centre-of-mass marker ${viewOpts.com ? 'on' : 'off'}`}>COM: {viewOpts.com ? 'on' : 'off'}</button>
         <button onClick={toggleTheme}>{light ? 'Dark' : 'Light'}</button>
         <button onClick={() => setAbout(true)}>About</button>
       </header>

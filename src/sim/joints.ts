@@ -1,4 +1,4 @@
-// Joint layout of Super Intelligent Beauty (SI-01): 32 DOF across the named major joints.
+// Joint layout of Super Intelligence Beauty (SI-01): 32 DOF across the named major joints.
 // Joint set and pivots come from the CAD parts sheet (parts_v2). Ranges: the ankle limits come
 // from the sheet (dorsiflexion 20, plantarflexion 45, inversion/eversion +/-20); every other limit
 // is a PLACEHOLDER and has not been validated on hardware.

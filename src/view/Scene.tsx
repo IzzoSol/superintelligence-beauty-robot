@@ -11,6 +11,7 @@ import { PhysicsWorld, BALL_R } from '../sim/physics'
 
 export const viewOpts = { follow: true, com: true }
 const CAPTURE = new URLSearchParams(location.search).has('capture')
+const NO_BALL = new URLSearchParams(location.search).has('noball')
 
 function ballTexture() {
   const c = document.createElement('canvas')
@@ -97,7 +98,7 @@ function World() {
     }
   })
   return (
-    <mesh ref={ballMesh} castShadow>
+    <mesh ref={ballMesh} castShadow visible={!NO_BALL}>
       <sphereGeometry args={[BALL_R, 32, 20]} />
       <meshStandardMaterial map={tex} roughness={0.55} metalness={0.0} />
     </mesh>

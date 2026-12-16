@@ -45,7 +45,7 @@ export function startIntro(canvas: HTMLCanvasElement, cb: { onTime: (t: number) 
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor)
   const ringMat = (c: string, o: number) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, side: THREE.DoubleSide })
   const ring1 = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.635, 128), ringMat('#d9b545', 0.75)); ring1.rotation.x = -Math.PI / 2; ring1.position.y = 0.002; scene.add(ring1)
-  const ring2 = new THREE.Mesh(new THREE.RingGeometry(1.02, 1.03, 128), ringMat('#4aa3ff', 0.35)); ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.002; scene.add(ring2)
+  const ring2 = new THREE.Mesh(new THREE.RingGeometry(1.02, 1.03, 128), ringMat('#8e2434', 0.55)); ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.002; scene.add(ring2)
 
   // lights: low fill, key with soft shadow, gold and blue rims, face key, moving sweep light
   scene.add(new THREE.HemisphereLight('#9fb8e8', '#140f08', 0.25))

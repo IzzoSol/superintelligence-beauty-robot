@@ -1,5 +1,5 @@
 {
- "robot": "Super Intelligent Beauty (SI-01)",
+ "robot": "Super Intelligence Beauty (SI-01)",
  "note": "The CAD sheet fixes geometry and appearance. These are open builder decisions. Recommended-build numbers come from the parts list (real supplier specs), matching docs/build-it.md. TBD marks anything not yet known. No prices are published.",
  "source": "docs/build-it.md",
  "decisions": [
@@ -113,7 +113,7 @@
   {
    "decision": "Mass",
    "status": "NOT IN SHEET",
-   "detail": "The sheet states no mass. The recommended parts add up to about 32 kg on the robot from their listed per-part masses, or about 35 kg with the outfit and mic prop; several masses are lot estimates. Breakdown: actuators about 10.9 kg; battery 4 kg; structure (CNC, MJF, SLM) about 7.5 kg; bearings about 3.3 kg; shells and face about 2.9 kg. The viewer's 52 kg is a labelled proposal, not a sheet value. Final mass: TBD, weigh the build.",
+   "detail": "The sheet states no mass. The recommended parts add up to about 32 kg on the robot from their listed per-part masses, or about 35 kg with the outfit (no microphone); several masses are lot estimates. Breakdown: actuators about 10.9 kg; battery 4 kg; structure (CNC, MJF, SLM) about 7.5 kg; bearings about 3.3 kg; shells and face about 2.9 kg. The viewer's 52 kg is a labelled proposal, not a sheet value. Final mass: TBD, weigh the build.",
    "recommended_build": {
     "robot_kg_estimate": 32,
     "with_outfit_and_mic_kg_estimate": 35,
@@ -132,7 +132,7 @@
   {
    "decision": "Control & electronics",
    "status": "NOT IN SHEET",
-   "detail": "No controller, sensors, encoders or software spec on the sheet. Recommended build: NVIDIA Jetson Orin Nano Super Developer Kit (up to 67 TOPS, 8 GB); 2 × Waveshare USB-CAN-A to the CubeMars actuators; TTL serial bus for ST3215 and XL330 servos (XL330 bus adapter TBD); BNO085 9-axis IMU in the torso; AS5047P 14-bit output-side encoders; 2 × OV2735 USB cameras behind the eyes; 2 × INMP441 I2S mics. The Drive simulator uses a DAMP / STAND / MOVE mode model with velocity caps of 0.4 m/s and 0.8 rad/s; it is kinematic, not a balance controller. Balance and gait controller on hardware, CAN bitrate and IDs: TBD.",
+   "detail": "No controller, sensors, encoders or software spec on the sheet. Recommended build: NVIDIA Jetson Orin Nano Super Developer Kit (up to 67 TOPS, 8 GB); 2 × Waveshare USB-CAN-A to the CubeMars actuators; TTL serial bus for ST3215 and XL330 servos (XL330 bus adapter TBD); BNO085 9-axis IMU in the torso; AS5047P 14-bit output-side encoders; 2 × OV2735 USB cameras behind the eyes. The Drive simulator uses a DAMP / STAND / MOVE mode model with velocity caps of 0.4 m/s and 0.8 rad/s; it is kinematic, not a balance controller. Balance and gait controller on hardware, CAN bitrate and IDs: TBD.",
    "recommended_build": {
     "compute": "NVIDIA Jetson Orin Nano Super Developer Kit (8 GB)",
     "can_adapters": "2 × Waveshare USB-CAN-A",
@@ -140,7 +140,7 @@
     "imu": "BNO085",
     "encoders": "AS5047P 14-bit",
     "cameras": "2 × OV2735 USB",
-    "microphones": "2 × INMP441 I2S"
+    "microphones": "none — mic is out of the build"
    },
    "tbd": [
     "XL330 bus adapter",
