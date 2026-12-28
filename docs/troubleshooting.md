@@ -54,20 +54,28 @@ Work from the wall inward; each layer is cleared before the next
 is suspected, mirroring the gate order in [testing.md](testing.md):
 
 1. **Power.** Meter each rail unloaded, then loaded, before
-   blaming an actuator ([wiring.md](wiring.md)); a 24 V AK45 on
-   the 48 V rail is a destroyed actuator, so confirm the rail a
+   blaming an actuator ([wiring.md](wiring.md)); a 24 V AK45 or AK60-6 V1.1 on
+   the 48 V rail is a destroyed actuator, and a fully charged
+   54.6 V pack on the direct AK70/AK80 rail exceeds its 52 V DC
+   driver maximum (see power.md gate), so confirm the rail a
    joint is actually wired to against `/api/actuator-map.json`.
    Check the rail fuse, fuse holder and XT60/XT90 seating. Fuse
    and 24 V/5 V converter ratings are still TBD — record what is
    fitted, do not size replacements from another robot.
 2. **Bus.** Confirm every device answers at its expected
    ID/address on its bus (`can_lower`, `can_upper`, `ttl_wrist`;
-   the 12 finger XL330s sit on their own TBD TTL bus). One silent
+   the 12 finger XL330s sit on `ttl_fingers` via the ROBOTIS U2D2,
+   signal only — check the 5 V rail separately). One silent
    joint with healthy neighbours points at that joint's harness,
    connector or ID; a whole silent bus points at termination,
-   rail or adapter. CAN bitrate and the XL330/TTL adapter choice
-   are still TBD ([wiring.md](wiring.md)) — a mismatch there is a
-   configuration fault, not a dead actuator.
+   rail or adapter. CAN bitrate is proposed 1 Mbps on both buses
+   and each wrist bus runs through its own Waveshare Bus Servo
+   Adapter (A) in USB mode ([wiring.md](wiring.md)) — jumpers left
+   in UART mode, or a charge-only USB cable, is a configuration
+   fault, not a dead actuator. Same for baud: TTL baud is
+   proposed at each servo's factory default (wrist 1,000,000,
+   fingers 57,600, [wiring.md](wiring.md)) — a host opened at the
+   other bus's rate hears silence from healthy servos.
 3. **Calibration.** Wrong direction, offset pose or early/late
    stops: check the joint's zero offset, sign and measured stops
    in the calibration log before changing limits. Most joint
@@ -99,7 +107,7 @@ is suspected, mirroring the gate order in [testing.md](testing.md):
 |---|---|
 | Nothing powers up | Pack state, main switch/E-stop state, rail fuses, rail voltages metered unloaded ([power.md](power.md)) |
 | One joint silent | Its rail, connector seating, bus ID vs actuator map, harness continuity |
-| Whole bus silent | Rail, CAN termination / TTL adapter, bitrate or adapter configuration (both TBD) |
+| Whole bus silent | Rail, CAN termination (power-off CAN_H–CAN_L must read ~60 ohm: ~120 = one 120 ohm terminator missing, ~40 = a third fitted, open = none/break; [wiring.md](wiring.md)) / TTL adapter, CAN bitrate (proposed 1 Mbps both buses), TTL baud mismatch (wrist 1,000,000 / fingers 57,600) or wrist adapter jumpers/cable (USB mode, [wiring.md](wiring.md)) |
 | Joint moves wrong way | Stop; sign check and zero offset in calibration log; do not re-command until cleared |
 | Joint stops early / hits a stop | Measured stops vs placeholder limits; mechanical obstruction, shells off |
 | Fuse blows | Diagnose the rail load and wiring; never uprate the fuse ([maintenance.md](maintenance.md)) |
@@ -124,12 +132,12 @@ the affected joint or bus does not return to motion on hope.
   datasheets once parts are ordered, not invented here.
 - Per-actuator thermal limits and guard hardware defaults:
   open in [safety.md](safety.md).
-- CAN bitrate, XL330/TTL adapter, fuse table and 24 V/5 V
-  converter ratings: TBD in [wiring.md](wiring.md) and
+- Wrist-adapter current/temperature limits (unpublished; measured
+  at Gate 2), fuse table and 24 V/5 V converter ratings: TBD in
+  [wiring.md](wiring.md) and (CAN bitrate is proposed
+  1 Mbps both buses there, verified at Gate 2)
   [power.md](power.md); several checks above lock only when
   those do.
 - Ankle linkage and finger tendon routing are undesigned
   ([assembly.md](assembly.md)); their fault modes get written
   when the mechanisms exist, not before.
-
-Mic is out: no microphone is part of the model or the build.

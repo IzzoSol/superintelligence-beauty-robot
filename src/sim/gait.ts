@@ -1,31 +1,11 @@
 import { ANKLE_Z, HIP_Z, SHIN_LEN, THIGH_LEN } from './links'
 
 const DEG = 180 / Math.PI
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
+// NaN fails closed to the low bound: Math.min/max pass NaN through, and a
+// NaN frame would poison every joint it touches.
+const clamp = (v: number, a: number, b: number) => Number.isNaN(v) ? a : Math.min(b, Math.max(a, v))
+const finiteOr = (v: number, fallback: number) => Number.isFinite(v) ? v : fallback
 export const smooth = (x: number) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t) }
-
-/** Smooth relu: max(0, x) with the corner rounded over ~eps deg, so a term driven by it
- *  (the elbow pump) has continuous velocity where the swing crosses zero instead of a kink. */
-export const softRelu = (x: number, eps = 6) => 0.5 * (x + Math.sqrt(x * x + eps * eps)) - eps / 2
-
-/** Soft joint limit: identity inside [lo + k, hi - k], tanh asymptote to lo/hi outside, so a
- *  gait target past the limit (ankle dorsiflexion) eases into the cap instead of hitting the
- *  hard clamp in the sim compose step, which flattened the ankle and kinked its velocity. */
-export const softLimit = (v: number, lo: number, hi: number, k = 6) =>
-  v > hi - k ? hi - k + k * Math.tanh((v - (hi - k)) / k)
-  : v < lo + k ? lo + k - k * Math.tanh((lo + k - v) / k)
-  : v
-
-/** One step of a critically damped spring toward `target` (omega in rad/s). Unlike the old
- *  exponential ramp `w += (target - w) * dt * rate`, velocity starts and ends at zero and the
- *  result is frame-rate independent, so gait/run weights never snap on a toggle or a hitch. */
-export function critDamp(value: number, vel: number, target: number, omega: number, dt: number): [number, number] {
-  const e = Math.exp(-omega * dt)
-  const d = value - target
-  const next = target + (d + (vel + omega * d) * dt) * e
-  const nextVel = (vel - omega * (vel + omega * d) * dt) * e
-  return [next, nextVel]
-}
 
 /** Everything a locomotion/kick controller produces for one frame. */
 export interface Frame {
@@ -38,7 +18,9 @@ export interface Frame {
 }
 
 /** Hip-to-ankle IK. fz: ankle forward of hip; hipH: hip height; ankleH: ankle height; lat: ankle outward of hip. */
-export function legIK(fz: number, hipH: number, ankleH: number, lat: number) {
+export function legIK(fzIn: number, hipHIn: number, ankleHIn: number, latIn: number) {
+  const fz = finiteOr(fzIn, 0), hipH = finiteOr(hipHIn, HIP_Z)
+  const ankleH = finiteOr(ankleHIn, ANKLE_Z), lat = finiteOr(latIn, 0)
   const d = hipH - ankleH
   let dd = Math.hypot(d, lat)
   let f = fz
@@ -47,7 +29,7 @@ export function legIK(fz: number, hipH: number, ankleH: number, lat: number) {
   if (D > Dmax) { const k = Dmax / D; dd *= k; f *= k; D = Dmax }
   const L1 = THIGH_LEN, L2 = SHIN_LEN
   const knee = Math.PI - Math.acos(clamp((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2), -1, 1))
-  const alpha = Math.acos(clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1))
+  const alpha = Math.acos(clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * Math.max(D, 1e-6)), -1, 1))
   const hip = Math.atan2(f, dd) + alpha
   const roll = Math.atan2(lat, d)
   return { hip: hip * DEG, knee: knee * DEG, ankle: -(hip - knee) * DEG, roll: roll * DEG }
@@ -58,9 +40,7 @@ function legDofs(side: 'L' | 'R', fz: number, lift: number, hipH: number, lat: n
   out[`${side}_Hip_Pitch`] = ik.hip
   out[`${side}_Hip_Roll`] = ik.roll
   out[`${side}_Knee`] = ik.knee
-  // Heeled chrome boots (4-view ref, 2026-12-14): the ankle sits plantarflexed and dorsiflexion
-  // runs out early, so cap the gait's ankle target softly at 16 deg (DOF limit stays 20).
-  out[`${side}_Ankle_Pitch`] = softLimit(ik.ankle + extraDorsi, -45, 16)
+  out[`${side}_Ankle_Pitch`] = ik.ankle + extraDorsi
   out[`${side}_Ankle_Roll`] = -ik.roll
 }
 
@@ -72,13 +52,12 @@ export const RUN_MAX_VX = 1.6
  *  cycle (the flight phase that makes a run a run, not a fast walk). Blends 0.5 -> 0.42 by runW. */
 export const WALK_STANCE_FRACTION = 0.5
 export const RUN_STANCE_FRACTION = 0.42
-/** Cadence (leg cycles / s). Walk: 0.85 Hz rising to 1.2 Hz at 0.4 m/s. Run: 1.45 Hz rising to
- *  1.8 Hz at 1.6 m/s. The old 2.45 Hz run cadence (294 steps/min, 0.33 m stride) read as a
- *  scurry and drove knee/shoulder peaks over 12 deg/frame at 60 fps; 1.8 Hz with the longer
- *  stride it implies (S = vx / 2f = 0.44 m) is a run, and every joint peak drops with it. */
-export const cadence = (speed: number, run = false) =>
-  run ? 1.45 + 0.35 * Math.min(1, Math.abs(speed) / RUN_MAX_VX)
-      : 0.85 + 0.35 * Math.min(1, Math.abs(speed) / WALK_MAX_VX)
+/** Cadence (leg cycles / s). Walk: 1.0 Hz at rest rising to 1.45 Hz at 0.4 m/s. Run: 1.9 Hz rising to 2.45 Hz at 1.6 m/s. */
+export const cadence = (speedIn: number, run = false) => {
+  const speed = finiteOr(speedIn, 0)
+  return run ? 1.9 + 0.55 * Math.min(1, Math.abs(speed) / RUN_MAX_VX)
+      : 1.0 + 0.45 * Math.min(1, Math.abs(speed) / WALK_MAX_VX)
+}
 
 function foot(p: number, S: number, H: number, stanceFrac = 0.5) {
   p = p - Math.floor(p)
@@ -97,7 +76,10 @@ function foot(p: number, S: number, H: number, stanceFrac = 0.5) {
 /** Procedural walk. phase 0..1 is the left foot's phase; vx the forward speed (m/s); w the 0..1 gait weight.
  *  runW 0..1 blends in the run cycle (higher lift, flight bounce, forward lean, pumping arms); it ramps
  *  in the sim so stand -> walk -> run never snaps. */
-export function gaitFrame(phase: number, vx: number, w: number, turnRate: number, runW = 0): Frame {
+export function gaitFrame(phaseIn: number, vxIn: number, wIn: number, turnRateIn: number, runWIn = 0): Frame {
+  const phase = finiteOr(phaseIn, 0)
+  const vx = clamp(finiteOr(vxIn, 0), -RUN_MAX_VX, RUN_MAX_VX)
+  const w = clamp(wIn, 0, 1), turnRate = finiteOr(turnRateIn, 0), runW = clamp(runWIn, 0, 1)
   // blend walk/run cadence continuously by runW so the step rate never jumps mid-transition
   const f = cadence(vx, false) * (1 - runW) + cadence(vx, true) * runW
   const S = vx / (2 * f)
@@ -105,12 +87,12 @@ export function gaitFrame(phase: number, vx: number, w: number, turnRate: number
   const dofs: Record<string, number> = {}
   const add: Record<string, number> = {}
   const sx = 0.036 * w * Math.sin(2 * Math.PI * phase) // pelvis moves over the stance foot (left stance for phase 0..0.5)
-  // Run crouch is deliberately deep: at run speeds a shallow crouch lets the stance leg reach
-  // full extension (hip-to-ankle distance at the IK limit), where the knee angle goes singular
-  // and pops in a single frame. The longer stride at the lower run cadence reaches further, so
-  // run crouch is 0.085 m: the knee stays flexed >= ~25 deg even at touchdown, when the pelvis
-  // is still high from the flight bounce and the foot is at full forward reach. Walk stays 0.02 m.
-  const crouch = (0.02 + 0.065 * runW) * w
+  // Run crouch is deliberately deep: at run speeds the old 0.035 m crouch let the stance leg
+  // reach full extension (hip-to-ankle distance at the IK limit), where the knee angle goes
+  // singular and pops ~13 deg in a single frame. 0.06 m keeps the knee flexed >= ~20 deg even
+  // at touchdown, when the pelvis is still high from the flight bounce and the foot is at full
+  // forward reach. Walk crouch stays 0.02 m.
+  const crouch = (0.02 + 0.04 * runW) * w
   // Walk bob fades out as the run takes over: in a run the pelvis motion is the flight bounce,
   // and the old walk bob (peaking mid-stance) cancelled the bounce almost exactly, flattening dy.
   const bob = -0.01 * w * Math.cos(4 * Math.PI * phase) * (1 - 0.8 * runW)
@@ -122,19 +104,16 @@ export function gaitFrame(phase: number, vx: number, w: number, turnRate: number
   const stanceFrac = WALK_STANCE_FRACTION + (RUN_STANCE_FRACTION - WALK_STANCE_FRACTION) * runW
   const L = foot(phase, S, H, stanceFrac)
   const R = foot(phase + 0.5, S, H, stanceFrac)
-  // Swing dorsiflexion is only +3 deg: heeled boots toe-clear by plantarflexing, and the old
-  // +8 pushed the ankle target further past its limit for most of the cycle.
-  legDofs('L', L.fz, L.lift, hipH, -sx, 3 * Math.sin(Math.PI * L.u) * w, dofs)
-  legDofs('R', R.fz, R.lift, hipH, sx, 3 * Math.sin(Math.PI * R.u) * w, dofs)
+  legDofs('L', L.fz, L.lift, hipH, -sx, 8 * Math.sin(Math.PI * L.u) * w, dofs)
+  legDofs('R', R.fz, R.lift, hipH, sx, 8 * Math.sin(Math.PI * R.u) * w, dofs)
   const n = Math.cos(2 * Math.PI * phase) // +1 when the left foot is furthest forward
-  // hypot() instead of abs(): no velocity kink in arm amplitude as vx / turnRate cross zero.
-  const amp = w * (Math.min(1, Math.hypot(vx, 0.02) / 0.3) * 0.85 + 0.15 + 0.4 * Math.tanh(Math.hypot(turnRate, 0.01) / 0.4))
-  const swingAmp = 26 + 18 * runW // run pumps the arms harder (44 deg; skirt/uniform silhouette)
+  const amp = w * (Math.min(1, Math.abs(vx) / 0.3) * 0.85 + 0.15 + Math.min(0.4, Math.abs(turnRate)))
+  const swingAmp = 26 + 22 * runW // run pumps the arms harder
   const swingL = -swingAmp * amp * n
   const swingR = swingAmp * amp * n
   add.L_Shoulder_Pitch = swingL; add.R_Shoulder_Pitch = swingR
-  add.L_Elbow = w * (14 + 42 * runW) + softRelu(swingL) * 0.7 // run carries the elbows bent
-  add.R_Elbow = w * (14 + 42 * runW) + softRelu(swingR) * 0.7
+  add.L_Elbow = w * (14 + 42 * runW) + Math.max(0, swingL) * 0.7 // run carries the elbows bent
+  add.R_Elbow = w * (14 + 42 * runW) + Math.max(0, swingR) * 0.7
   add.L_Shoulder_Roll = (4 + 4 * runW) * w; add.R_Shoulder_Roll = (4 + 4 * runW) * w
   add.Waist_Yaw = 5 * amp * n // torso counter-rotates against the pelvis
   add.Waist_Roll = -2.5 * w * Math.sin(2 * Math.PI * phase) // lean back over the stance leg
@@ -149,7 +128,7 @@ export const KICK_DURATION = 1.8
 type K = [t: number, hip: number, knee: number, ankle: number]
 // kick-leg keyframes (deg): lift, wind up, strike, follow through, recover
 const KICK_KEYS: K[] = [
-  [0, 0, 0, 0], [0.5, -4, 18, 0], [0.9, -30, 95, -15], [1.0, 4, 58, -8], [1.1, 24, 12, -10],
+  [0, 0, 0, 0], [0.5, -4, 18, 0], [0.9, -20, 95, -15], [1.0, 4, 58, -8], [1.1, 24, 12, -10],
   [1.3, 62, 6, -30], [1.8, 0, 0, 0],
 ]
 function sampleKick(t: number) {
@@ -165,7 +144,8 @@ function sampleKick(t: number) {
 }
 
 /** Kick with `side` leg: weight shifts onto the other (plant) leg first, then a wind-up and strike. */
-export function kickFrame(t: number, side: 'L' | 'R'): Frame {
+export function kickFrame(tIn: number, side: 'L' | 'R'): Frame {
+  const t = clamp(finiteOr(tIn, 0), 0, KICK_DURATION)
   const plant = side === 'L' ? 'R' : 'L'
   const s = smooth(t / 0.45) * (1 - smooth((t - 1.45) / 0.35)) // weight-shift envelope
   const dir = plant === 'L' ? 1 : -1 // + = robot left

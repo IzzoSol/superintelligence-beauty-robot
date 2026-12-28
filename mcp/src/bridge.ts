@@ -17,22 +17,37 @@ const pending = new Map<number, { resolve: (v: BridgeReply) => void; timer: Node
 
 export interface BridgeReply { ok: boolean; error?: string; note?: string; result?: unknown; state?: Record<string, unknown> }
 
-// Browser pages send an Origin header; only the published site and local dev
-// may impersonate the drive page. No-Origin connections are local tools/tests
-// (same trust level as this process — see SECURITY.md).
-const ALLOWED_ORIGINS = [/^https:\/\/izzosol\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/]
-export const originAllowed = (origin: string | undefined) =>
-  !origin || ALLOWED_ORIGINS.some((re) => re.test(origin))
+// Browser-origin allowlist: only the project's own drive page and local
+// development pages may connect from a browser. Any other website the
+// operator happens to have open is rejected at upgrade time. A missing
+// Origin header means a non-browser local client (tests, local tools):
+// localhost binding is not authentication, so that path is a sim
+// convenience only and must never be wired to powered hardware as-is.
+const ALLOWED_BROWSER_ORIGINS = new Set(['https://izzosol.github.io'])
+export function originAllowed(origin: string | undefined): boolean {
+  if (!origin) return true
+  if (ALLOWED_BROWSER_ORIGINS.has(origin)) return true
+  try {
+    const u = new URL(origin)
+    return u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')
+  } catch { return false }
+}
 
 export function startBridgeServer() {
-  const wss = new WebSocketServer({ host: HOST, port: BRIDGE_PORT })
+  const wss = new WebSocketServer({
+    host: HOST,
+    port: BRIDGE_PORT,
+    verifyClient: ({ origin }: { origin?: string }, done: (ok: boolean, code?: number, msg?: string) => void) => {
+      if (originAllowed(origin)) done(true)
+      else done(false, 403, 'origin not allowlisted')
+    },
+  })
   wss.on('error', (e: NodeJS.ErrnoException) => {
     listenError = e.code === 'EADDRINUSE' ? `port ${BRIDGE_PORT} is already in use (another MCP server running?)` : e.message
     console.error(`[si01-mcp] bridge not started: ${listenError}`)
   })
   wss.on('listening', () => console.error(`[si01-mcp] bridge listening on ws://${HOST}:${BRIDGE_PORT}`))
-  wss.on('connection', (ws, req) => {
-    if (!originAllowed(req.headers.origin)) { ws.close(1008, 'origin not allowed'); return }
+  wss.on('connection', (ws) => {
     if (page && page.readyState === WebSocket.OPEN) page.close()
     page = ws
     ws.on('message', (raw) => {

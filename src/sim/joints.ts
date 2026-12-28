@@ -85,7 +85,10 @@ for (const key of ORDER) {
 
 export const clampDof = (name: string, v: number) => {
   const d = DOF_BY_NAME[name]
-  return d ? Math.min(d.max, Math.max(d.min, v)) : v
+  if (!d) return v
+  // NaN would slip through Math.min/max and poison the pose; fail closed to
+  // the clamped zero pose. Infinity still clamps to the nearer limit.
+  return Number.isNaN(v) ? Math.min(d.max, Math.max(d.min, 0)) : Math.min(d.max, Math.max(d.min, v))
 }
 
 /** Resolve a user-typed joint name: knee_l, L_Knee, hip_pitch_r, left_elbow, neck_yaw ... */

@@ -40,6 +40,9 @@ export class PhysicsWorld {
     const rig = registry.rig
     const p = BALL_LOCAL.clone()
     if (rig) { rig.updateMatrixWorld(true); p.applyMatrix4(rig.matrixWorld) }
+    // A non-finite rig pose must not strand the ball at NaN: the escape
+    // check below can never trip on NaN comparisons.
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.z)) p.copy(BALL_LOCAL)
     p.y = BALL_R
     this.ball.setTranslation({ x: p.x, y: p.y, z: p.z }, true)
     this.ball.setLinvel({ x: 0, y: 0, z: 0 }, true)
@@ -52,6 +55,11 @@ export class PhysicsWorld {
   private pa = new THREE.Vector3()
 
   step(dt: number) {
+    // Reject non-finite/non-positive dt (the capture hook takes a caller
+    // dt): one NaN would poison the accumulator and freeze physics for
+    // the rest of the session; a negative dt would bank frozen time.
+    if (!Number.isFinite(dt) || dt <= 0) return
+    if (!Number.isFinite(this.acc) || this.acc < 0) this.acc = 0
     registry.rig?.updateMatrixWorld(true)
     this.acc += Math.min(dt, 0.05)
     const h = this.world.timestep
@@ -65,6 +73,9 @@ export class PhysicsWorld {
       o.updateWorldMatrix(true, false)
       const p = new THREE.Vector3(), q = new THREE.Quaternion()
       o.matrixWorld.decompose(p, q, this.tmpS)
+      // Never feed a non-finite pose into Rapier: it would poison the
+      // kinematic body (and contacts) with no way back.
+      if (![p.x, p.y, p.z, q.x, q.y, q.z, q.w].every(Number.isFinite)) continue
       cur.push({ k, p, q })
       if (!this.prev.has(k.obj)) {
         this.prev.set(k.obj, { p: p.clone(), q: q.clone() })
@@ -84,7 +95,7 @@ export class PhysicsWorld {
     }
     if (n > 0) for (const c of cur) this.prev.set(c.k.obj, { p: c.p, q: c.q })
     const p = this.ball.translation()
-    if (Math.abs(p.x) > 55 || Math.abs(p.z) > 55 || p.y < -2) this.resetBall()
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z) || Math.abs(p.x) > 55 || Math.abs(p.z) > 55 || p.y < -2) this.resetBall()
   }
 
   ballPose() { const t = this.ball.translation(), r = this.ball.rotation(); return { t, r } }

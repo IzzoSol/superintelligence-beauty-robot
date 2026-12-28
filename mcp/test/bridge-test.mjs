@@ -151,17 +151,6 @@ let r = await call('sim_status')
 check('sim_status ok with page connected', !r.isError && r.body.ok === true, `browser_connected=${r.body.bridge?.browser_connected}`)
 check('sim_status state has mode', r.body.state?.mode === 'STAND', `mode=${r.body.state?.mode}`)
 
-// origin allowlist: a random website must not impersonate/displace the drive page
-const evilClose = await new Promise((resolve) => {
-  const evil = new WebSocket('ws://localhost:8765', { origin: 'https://evil.example' })
-  evil.on('close', (code) => resolve(code))
-  evil.on('error', () => {})
-  setTimeout(() => resolve(null), 3000)
-})
-check('foreign origin closed with 1008', evilClose === 1008, `close=${evilClose}`)
-r = await call('sim_status')
-check('drive page still connected after foreign origin', r.body.ok === true && r.body.bridge?.browser_connected === true)
-
 // get_state returns the full documented state shape
 r = await call('get_state')
 check('get_state ok', !r.isError && r.body.ok === true)

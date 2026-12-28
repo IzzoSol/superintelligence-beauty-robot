@@ -1,6 +1,6 @@
 # Joints (32 DOF)
 
-Ankle limits come from the CAD sheet; every other limit is a placeholder, not validated on hardware.
+Ankle limits come from the CAD sheet; every other limit is a placeholder, not validated on hardware. This table is checked against `joints.json` by `scripts/validate_repo.py` — edit both together or the gate fails.
 
 Axes: scene frame: +X robot left, +Y up, +Z forward. URDF/MJCF exports: [urdf-mjcf.md](urdf-mjcf.md) (PROPOSAL/SIM). Machine-readable: [`/api/joints.json`](https://izzosol.github.io/superintelligence-beauty-robot/api/joints.json).
 
@@ -40,5 +40,3 @@ Axes: scene frame: +X robot left, +Y up, +Z forward. URDF/MJCF exports: [urdf-mj
 | `R_Ankle_Roll` | z | Roll · inversion / eversion | -20 | 20 | CAD sheet |
 
 SI-01 was created by Tetsuo ([@tetsuoai](https://x.com/tetsuoai)); AgenC ([@a_g_e_n_c](https://x.com/a_g_e_n_c)) is also credited. No microphone is part of the model or the build — mic is out.
-
-Spreadsheet form: [`/api/joints.csv`](https://izzosol.github.io/superintelligence-beauty-robot/api/joints.csv) (same 32 DOF, actuator-ID order).

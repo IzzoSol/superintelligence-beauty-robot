@@ -29,7 +29,10 @@ swaps and impacts).
 Three separate facts, recorded separately — a joint is not
 "calibrated" until all three rows exist in the log:
 
-1. **Zero offset.** The encoder reading when the joint is physically
+1. **Zero offset.** The encoder reading (output-side AS5047P where
+   fitted — only 6 boards, placement TBD, not one per joint —
+   otherwise the actuator's own motor-encoder or servo feedback)
+   when the joint is physically
    at the 0° pose [joints.md](joints.md) defines (neutral standing
    pose; elbows and knees at 0 are straight, since their ranges start
    at 0; ankle pitch at 0 is a flat foot). The offset lives in the
@@ -50,7 +53,8 @@ Three separate facts, recorded separately — a joint is not
 
 - Gate 2 in [testing.md](testing.md) has passed: rails metered,
   actuator IDs set on the bench and locked against the map in
-  [wiring.md](wiring.md), CAN bitrate chosen and written down.
+  [wiring.md](wiring.md), CAN bitrate (proposed 1 Mbps both buses)
+  verified at Gate 2 and written down.
 - Robot supported so it cannot fall, shells and outfit off (they go
   on last, per [assembly.md](assembly.md); never calibrate through a
   likeness shell, and never use a shell as a handle or a stop).
@@ -77,7 +81,9 @@ For each joint:
    level on the moving segment where the pose allows it. Use a tool,
    not fingers, to nudge a limb near a pinch point
    ([safety.md](safety.md)).
-2. Record the raw encoder reading as the zero offset candidate.
+2. Record the raw encoder reading (same source as above: output-side
+   where fitted, otherwise the actuator's own feedback) as the zero
+   offset candidate.
    Command the joint to 0 under power and confirm it returns to the
    same physical pose; if it settles somewhere else, the offset is
    wrong — find out why before continuing.

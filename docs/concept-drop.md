@@ -6,7 +6,7 @@ A short note on what SI-01 is, what is concept and what is built. Nothing here i
 
 **Super Intelligence Beauty (SI-01)** — a 1.75 m android officer. Porcelain face, warm brown eyes, glossy black blunt bob with full straight bangs, peaked navy cap with a gold spread-wing eagle badge. Navy double-breasted uniform with gold buttons and trim, red-trimmed epaulettes with stars-and-stripes shoulder panels, belt with a gold buckle, navy pencil skirt. Mirror-chrome articulated hands with real finger segments and knuckle joints, mirror-chrome segmented legs with clean knee rings, chrome high-heel boots. A faint thin white halo ring behind the head.
 
-She is presented as an officer, not a mascot: upright posture, crisp diction in the reference material, a salute, a stage. The build sheet (design spec v2) fixes her geometry: 240 parts, 18 optional, joint pivots in millimetres from the floor between the feet, overall height 1750 mm. Dimensions are design values scaled from the reference render, not physical measurements.
+She is presented as an officer, not a mascot: upright posture, crisp diction in the reference material, a salute, a stage. The build sheet (design spec v2) fixes her geometry: 240 parts, 18 optional — of which the teardown models 234 parts with 12 optional (eye assembly), because the sheet total includes 6 microphone parts and the mic is out — joint pivots in millimetres from the floor between the feet, overall height 1750 mm. Dimensions are design values scaled from the reference render, not physical measurements.
 
 ## What is built
 

@@ -4,6 +4,10 @@ Written spec for the face the 3D head is built to match. Sources: the full-body 
 
 *The target face: oval porcelain head, warm brown almond eyes, glossy black blunt bob with full straight bangs, peaked navy cap with a compact centered gold eagle badge. 680×688 JPEG reference close-up; the image binary is not yet in this repo (pending upload — the written spec below is the target until it lands). The detail sheet is a second source image, not yet copied into the repo. The microphone in the detail sheet is prop reference only; the mic is out of the model.*
 
+Credits: Super Intelligence Beauty (SI-01) was created by Tetsuo
+([@tetsuoai](https://x.com/tetsuoai)); AgenC
+([@a_g_e_n_c](https://x.com/a_g_e_n_c)) is also credited.
+
 ## Face
 
 - **Head:** narrow oval, porcelain physical material — clearcoat, subtle warm/cool mottling, roughness variation. Soft cheekbones, small straight nose, smaller rose-nude lips.
