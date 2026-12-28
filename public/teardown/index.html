@@ -4,8 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<link rel="icon" href="data:," />
-<title>Teardown · Super Intelligent Beauty (SI-01)</title>
+<meta name="theme-color" content="#05080f" />
+<meta name="description" content="Teardown and build guide for Super Intelligence Beauty (SI-01), created by Tetsuo (@tetsuoai); AgenC (@a_g_e_n_c) also credited. No microphone is part of the model or the recommended build." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%226%22 fill=%22%23d9b545%22/%3E%3C/svg%3E">
+<title>Teardown · Super Intelligence Beauty (SI-01)</title>
 <style>
   :root{
     --bg:#05080f; --panel:#070c16; --panel2:#0b1220; --panel3:#080e1a;
@@ -660,15 +662,19 @@
         <tr><td data-label="Subsystem">Fasteners</td><td data-label="Part">Hardened steel dowel pins Dia 3-12 mm, cut to length</td><td data-label="Supplier"><a href="https://www.mcmaster.com/products/dowel-pins/" target="_blank" rel="noopener noreferrer">McMaster-Carr</a></td><td data-label="Material">Hardened steel</td><td data-label="Qty">24</td></tr>
         <tr><td data-label="Subsystem">Head / eyes (optional eyes)</td><td data-label="Part">Waveshare OV2735 2MP USB camera (A)<br><small class="pn">PN OV2735 2MP USB Camera (A)</small></td><td data-label="Supplier"><a href="https://www.waveshare.com/ov2735-2mp-usb-camera-a.htm" target="_blank" rel="noopener noreferrer">Waveshare</a></td><td data-label="Material">PCB + lens</td><td data-label="Qty">2</td></tr>
         <tr><td data-label="Subsystem">Head / eyes</td><td data-label="Part">LED / small display behind eye lens</td><td data-label="Supplier">generic (no specific listing verified)</td><td data-label="Material">LED</td><td data-label="Qty">2</td></tr>
-        <tr><td data-label="Subsystem">Battery and BMS</td><td data-label="Part">48 V 20 Ah Li-ion 18650 13S6P pack (~960 Wh) with built-in BMS, CAN <span class="open-tag">Pending supplier quote</span></td><td data-label="Supplier"><a href="https://www.krlpower.com/battery/48v-20000mah-lithium-ion-battery-18650/" target="_blank" rel="noopener noreferrer">KRL Power (OEM)</a></td><td data-label="Material">18650 Li-ion cells, aluminium/plastic case</td><td data-label="Qty">1</td></tr>
+        <tr><td data-label="Subsystem">Battery and BMS</td><td data-label="Part">48 V 20 Ah Li-ion 18650 13S6P pack (~960 Wh) with built-in BMS, CAN (discharge rating TBD — 48 V rail rated-current sum 99.2 A (8 × 9.7 A + 3 × 7.2 A), peak-current sum 229.6 A (8 × 20 A + 3 × 23.2 A), CubeMars checked 2026-12-17 — pack/BMS continuous/peak discharge rating (currently unstated) or enforced per-actuator limits must cover the summed enforced load plus the buck rails, metered at Gate 2/3, rating TBD; nominal 960 Wh — summed rated-load reference 6,359.4 W, at most about 9 minutes sustained at that load (upper bound, not a duty-cycle prediction), runtime_h = usable_Wh ÷ measured_avg_W TBD Gate 2/3 metering) <span class="open-tag">Pending supplier quote</span></td><td data-label="Supplier"><a href="https://www.krlpower.com/battery/48v-20000mah-lithium-ion-battery-18650/" target="_blank" rel="noopener noreferrer">KRL Power (OEM)</a></td><td data-label="Material">18650 Li-ion cells, aluminium/plastic case</td><td data-label="Qty">1</td></tr>
         <tr><td data-label="Subsystem">Battery and BMS</td><td data-label="Part">54.6 V Li-ion charger, 5-10 A</td><td data-label="Supplier">generic (no specific listing verified)</td><td data-label="Material">—</td><td data-label="Qty">1</td></tr>
-        <tr><td data-label="Subsystem">Power distribution and wiring</td><td data-label="Part">Studica Power Control Panel</td><td data-label="Supplier"><a href="https://www.studica.com/power-control-panel" target="_blank" rel="noopener noreferrer">Studica</a></td><td data-label="Material">Plastic panel, copper bus</td><td data-label="Qty">1</td></tr>
-        <tr><td data-label="Subsystem">Power distribution and wiring</td><td data-label="Part">36/48 V to 12 V 10 A DC-DC buck</td><td data-label="Supplier"><a href="https://daygreen.com/en-en/products/36v-48v-to-12v-10a-120w-dc-dc-step-down-converter-voltage-regulator-smaller-type" target="_blank" rel="noopener noreferrer">Daygreen</a></td><td data-label="Material">Aluminium case</td><td data-label="Qty">1</td></tr>
-        <tr><td data-label="Subsystem">Power distribution and wiring</td><td data-label="Part">48 V to 24 V DC-DC converter, high current</td><td data-label="Supplier">generic (no specific listing verified)</td><td data-label="Material">—</td><td data-label="Qty">1</td></tr>
-        <tr><td data-label="Subsystem">Power distribution and wiring</td><td data-label="Part">DC-DC 5 V converter</td><td data-label="Supplier">generic (no specific listing verified)</td><td data-label="Material">—</td><td data-label="Qty">1</td></tr>
+        <tr><td data-label="Subsystem">Power distribution and wiring</td><td data-label="Part">Studica Power Control Panel (voltage/current rating unpublished on supplier page — do not wire the 48 V pack through it until supplier confirms a DC rating of at least 54.6 V; rated E-stop/main-switch replacement TBD)</td><td data-label="Supplier"><a href="https://www.studica.com/power-control-panel" target="_blank" rel="noopener noreferrer">Studica</a></td><td data-label="Material">Plastic panel, copper bus</td><td data-label="Qty">1</td></tr>
+        <tr><td data-label="Subsystem">Power distribution and wiring</td><td data-label="Part">36/48 V to 12 V 10 A DC-DC buck (input 30–60 V DC — covers 54.6 V full-charge pack; output 10 A / 120 W shared by wrist servos + Jetson, combined load verified at Gate 2)</td><td data-label="Supplier"><a href="https://daygreen.com/en-en/products/36v-48v-to-12v-10a-120w-dc-dc-step-down-converter-voltage-regulator-smaller-type" target="_blank" rel="noopener noreferrer">Daygreen</a></td><td data-label="Material">Aluminium case</td><td data-label="Qty">1</td></tr>
+        <tr><td data-label="Subsystem">Power distribution and wiring</td><td data-label="Part">48 V to 24 V DC-DC converter (15 actuators; rated-current sum 57.9 A, peak-current sum 181.2 A — continuous/peak rating or enforced per-actuator limits TBD, verified at Gate 2/3)</td><td data-label="Supplier">generic (no specific listing verified)</td><td data-label="Material">—</td><td data-label="Qty">1</td></tr>
+        <tr><td data-label="Subsystem">Power distribution and wiring</td><td data-label="Part">DC-DC 5 V converter (finger-servo input 3.7–6.0 V; continuous rating must cover ×12 all-stall 17.64 A + logic, or enforced per-servo Current Limit caps total under it — rating TBD, verified at Gate 2)</td><td data-label="Supplier">generic (no specific listing verified)</td><td data-label="Material">—</td><td data-label="Qty">1</td></tr>
         <tr><td data-label="Subsystem">Power distribution and wiring</td><td data-label="Part">Silicone wire 12-16 AWG, XT60/XT90, CAN twisted pair, fuse holders</td><td data-label="Supplier">generic (no specific listing verified)</td><td data-label="Material">Copper, silicone</td><td data-label="Qty">1</td></tr>
-        <tr><td data-label="Subsystem">Compute</td><td data-label="Part">NVIDIA Jetson Orin Nano Super Developer Kit<br><small class="pn">PN 945-13766-0000-000</small></td><td data-label="Supplier"><a href="https://www.sparkfun.com/nvidia-jetson-orin-nano-developer-kit.html" target="_blank" rel="noopener noreferrer">NVIDIA (SparkFun)</a></td><td data-label="Material">PCB, aluminium heatsink</td><td data-label="Qty">1</td></tr>
+        <tr><td data-label="Subsystem">Compute</td><td data-label="Part">NVIDIA Jetson Orin Nano Super Developer Kit (powered from the 12 V rail at its 9–20 V DC jack; never 24/48 V, USB-C data only)<br><small class="pn">PN 945-13766-0000-000</small></td><td data-label="Supplier"><a href="https://www.sparkfun.com/nvidia-jetson-orin-nano-developer-kit.html" target="_blank" rel="noopener noreferrer">NVIDIA (SparkFun)</a></td><td data-label="Material">PCB, aluminium heatsink</td><td data-label="Qty">1</td></tr>
+        <tr><td data-label="Subsystem">Compute</td><td data-label="Part">microSD card 64 GB UHS-1 or larger (Jetson boot storage; kit includes no removable storage — M.2 NVMe SSD alternative)</td><td data-label="Supplier">generic (no specific listing verified)</td><td data-label="Material">—</td><td data-label="Qty">1</td></tr>
         <tr><td data-label="Subsystem">Compute</td><td data-label="Part">Waveshare USB-CAN-A<br><small class="pn">PN USB-CAN-A</small></td><td data-label="Supplier"><a href="https://www.waveshare.com/usb-can-a.htm" target="_blank" rel="noopener noreferrer">Waveshare</a></td><td data-label="Material">PCB</td><td data-label="Qty">2</td></tr>
+        <tr><td data-label="Subsystem">Compute</td><td data-label="Part">CAN bus termination resistors 120 ohm, 1% (2 per CAN bus, one at each physical end; fit external only where the end device is not already terminated — verify ~60 ohm CAN_H to CAN_L power-off)</td><td data-label="Supplier">generic (no specific listing verified)</td><td data-label="Material">—</td><td data-label="Qty">4</td></tr>
+        <tr><td data-label="Subsystem">Compute</td><td data-label="Part">ROBOTIS U2D2 USB to TTL/RS-485 converter (finger-servo bus)<br><small class="pn">PN U2D2</small></td><td data-label="Supplier"><a href="https://docs.robotis.com/docs/parts/interface/u2d2/" target="_blank" rel="noopener noreferrer">ROBOTIS</a></td><td data-label="Material">PCB</td><td data-label="Qty">1</td></tr>
+        <tr><td data-label="Subsystem">Compute</td><td data-label="Part">Waveshare Bus Servo Adapter (A) USB/TTL (wrist-servo bus, one per wrist)<br><small class="pn">PN 25514</small></td><td data-label="Supplier"><a href="https://www.waveshare.com/busservoadaptera.htm" target="_blank" rel="noopener noreferrer">Waveshare</a></td><td data-label="Material">PCB</td><td data-label="Qty">2</td></tr>
         <tr><td data-label="Subsystem">IMU / sensors / encoders</td><td data-label="Part">BNO085 9-axis IMU module (GY-BNO085)<br><small class="pn">PN BNO085 (Digi-Key 9445940)</small></td><td data-label="Supplier"><a href="https://shillehtek.com/blogs/shillehtek-product-manuals/bno085-imu-pre-soldered-orientation-sensor-manual" target="_blank" rel="noopener noreferrer">ShillehTek / CEVA</a></td><td data-label="Material">PCB</td><td data-label="Qty">1</td></tr>
         <tr><td data-label="Subsystem">IMU / sensors / encoders</td><td data-label="Part">AS5047P encoder board, 14-bit<br><small class="pn">PN AS5047P</small></td><td data-label="Supplier"><a href="https://www.tindie.com/products/smallrobots/as5047p-encoder-board-for-robots-motor-control/" target="_blank" rel="noopener noreferrer">SmallRobots (Tindie)</a></td><td data-label="Material">PCB</td><td data-label="Qty">6</td></tr>
         <tr><td data-label="Subsystem">Optional outfit</td><td data-label="Part">Navy jacket, pencil skirt, cap, gold trim, brass buttons, belt</td><td data-label="Supplier">tailor / costume supplier</td><td data-label="Material">Wool blend, metal buttons</td><td data-label="Qty">1</td></tr>
@@ -678,11 +684,11 @@
       <h3 class="build-h">Still open — builder’s decisions</h3>
       <p class="build-p">The sheet fixes geometry and appearance. It does <strong>not</strong> specify the following. Where the <a href="#recommendedParts">recommended build parts</a> table above picks a part, that pick is only a suggestion — you can swap it:</p>
       <ul class="open-list">
-        <li><b>Actuator sizing</b><span class="open-tag">NOT IN SHEET</span><br/>Recommended build:<ul class="rb"><li>Hip (6 DOF): 6 × CubeMars AK80-6 KV100, Ø98 × 38.5 mm, 6 N·m rated / 12 N·m peak, 48 V, CAN + UART, driver built in. Fits the 40 × 110 × 40 mm hip envelope.</li><li>Knee (2 DOF): 2 × CubeMars AK80-6 KV100, fits the 40 × 120 × 40 mm knee envelope.</li><li>Ankle (4 DOF): 4 × CubeMars AK45-10 KV75, Ø53 × 43 mm, 2.5 / 7 N·m, 24 V. Fits inside the 60 mm ankle joint; the differential 2-DOF linkage is still a design task.</li><li>Waist (3 DOF): 3 × CubeMars AK70-10 KV100, Ø89 × 50.25 mm, 8.3 / 24.8 N·m. Neck (3 DOF): 3 × AK45-10 KV75.</li><li>Shoulder (6 DOF): 6 × CubeMars AK60-6 V1.1 KV140, Ø79 × 39.5 mm, 3 / 9 N·m, mounted on the torso / upper-arm side of the 64 mm shoulder joint. Elbow (2 DOF): 2 × AK45-10 KV75.</li><li>Wrist (6 DOF): 6 × Waveshare ST3215, 2.94 N·m stall at 12 V. Fingers: 12 × DYNAMIXEL XL330-M288-T (0.52 N·m stall, 5 V), tendon-driven from the palm and forearm because finger segments are only 9–11 mm wide.</li><li>Rough check: standing on one leg with the centre of mass about 50 mm off the hip axis needs about 25 N·m at the 52 kg proposal, so these picks suit slow walking and posing, not running. Continuous-torque margins: <b class="tbd">TBD</b>, verify on hardware.</li></ul></li>
+        <li><b>Actuator sizing</b><span class="open-tag">NOT IN SHEET</span><br/>Recommended build:<ul class="rb"><li>Hip (6 DOF): 6 × CubeMars AK80-6 KV100, Ø98 × 38.5 mm, 6 N·m rated / 12 N·m peak, 48 V, CAN + UART, driver built in. Fits the 40 × 110 × 40 mm hip envelope.</li><li>Knee (2 DOF): 2 × CubeMars AK80-6 KV100, fits the 40 × 120 × 40 mm knee envelope.</li><li>Ankle (4 DOF): 4 × CubeMars AK45-10 KV75, Ø53 × 43 mm, 2.5 / 7 N·m, 24 V. Fits inside the 60 mm ankle joint; the differential 2-DOF linkage is still a design task.</li><li>Waist (3 DOF): 3 × CubeMars AK70-10 KV100, Ø89 × 50.25 mm, 8.3 / 24.8 N·m. Neck (3 DOF): 3 × AK45-10 KV75.</li><li>Shoulder (6 DOF): 6 × CubeMars AK60-6 V1.1 KV140, Ø79 × 39.5 mm, 3 / 9 N·m, 24 V, mounted on the torso / upper-arm side of the 64 mm shoulder joint. Elbow (2 DOF): 2 × AK45-10 KV75.</li><li>Wrist (6 DOF): 6 × Waveshare ST3215, 2.94 N·m stall at 12 V. Fingers: 12 × DYNAMIXEL XL330-M288-T (0.52 N·m stall, 5 V), tendon-driven from the palm and forearm because finger segments are only 9–11 mm wide.</li><li>Rough check: standing on one leg with the centre of mass about 50 mm off the hip axis needs about 25 N·m at the 52 kg proposal, so these picks suit slow walking and posing, not running. Continuous-torque margins: <b class="tbd">TBD</b>, verify on hardware.</li></ul></li>
         <li><b>Materials</b><span class="open-tag">NOT IN SHEET</span><br/>Recommended build:<ul class="rb"><li>Frames, struts and hip housings: CNC 7075-T6 aluminium (Xometry quote).</li><li>Light brackets and covers: MJF PA12 nylon (±0.3 mm). High-load small inserts: SLM 316L stainless.</li><li>Chrome shells (58 chrome parts): plating-grade ABS, then etch, electroless Ni, Cu, Ni and Cr, about 20–50 µm in total.</li><li>Face and skull: SLA resin with a painted porcelain finish. Fasteners: 18-8 stainless socket heads (M1.6–M4). Pins: hardened steel dowels, Ø3–12 mm.</li><li>Wall thicknesses and infill: <b class="tbd">TBD</b>.</li></ul></li>
-        <li><b>Power</b><span class="open-tag">NOT IN SHEET</span><br/>Recommended build:<ul class="rb"><li>Pack: 48 V 20 Ah Li-ion 18650 13S6P (about 960 Wh) with a built-in BMS and CAN, 214 × 180 × 149 mm, 4 kg. It is sized against torso_core (212 × 344 × 159 mm), which is 2 mm narrower than the pack, so check the fit. Charger: 54.6 V, 5–10 A.</li><li>Rails: 48 V for the AK80/AK70/AK60 actuators; 48→24 V buck for the 24 V AK45 joints; 48→12 V 10 A buck for the ST3215 servos; 48→5 V buck for logic and XL330.</li><li>Main switch and E-stop: Studica Power Control Panel. Harness: 12–16 AWG silicone wire, XT60/XT90, CAN twisted pair, fuses.</li><li>Runtime, peak current budget and harness routing: <b class="tbd">TBD</b>.</li></ul></li>
-        <li><b>Mass</b><span class="open-tag">NOT IN SHEET</span><br/>Recommended build:<ul class="rb"><li>The recommended parts add up to about 32 kg on the robot from their listed per-part masses, or about 35 kg with the outfit (no microphone — mic is out). Several of those masses are lot estimates.</li><li>Breakdown: actuators about 10.9 kg; battery 4 kg; structure (CNC, MJF, SLM) about 7.5 kg; bearings about 3.3 kg; shells and face about 2.9 kg.</li><li>The viewer’s 52 kg is a labelled proposal, not a sheet value. Final mass: <b class="tbd">TBD</b>, weigh the build.</li></ul></li>
-        <li><b>Control &amp; electronics</b><span class="open-tag">NOT IN SHEET</span><br/>Recommended build:<ul class="rb"><li>Compute: NVIDIA Jetson Orin Nano Super Developer Kit (up to 67 TOPS, 8 GB).</li><li>Buses: 2 × Waveshare USB-CAN-A to the CubeMars actuators; TTL serial bus for the ST3215 and XL330 servos (the XL330 bus adapter is <b class="tbd">TBD</b>).</li><li>Sensors: BNO085 9-axis IMU in the torso; AS5047P 14-bit output-side encoders (the actuators include their own motor encoders); 2 × OV2735 USB cameras behind the eyes. No microphone — mic is out.</li><li>Software: the Drive simulator follows a DAMP / STAND / MOVE mode model with velocity caps of 0.4 m/s and 0.8 rad/s. It is a kinematic simulation, not a balance controller.</li><li>Balance and gait controller on hardware, CAN bitrate and IDs: <b class="tbd">TBD</b>.</li></ul></li>
+        <li><b>Power</b><span class="open-tag">NOT IN SHEET</span><br/>Recommended build:<ul class="rb"><li>Pack: 48 V 20 Ah Li-ion 18650 13S6P (about 960 Wh) with a built-in BMS and CAN, 214 × 180 × 149 mm, 4 kg. It is sized against torso_core (212 × 344 × 159 mm), which is 2 mm narrower than the pack, so check the fit. Charger: 54.6 V, 5–10 A.</li><li>Rails: 48 V for the AK80/AK70 actuators only (rated-current sum 99.2 A (8 × 9.7 A + 3 × 7.2 A), peak-current sum 229.6 A (8 × 20 A + 3 × 23.2 A), CubeMars checked 2026-12-17 — pack/BMS continuous/peak discharge rating (currently unstated) or enforced per-actuator limits must cover the summed enforced load plus the buck rails, metered at Gate 2/3, rating TBD; nominal 960 Wh — summed rated-load reference 6,359.4 W, at most about 9 minutes sustained at that load (upper bound, not a duty-cycle prediction), runtime_h = usable_Wh ÷ measured_avg_W TBD Gate 2/3 metering); 48→24 V buck for the 24 V AK45 and AK60-6 V1.1 joints (AK60-6 V1.1 is 24 V rated, CubeMars checked 2026-12-17 — never the 48 V rail; rated-current sum 57.9 A (9 × 2.1 A + 6 × 6.5 A), peak-current sum 181.2 A (9 × 5 A + 6 × 22.7 A), CubeMars checked 2026-12-17 — converter continuous/peak rating or enforced per-actuator limits must cover the summed enforced load, metered at Gate 2/3, rating TBD); 48→12 V 10 A buck for the ST3215 servos; 48→5 V buck for logic and XL330 (input 3.7–6.0 V, stall 1.47 A each, 12 stalled = 17.64 A before logic — converter rating or enforced Current Limit must cover it). Full-charge gate: AK70/AK80 driver maximum 52 V DC vs 54.6 V pack at full charge — no direct fully-charged connection until the regulated-stage / charge-cap / written CubeMars confirmation choice is locked (TBD).</li><li>Main switch and E-stop: Studica Power Control Panel rating unpublished — do not wire the 48 V pack through it until the supplier confirms a DC rating of at least 54.6 V (full-charge voltage); a rated, latching E-stop/main switch is TBD. Harness: 12–16 AWG silicone wire, XT60/XT90, CAN twisted pair, fuses.</li><li>Runtime, peak current budget and harness routing: <b class="tbd">TBD</b>.</li></ul></li>
+        <li><b>Mass</b><span class="open-tag">NOT IN SHEET</span><br/>Recommended build:<ul class="rb"><li>The recommended build is estimated at about 32 kg on the robot, or about 35 kg with the outfit (no microphone — mic is out). No per-part masses are listed anywhere; the five categories below sum to about 28.6 kg, so the total includes about 3.4 kg unallocated (compute, wiring, fasteners, sensors). Several masses are lot estimates.</li><li>Breakdown: actuators about 10.9 kg; battery 4 kg; structure (CNC, MJF, SLM) about 7.5 kg; bearings about 3.3 kg; shells and face about 2.9 kg.</li><li>The viewer’s 52 kg is a labelled proposal, not a sheet value. Final mass: <b class="tbd">TBD</b>, weigh the build.</li></ul></li>
+        <li><b>Control &amp; electronics</b><span class="open-tag">NOT IN SHEET</span><br/>Recommended build:<ul class="rb"><li>Compute: NVIDIA Jetson Orin Nano Super Developer Kit (up to 67 TOPS, 8 GB; powered from the 12 V rail at its 9–20 V DC jack, never 24/48 V, USB-C data only) plus 1 × microSD card 64 GB UHS-1 or larger as boot storage — the kit includes no removable storage (an M.2 NVMe SSD is the alternative), so without one she cannot boot.</li><li>Buses: 2 × Waveshare USB-CAN-A to the CubeMars actuators; TTL serial bus for the ST3215 servos via 2 × Waveshare Bus Servo Adapter (A) (one per wrist, USB mode) and a ROBOTIS U2D2 USB-to-TTL converter for the XL330 finger servos (signal only; 5 V rail separate).</li><li>Sensors: 1 × BNO085 9-axis IMU in the torso; 6 × AS5047P 14-bit output-side encoders (placement TBD — six boards, not one per joint; other joints read the actuator's own motor encoder or servo feedback); 2 × OV2735 USB cameras behind the eyes. No microphone — mic is out.</li><li>Software: the Drive simulator follows a DAMP / STAND / MOVE mode model with velocity caps of 0.4 m/s and 0.8 rad/s. It is a kinematic simulation, not a balance controller.</li><li>Balance and gait controller on hardware: <b class="tbd">TBD</b>. CAN bitrate proposed 1 Mbps on both buses (CubeMars AK driver spec; verify at Gate 2); each bus terminated with exactly two 120 ohm resistors, one at each physical end (~60 ohm CAN_H to CAN_L power-off; fit the ordered external resistors only where an end device is not already terminated); bus IDs proposed in the wiring doc.</li></ul></li>
         <li><b>Tolerances &amp; fits</b><span class="open-tag">NOT IN SHEET</span><br/>Recommended build:<ul class="rb"><li>From the sheet: knee pin Ø12 mm, leg pins Ø10–12 mm, finger knuckle pins Ø3 mm.</li><li>Bearings: THK RB 5013 is 50 × 80 × 13 mm, and its 80 mm OD is wider than the 70 mm hip_joint part, so check the housing. SKF 7204 BEP is 20 × 47 × 14 mm; use a 12 mm bore bearing if the knee pin stays Ø12.</li><li>Process: MJF PA12 is ±0.3 mm. Chrome mating surfaces need an allowance for the 20–50 µm plating stack.</li><li>Shaft and housing fit classes, CNC tolerance block, gear backlash limits: <b class="tbd">TBD</b>.</li></ul></li>
       </ul>
     </section>
@@ -836,20 +842,20 @@ function std(o){
   return new THREE.MeshStandardMaterial(o);
 }
 var MAT = {
-  navy:      std({ color:0x0e1729, roughness:0.85, metalness:0.0, envMapIntensity:0.25, clearcoat:0, sheen:0.3, sheenColor:new THREE.Color(0x22345a) }),
-  navyLight: std({ color:0x14203a, roughness:0.82, metalness:0.0, envMapIntensity:0.25, clearcoat:0 }),
-  navyDark:  std({ color:0x080f1e, roughness:0.88, metalness:0.0, envMapIntensity:0.2, clearcoat:0 }),
+  navy:      std({ color:0x1d3464, roughness:0.52, metalness:0.1, envMapIntensity:0.45, sheen:0.55, sheenColor:new THREE.Color(0x3d5a96) }),
+  navyLight: std({ color:0x273c66, roughness:0.5,  metalness:0.18, envMapIntensity:0.5 }),
+  navyDark:  std({ color:0x111c33, roughness:0.58, metalness:0.15, envMapIntensity:0.45 }),
   gold:      std({ color:0xd9b545, roughness:0.18, metalness:1.0,  envMapIntensity:1.25, clearcoat:0.5 }),
   goldDark:  std({ color:0xa8842a, roughness:0.42, metalness:1.0,  envMapIntensity:0.9 }),
-  chrome:    std({ color:0x828c99, roughness:0.26, metalness:1.0,  envMapIntensity:0.95, clearcoat:0.15, sheen:0 }),
-  chromeDark:std({ color:0x4d565f, roughness:0.45, metalness:0.9,  envMapIntensity:0.55, clearcoat:0, sheen:0 }),
+  chrome:    std({ color:0xe9eef5, roughness:0.2, metalness:0.88,  envMapIntensity:1.25, clearcoat:0.5 }),
+  chromeDark:std({ color:0xb9c2cd, roughness:0.34, metalness:0.9,  envMapIntensity:1.0 }),
   blackGloss:std({ color:0x07090d, roughness:0.1,  metalness:0.4,  envMapIntensity:0.95 }),
-  hair:      std({ color:0x0b0b0f, roughness:0.56, metalness:0.0, envMapIntensity:0.22, clearcoat:0.22, sheen:0 }),
-  porcelain: std({ color:0xd9ae8a, roughness:0.46, metalness:0.0, envMapIntensity:0.32, clearcoat:0.22, sheen:0.25, sheenColor:new THREE.Color(0xe8c4a4) }),
+  hair:      std({ color:0x060608, roughness:0.36, metalness:0.0, envMapIntensity:0.28 }),
+  porcelain: std({ color:0xf6e2cf, roughness:0.42, metalness:0.05, envMapIntensity:0.55 }),
   eyeBrown:  std({ color:0x5a3418, roughness:0.14, metalness:0.1,  envMapIntensity:0.8 }),
-  eyeWhite:  std({ color:0xe9ddd0, roughness:0.32, metalness:0.0,  envMapIntensity:0.3 }),
+  eyeWhite:  std({ color:0xf7f3ec, roughness:0.25, metalness:0.0,  envMapIntensity:0.5 }),
   rose:      std({ color:0xb45a64, roughness:0.5,  metalness:0.05, envMapIntensity:0.5 }),
-  redTrim:   std({ color:0x8f1220, roughness:0.7, metalness:0.0, envMapIntensity:0.25, clearcoat:0 }),
+  redTrim:   std({ color:0xa3161f, roughness:0.45, metalness:0.1 }),
   beltBlack: std({ color:0x0a0d14, roughness:0.45, metalness:0.25, envMapIntensity:0.6 })
 };
 
@@ -1015,9 +1021,9 @@ function V(x,y,z){ return new THREE.Vector3(x,y,z); }
 (function buildHead(){
   /* smooth sphere helper for the face */
   function sphS(r, mat, x, y, z, opts){ return M(new THREE.SphereGeometry(r, 64, 48), mat, x, y, z, opts); }
-  var lipMat = std({ color:0x9e2f35, roughness:0.42, metalness:0.0, sheen:0.3, sheenColor:new THREE.Color(0xf0b8b0) });
+  var lipMat = std({ color:0xc98b82, roughness:0.42, metalness:0.0, sheen:0.3, sheenColor:new THREE.Color(0xf0b8b0) });
   var browMat = std({ color:0x1c1512, roughness:0.7, metalness:0.0 });
-  var irisMat = std({ color:0x331a08, roughness:0.12, metalness:0.05, clearcoat:1.0, clearcoatRoughness:0.05 });
+  var irisMat = std({ color:0x6a3a17, roughness:0.12, metalness:0.05, clearcoat:1.0, clearcoatRoughness:0.05 });
 
   /* cap crown */
   var crown = grp();
@@ -1164,9 +1170,9 @@ function V(x,y,z){ return new THREE.Vector3(x,y,z); }
   /* jacket shell — lathe profile, elliptical */
   var jacket = grp();
   var pts = [
-    new THREE.Vector2(0.14, 0), new THREE.Vector2(0.13, 0.07),
-    new THREE.Vector2(0.136, 0.18), new THREE.Vector2(0.176, 0.29),
-    new THREE.Vector2(0.172, 0.37), new THREE.Vector2(0.144, 0.435),
+    new THREE.Vector2(0.15, 0), new THREE.Vector2(0.154, 0.07),
+    new THREE.Vector2(0.164, 0.18), new THREE.Vector2(0.178, 0.29),
+    new THREE.Vector2(0.174, 0.37), new THREE.Vector2(0.15, 0.435),
     new THREE.Vector2(0.09, 0.475), new THREE.Vector2(0.056, 0.49)
   ];
   var shell = M(new THREE.LatheGeometry(pts, 44), MAT.navy, 0, 0, 0);
@@ -1178,7 +1184,7 @@ function V(x,y,z){ return new THREE.Vector3(x,y,z); }
     jacket.add(shoulderCap);
     var pocket = box(0.075, 0.028, 0.014, MAT.navyDark, s * 0.088, 0.1, 0.104);
     pocket.rotation.x = -0.1; pocket.rotation.y = s * -0.28;
-    var pocketTrim = box(0.075, 0.004, 0.016, MAT.goldDark, s * 0.088, 0.116, 0.104);
+    var pocketTrim = box(0.075, 0.006, 0.016, MAT.gold, s * 0.088, 0.116, 0.104);
     pocketTrim.rotation.x = -0.1; pocketTrim.rotation.y = s * -0.28;
     add(jacket, pocket, pocketTrim);
   });
@@ -1250,14 +1256,14 @@ function V(x,y,z){ return new THREE.Vector3(x,y,z); }
 
   /* gold collar trim */
   var collar = grp();
-  var collarRing = torus(0.077, 0.0065, MAT.goldDark, 0, 0, 0);
+  var collarRing = torus(0.079, 0.013, MAT.gold, 0, 0, 0);
   collarRing.rotation.x = Math.PI / 2 - 0.12;
   collarRing.scale.set(1, 0.82, 1);
   var collarBand = cyl(0.082, 0.088, 0.045, MAT.navy, 0, -0.012, 0, { open:true, side:THREE.DoubleSide });
   collarBand.scale.z = 0.82;
   add(collar, collarRing, collarBand);
   [-1, 1].forEach(function(s){
-    var vTrim = box(0.007, 0.17, 0.006, MAT.goldDark, s * 0.042, -0.1, 0.1);
+    var vTrim = box(0.011, 0.17, 0.008, MAT.gold, s * 0.042, -0.1, 0.1);
     vTrim.rotation.z = s * 0.42;
     vTrim.rotation.x = 0.14;
     collar.add(vTrim);
@@ -1268,11 +1274,11 @@ function V(x,y,z){ return new THREE.Vector3(x,y,z); }
 
   /* waist belt */
   var belt = grp();
-  var beltBand = cyl(0.136, 0.138, 0.04, MAT.beltBlack, 0, 0, 0);
+  var beltBand = cyl(0.16, 0.162, 0.056, MAT.beltBlack, 0, 0, 0);
   beltBand.scale.z = 0.76;
-  var buckle = box(0.056, 0.038, 0.014, MAT.gold, 0, 0, 0.102);
-  var buckleIn = box(0.04, 0.024, 0.016, MAT.beltBlack, 0, 0, 0.102);
-  var buckleBar = box(0.007, 0.024, 0.018, MAT.gold, 0, 0, 0.103);
+  var buckle = box(0.072, 0.046, 0.016, MAT.gold, 0, 0, 0.122);
+  var buckleIn = box(0.05, 0.028, 0.018, MAT.beltBlack, 0, 0, 0.122);
+  var buckleBar = box(0.008, 0.028, 0.02, MAT.gold, 0, 0, 0.123);
   add(belt, beltBand, buckle, buckleIn, buckleBar);
   addPart('torso','Waist belt with gold buckle','Black belt composite, gold buckle','W 32 cm · H 5.5 cm · buckle 7 × 4.5 cm',
     'Black waist belt cinching the jacket, closed with a rectangular gold buckle.',
@@ -1280,16 +1286,16 @@ function V(x,y,z){ return new THREE.Vector3(x,y,z); }
 
   /* jacket skirt flare */
   var flare = grp();
-  var flareShell = cyl(0.154, 0.167, 0.19, MAT.navy, 0, 0.025, 0,
+  var flareShell = cyl(0.156, 0.196, 0.165, MAT.navy, 0, 0, 0,
     { open:true, side:THREE.DoubleSide, seg:44 });
-  flareShell.scale.z = 0.74;
-  var flareHem = torus(0.167, 0.0035, MAT.redTrim, 0, -0.07, 0);
+  flareShell.scale.z = 0.78;
+  var flareHem = torus(0.196, 0.0055, MAT.gold, 0, -0.082, 0);
   flareHem.rotation.x = Math.PI / 2;
-  flareHem.scale.set(1, 0.74, 1);
+  flareHem.scale.set(1, 0.78, 1);
   add(flare, flareShell, flareHem);
   addPart('torso','Jacket skirt flare','Navy composite shell, gold hem','Hem Ø 41 cm · H 16 cm',
     'Flared jacket skirt over the hips, finished with a thin gold hem line.',
-    flare, V(0, 0.82, 0), V(0, -0.34, 0.14));
+    flare, V(0, 0.905, 0), V(0, -0.34, 0.14));
 
   /* back vent panel */
   var vent = grp();
@@ -1307,7 +1313,7 @@ function V(x,y,z){ return new THREE.Vector3(x,y,z); }
 (function buildPelvis(){
   var hip = grp();
   var hipShell = sph(0.1, MAT.navy, 0, 0, 0);
-  hipShell.scale.set(1.52, 1.08, 1.16);
+  hipShell.scale.set(1.78, 1.12, 1.28);
   var waistBand = cyl(0.152, 0.16, 0.05, MAT.navyDark, 0, 0.085, 0);
   waistBand.scale.z = 0.78;
   add(hip, hipShell, waistBand);
@@ -1319,16 +1325,16 @@ function V(x,y,z){ return new THREE.Vector3(x,y,z); }
    ['Skirt panel back', Math.PI - 0.95, -0.46, 'Back skirt panel balancing the front panel over the seat.']
   ].forEach(function(cfg){
     var panel = grp();
-    var shell = cyl(0.163, 0.176, 0.17, MAT.navy, 0, 0.025, 0,
+    var shell = cyl(0.185, 0.215, 0.155, MAT.navyLight, 0, 0, 0,
       { open:true, side:THREE.DoubleSide, seg:36, thetaStart:cfg[1], thetaLength:1.9 });
-    shell.scale.z = 0.76;
-    var hem = torus(0.176, 0.0035, MAT.redTrim, 0, -0.06, 0, 1.9);
+    shell.scale.z = 0.8;
+    var hem = torus(0.215, 0.0055, MAT.gold, 0, -0.077, 0, 1.9);
     hem.rotation.x = Math.PI / 2;
     hem.rotation.z = cfg[2] > 0 ? (Math.PI / 2 - 0.95) : (Math.PI / 2 - 0.95 + Math.PI);
-    hem.scale.set(1, 0.76, 1);
+    hem.scale.set(1, 0.8, 1);
     add(panel, shell, hem);
     addPart('pelvis', cfg[0], 'Navy composite panel, gold hem', 'Arc W 30 cm · H 15 cm',
-      cfg[3], panel, V(0, 0.81, 0), V(0, -0.18, cfg[2]));
+      cfg[3], panel, V(0, 0.845, 0), V(0, -0.18, cfg[2]));
   });
 })();
 
@@ -1396,11 +1402,11 @@ function buildArm(s){
     wrist, V(s * 0.303, 0.862, 0.042), V(s * 0.56, -0.14, 0.16));
 
   var palm = grp();
-  var palmBody = box(0.048, 0.086, 0.022, MAT.chromeDark, 0, 0, 0);
-  var palmPlate = box(0.036, 0.06, 0.007, MAT.blackGloss, 0, 0.002, 0.013);
-  var knuckleBar = cyl(0.011, 0.011, 0.05, MAT.blackGloss, 0, -0.043, 0.004, { seg:18 });
-  knuckleBar.rotation.z = Math.PI / 2;
-  add(palm, palmBody, palmPlate, knuckleBar);
+  var palmBody = box(0.056, 0.09, 0.03, MAT.chrome, 0, 0, 0);
+  var palmPlate = box(0.042, 0.06, 0.008, MAT.chromeDark, 0, 0.004, -0.016);
+  var palmDot = sph(0.008, MAT.gold, 0, 0.02, 0.017);
+  palmDot.scale.z = 0.5;
+  add(palm, palmBody, palmPlate, palmDot);
   palm.rotation.z = s * 0.06;
   palm.rotation.x = -0.08;
   addPart(asm, sideName + ' palm','Polished chrome','W 5.5 cm · L 8.5 cm',
@@ -1484,15 +1490,15 @@ function buildLeg(s){
     thigh, V(x, 0.67, 0), V(s * 0.14, 0.1, 0));
 
   var knee = grp();
-  var kneeBall = sph(0.046, MAT.chromeDark, 0, 0, 0);
+  var kneeBall = sph(0.058, MAT.chrome, 0, 0, 0);
   kneeBall.scale.set(1, 0.92, 1);
-  var kneeHinge = cyl(0.046, 0.046, 0.082, MAT.chromeDark, 0, 0, 0);
+  var kneeHinge = cyl(0.06, 0.06, 0.078, MAT.chromeDark, 0, 0, 0);
   kneeHinge.rotation.z = Math.PI / 2;
-  var kneeCap = sph(0.036, MAT.chromeDark, 0, 0.002, 0.028);
-  kneeCap.scale.set(1, 1.12, 0.55);
+  var kneeCap = sph(0.04, MAT.chrome, 0, 0.004, 0.038);
+  kneeCap.scale.set(1, 1, 0.55);
   add(knee, kneeBall, kneeHinge, kneeCap);
   [-1, 1].forEach(function(xs){
-    var pin = cyl(0.016, 0.016, 0.01, MAT.chromeDark, xs * 0.044, 0, 0);
+    var pin = cyl(0.02, 0.02, 0.012, MAT.gold, xs * 0.042, 0, 0);
     pin.rotation.z = Math.PI / 2;
     knee.add(pin);
   });
@@ -1522,53 +1528,46 @@ function buildLeg(s){
     ankle, V(x, 0.178, 0.002), V(s * 0.44, -0.05, 0.12));
 
   var boot = grp();
-  var shaft = cyl(0.042, 0.047, 0.13, MAT.chrome, 0, 0.05, -0.004);
-  shaft.scale.z = 0.92;
-  var shaftTrim = torus(0.043, 0.003, MAT.chromeDark, 0, 0.112, -0.004);
+  var shaft = cyl(0.05, 0.054, 0.13, MAT.chrome, 0, 0.05, -0.004);
+  var shaftTrim = torus(0.051, 0.006, MAT.gold, 0, 0.112, -0.004);
   shaftTrim.rotation.x = Math.PI / 2;
-  var last = new THREE.Shape();
-  last.moveTo(-0.052, 0.055);
-  last.quadraticCurveTo(-0.06, -0.01, -0.052, -0.038);
-  last.quadraticCurveTo(-0.02, -0.052, 0.012, -0.068);
-  last.lineTo(0.1, -0.08);
-  last.quadraticCurveTo(0.142, -0.08, 0.148, -0.066);
-  last.quadraticCurveTo(0.13, -0.048, 0.082, -0.03);
-  last.quadraticCurveTo(0.045, -0.008, 0.038, 0.03);
-  last.lineTo(0.034, 0.055);
-  last.lineTo(-0.052, 0.055);
-  var foot = M(new THREE.ExtrudeGeometry(last, { depth:0.052, bevelEnabled:true, bevelThickness:0.007, bevelSize:0.006, bevelSegments:3, curveSegments:24 }), MAT.chrome, 0.033, 0, 0);
-  foot.rotation.y = -Math.PI / 2;
-  var sole = box(0.056, 0.009, 0.105, MAT.beltBlack, 0, -0.079, 0.082);
-  add(boot, shaft, shaftTrim, foot, sole);
+  var foot = box(0.082, 0.052, 0.23, MAT.chrome, 0, -0.05, 0.038);
+  var sole = box(0.088, 0.018, 0.235, MAT.chromeDark, 0, -0.082, 0.038);
+  var strap = box(0.09, 0.02, 0.05, MAT.navy, 0, -0.02, 0.055);
+  var strapBuckle = box(0.03, 0.024, 0.012, MAT.gold, s * 0.046, -0.02, 0.055);
+  add(boot, shaft, shaftTrim, foot, sole, strap, strapBuckle);
   addPart(asm, sideName + ' heeled boot','Polished chrome, navy strap','L 24 cm · shaft H 12 cm',
     'Chrome heeled boot with a gold-trimmed shaft and navy ankle strap.',
     boot, V(x, 0.082, 0), V(s * 0.52, -0.03, 0.28));
 
   var heel = grp();
-  var heelBody = box(0.054, 0.084, 0.058, MAT.chromeDark, 0, -0.006, 0);
-  var heelTip = box(0.054, 0.012, 0.057, MAT.blackGloss, 0, -0.052, 0);
+  var heelBody = cyl(0.02, 0.013, 0.09, MAT.chrome, 0, 0, 0, { seg:20 });
+  heelBody.scale.set(1.25, 1, 1.7);
+  var heelTip = cyl(0.014, 0.014, 0.012, MAT.gold, 0, -0.05, 0, { seg:20 });
+  heelTip.scale.set(1.25, 1, 1.7);
   add(heel, heelBody, heelTip);
   heel.rotation.x = 0.06;
   addPart(asm, sideName + ' boot heel','Polished chrome, gold tip','H 9 cm',
     'Tapered chrome stiletto heel finished with a gold tip.',
-    heel, V(x, 0.052, -0.044), V(s * 0.56, -0.035, -0.2));
+    heel, V(x, 0.052, -0.058), V(s * 0.56, -0.035, -0.2));
 
   var toe = grp();
-  var toeCapMesh = sph(0.03, MAT.chrome, 0, 0, 0);
-  toeCapMesh.scale.set(0.82, 0.62, 1.3);
-  var toeStripe = box(0.044, 0.005, 0.007, MAT.chromeDark, 0, 0.008, 0.03);
+  var toeCapMesh = sph(0.045, MAT.chrome, 0, 0, 0);
+  toeCapMesh.scale.set(0.95, 0.68, 1.15);
+  var toeStripe = box(0.07, 0.01, 0.012, MAT.gold, 0, 0.012, 0.038);
   toeStripe.rotation.x = 0.5;
   add(toe, toeCapMesh, toeStripe);
   addPart(asm, sideName + ' toe cap','Polished chrome, gold stripe','W 8.5 cm · L 7 cm',
     'Rounded chrome toe cap with a gold slash across the front.',
-    toe, V(x, 0.03, 0.118), V(s * 0.6, 0.0, 0.44));
+    toe, V(x, 0.045, 0.148), V(s * 0.6, 0.0, 0.44));
 }
 buildLeg(1);
 buildLeg(-1);
 
 
 
-/* ================= DETAIL PASS — 234 modeled parts (sheet: 240 incl. excluded mic) ==========   Names/IDs follow the sheet's LEG DETAIL, ARM DETAIL, HAND DETAIL and
+/* ================= DETAIL PASS — 234 modeled parts (sheet: 240 incl. excluded mic) =================
+   Names/IDs follow the sheet's LEG DETAIL, ARM DETAIL, HAND DETAIL and
    EXPLODED panels where readable. Arm interior is design extrapolation
    per the sheet header; anything not readable stays PROPOSAL. */
 var JOINTS = {
@@ -2191,8 +2190,8 @@ function renderInspector(){
         '+Z = up · origin = floor between feet.</p>' +
         '<div class="stat-grid">' +
           '<div class="stat"><div class="n">1750 mm</div><div class="l">Overall height, floor to cap top · design value</div></div>' +
-          '<div class="stat"><div class="n">234</div><div class="l">Parts modeled · ' + optionalCount + ' optional (eye) · sheet 240 incl. excluded mic</div></div>' +
-          '<div class="stat"><div class="n">12</div><div class="l">Optional parts · eye assembly</div></div>' +
+          '<div class="stat"><div class="n">' + PARTS.length + '</div><div class="l">Parts modeled · ' + optionalCount + ' optional (eye) · sheet 240 incl. excluded mic</div></div>' +
+          '<div class="stat"><div class="n">' + optionalCount + '</div><div class="l">Optional parts · eye assembly</div></div>' +
           '<div class="stat"><div class="n">~52 kg</div><div class="l">Mass <span class="prop">PROPOSAL — not in sheet</span></div></div>' +
         '</div>' +
         '<h4 style="margin:16px 0 0;font-family:var(--serif);letter-spacing:.14em;color:var(--gold);font-size:13px">JOINTS — PIVOT XYZ MM (LEFT SIDE, MIRROR X FOR RIGHT)</h4>' +
@@ -2870,7 +2869,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else scheduleInit();
 })();
 </script>
-<div class="ca-foot" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 10px;font-size:11px;color:#9fb0c4;background:#070b11;border-top:1px solid #1f2d40"><span>CA:</span><code style="font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10.5px;color:#d6e2f0;word-break:break-all">F5eymT86pT8TEV81WbNviTX9RgyNTJ4jausUgfnipump</code><button type="button" class="ca-copy" style="font:600 10.5px system-ui;color:#d9b545;background:transparent;border:1px solid #d9b54566;border-radius:6px;padding:2px 7px;cursor:pointer">Copy</button></div>
+<div class="ca-foot" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 10px;font-size:11px;color:#9fb0c4;background:#070b11;border-top:1px solid #1f2d40;min-width:0"><span>CA:</span><code style="font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10.5px;color:#d6e2f0;word-break:break-all;user-select:all">F5eymT86pT8TEV81WbNviTX9RgyNTJ4jausUgfnipump</code><button type="button" class="ca-copy" style="font:600 10.5px system-ui;color:#d9b545;background:transparent;border:1px solid #d9b54566;border-radius:6px;padding:2px 7px;cursor:pointer;flex:none" aria-label="Copy contract address">Copy</button></div>
 <script>(function(){document.querySelectorAll('.ca-copy').forEach(function(b){b.addEventListener('click',function(){var t='F5eymT86pT8TEV81WbNviTX9RgyNTJ4jausUgfnipump';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()});b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)})})})();</script>
 <div id="tdTools" style="position:absolute;right:10px;top:10px;z-index:8;display:flex;gap:8px"><button type="button" id="tdRec" aria-label="Record video" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(8,12,20,.75);display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;font:600 12px ui-monospace,monospace"><i style="width:16px;height:16px;border-radius:50%;background:#e0242b;display:inline-block"></i></button></div>
 <script>
