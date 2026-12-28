@@ -32,8 +32,8 @@
   "weight_ramp_rate_engaging_per_s": 5,
   "weight_ramp_rate_settling_per_s": 7,
   "weight_zero_below": 0.003,
-  "turn_in_place_cadence_speed_m_s": 0.2,
-  "turn_in_place_note": "when vx is 0 the phase advances at cadence(0.2)"
+  "turn_in_place_cadence_speed_m_s": 0,
+  "turn_in_place_note": "when vx is 0 the phase advances at cadence(0) (1.0 Hz walk); turning steps in place"
  },
  "cadence": {
   "definition": "leg cycles per second (left foot phase 0..1)",
@@ -63,7 +63,7 @@
   "right_foot_phase_offset": 0.5,
   "cycle_period_at_rest_s": 1.0,
   "cycle_period_at_max_speed_s": 0.6897,
-  "stance_profile": "linear backward sweep from +S/2 to -S/2",
+  "stance_profile": "smoothstep sweep from +S/2 to -S/2 (foot velocity eases to zero at touchdown/liftoff)",
   "swing_profile": "cosine-eased forward sweep from -S/2 to +S/2",
   "run_cycle_period_at_max_speed_s": 0.4082,
   "run_stance_fraction": 0.42,
@@ -72,7 +72,7 @@
  },
  "foot": {
   "lift_height_m": 0.07,
-  "lift_profile": "H * sin(pi * u) over swing",
+  "lift_profile": "H * sin^2(pi * u) over swing (zero lift rate at liftoff/touchdown)",
   "toe_clearance_dorsiflexion_max_deg": 8,
   "run_lift_height_m": 0.12,
   "run_note": "lift blends 0.07 -> 0.12 m by runW",
@@ -131,7 +131,7 @@
    },
    {
     "t_s": 0.9,
-    "hip_pitch": -30,
+    "hip_pitch": -20,
     "knee": 95,
     "ankle_pitch": -15
    },

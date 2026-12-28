@@ -136,7 +136,7 @@ server.registerTool(
   'sim_action',
   {
     title: 'sim_action',
-    description: 'Run a simulated action: wave, kick, kick left, kick right, sit, bow, stand, balance, damp, reset ball, runmode on, runmode off. Needs the drive page open with ?bridge=1.',
+    description: 'Run a simulated action: wave, kick, kick left, kick right, sit, bow, stand, balance, damp, reset ball, runmode on, runmode off, expression neutral, expression singing, expression smirk, expression shout. Needs the drive page open with ?bridge=1.',
     inputSchema: { name: z.string().describe('action name, e.g. "wave" or "kick"') },
   },
   async ({ name }) => simResult(await sendCommand('action', { name }), { action: name }),
@@ -281,8 +281,8 @@ server.registerTool(
 
 const guardSchema = {
   enabled: z.boolean().optional().describe('turn the guard rule on/off (default off)'),
-  max_joint_temp_c: z.number().nullable().optional().describe('refuse motion above this hottest-joint temperature in C (sim proxy); null clears'),
-  min_battery_pct: z.number().nullable().optional().describe('refuse motion below this battery % (sim value); null clears'),
+  max_joint_temp_c: z.number().min(-50).max(300).nullable().optional().describe('refuse motion above this hottest-joint temperature in C (sim proxy, 25 idle to 60 max, so a sim trip needs a limit under 60); -50..300, null clears (default null)'),
+  min_battery_pct: z.number().min(0).max(100).nullable().optional().describe('refuse motion below this battery % (sim value is fixed at 100, so this only trips on a hardware bridge); 0..100, null clears (default null)'),
   stop_on_fault: z.boolean().optional().describe('refuse motion while any fault is present (default true when guard is on)'),
 }
 const toGuard = (g: Record<string, unknown> = {}) => ({
@@ -319,7 +319,7 @@ server.registerTool(
   'set_guard',
   {
     title: 'set_guard',
-    description: 'Set the user-owned guard rule on the drive page (off by default). While enabled, motion verbs (set_velocity, set_joints, set_pose, kick) are refused and velocity is zeroed if a fault is present (stop_on_fault), the hottest-joint sim temperature exceeds max_joint_temp_c, or the sim battery falls below min_battery_pct. damp/stand always stay available. Needs the drive page open with ?bridge=1.',
+    description: 'Set the user-owned guard rule on the drive page (off by default). While enabled, motion verbs (set_velocity, set_joints, set_pose, play_sequence, kick, balance, plus bridge start/stick/action) are refused and velocity is zeroed if a fault is present (stop_on_fault), the hottest-joint sim temperature exceeds max_joint_temp_c, or the sim battery falls below min_battery_pct. damp/stand always stay available. Needs the drive page open with ?bridge=1.',
     inputSchema: guardSchema,
   },
   async (g) => {

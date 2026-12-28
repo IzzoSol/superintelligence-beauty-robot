@@ -1,5 +1,5 @@
 import { DOFS, DOF_BY_NAME, clampDof, resolveDof } from './joints'
-import { gaitFrame, kickFrame, KICK_DURATION, cadence, smooth, critDamp, RUN_MAX_VX, type Frame } from './gait'
+import { gaitFrame, kickFrame, KICK_DURATION, cadence, smooth, RUN_MAX_VX, type Frame } from './gait'
 import { POSES, SEQUENCES, PRESET_NAMES, type Joints, type SeqKey } from './poses'
 
 export type Mode = 'DAMP' | 'STAND' | 'MOVE'
@@ -20,6 +20,17 @@ interface Action {
 
 const MAX_VX = 0.4
 const MAX_YAW = 0.8
+// Bounded queued commands / root offset: walk/run already cap at 20 m, but
+// turn/wait were unbounded (turn 1e9 spins the queue for years, wait 1e9
+// blocks it) and rootY/rootZ accepted any finite value (pelvis teleports
+// kilometres, colliders follow). Caps: two full turns, a minute's pause,
+// and a pelvis offset around the authored poses (sit is -0.355/-0.355).
+export const MAX_TURN_DEG = 720
+export const MAX_WAIT_S = 60
+export const ROOT_Y_RANGE: [number, number] = [-0.6, 0.2]
+export const ROOT_Z_RANGE: [number, number] = [-0.6, 0.6]
+const clampRootY = (v: number) => Math.min(ROOT_Y_RANGE[1], Math.max(ROOT_Y_RANGE[0], v))
+const clampRootZ = (v: number) => Math.min(ROOT_Z_RANGE[1], Math.max(ROOT_Z_RANGE[0], v))
 const zeroJoints = (): Joints => Object.fromEntries(DOFS.map((d) => [d.name, 0]))
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
@@ -37,11 +48,8 @@ export class Sim {
   drive: { vx: number; vyaw: number } | null = null // held keys / on-screen pad
   holdUntil = 0 // ms timestamp: a timed external velocity command (api/bridge) stays active until then
   gaitW = 0
-  gaitWVel = 0 // critically damped gait-weight velocity (see critDamp in gait.ts)
   run = false // run mode: raises the speed cap to RUN_MAX_VX and blends in the run cycle
   runW = 0 // 0..1 blend weight for the run cycle; ramps so walk <-> run never snaps
-  runWVel = 0
-  accel = { x: 0, yaw: 0 } // jerk-limited acceleration state, so speed changes ease in/out
   phase = 0
   com: [number, number] = [0, 0]
   queue: Action[] = []
@@ -72,17 +80,21 @@ export class Sim {
   // ---- joint / pose control ----
   setJoint(name: string, deg: number) {
     const d = DOF_BY_NAME[name]
-    if (!d) return false
+    if (!d || !Number.isFinite(deg)) return false
     this.tween = null
     this.target[name] = clampDof(name, deg)
     return true
   }
-  setRoot(y: number, z: number) { this.targetRoot = { y, z } }
+  setRoot(y: number, z: number) { if (Number.isFinite(y) && Number.isFinite(z)) this.targetRoot = { y: clampRootY(y), z: clampRootZ(z) } }
 
   tweenTo(to: Joints, rootY = 0, rootZ = 0, dur = 0.9) {
     const full = zeroJoints()
-    for (const k in to) full[k] = clampDof(k, to[k])
-    this.tween = { from: { ...this.target }, to: full, fy: this.targetRoot.y, ty: rootY, fz: this.targetRoot.z, tz: rootZ, t: 0, dur }
+    for (const k in to) if (DOF_BY_NAME[k] && Number.isFinite(to[k])) full[k] = clampDof(k, to[k])
+    // Fail closed on non-finite root/duration (dur 0/NaN divides by zero in update).
+    const ty = Number.isFinite(rootY) ? clampRootY(rootY) : this.targetRoot.y
+    const tz = Number.isFinite(rootZ) ? clampRootZ(rootZ) : this.targetRoot.z
+    const d = Number.isFinite(dur) && dur > 0 ? Math.min(dur, 10) : 0.9
+    this.tween = { from: { ...this.target }, to: full, fy: this.targetRoot.y, ty, fz: this.targetRoot.z, tz, t: 0, dur: d }
   }
 
   private requireActive(): boolean {
@@ -92,7 +104,7 @@ export class Sim {
   }
 
   stand() { this.mode = 'STAND'; this.stop(false); this.tweenTo({}, 0, 0, 0.8); this.say('out', 'STAND: holding the standing pose') }
-  balance() { if (this.mode === 'DAMP') { this.say('err', 'robot is in DAMP: run `stand` first'); return } this.stop(false); this.mode = 'MOVE'; this.holdUntil = 0; this.say('out', 'MOVE: balancing in place (simulated)') }
+  balance() { if (this.mode === 'DAMP') { this.say('err', 'robot is in DAMP: run `stand` first'); return } this.mode = 'MOVE'; this.cmd = { vx: 0, vyaw: 0 }; this.holdUntil = 0; this.say('out', 'MOVE: balancing in place (simulated)') }
   damp() {
     this.stop(false); this.mode = 'DAMP'
     this.tweenTo({ Neck_Pitch: -25, Waist_Pitch: 12, L_Shoulder_Roll: 6, R_Shoulder_Roll: 6, L_Elbow: 12, R_Elbow: 12, L_Knee: 4, R_Knee: 4 }, 0, 0, 1.2)
@@ -137,7 +149,7 @@ export class Sim {
 
   setJoints(map: Joints, duration = 0.8) {
     const to = { ...this.target }
-    for (const k in map) { if (!DOF_BY_NAME[k]) { this.say('err', `unknown joint ${k}`); return } to[k] = map[k] }
+    for (const k in map) { if (!DOF_BY_NAME[k]) { this.say('err', `unknown joint ${k}`); return } if (!Number.isFinite(map[k])) { this.say('err', `${k} must be a finite number`); return } to[k] = map[k] }
     this.tweenTo(to, this.targetRoot.y, this.targetRoot.z, duration)
   }
 
@@ -169,6 +181,7 @@ export class Sim {
   }
 
   walk(meters: number) {
+    if (!Number.isFinite(meters) || Math.abs(meters) > 20) { this.say('err', 'walk distance must be a finite number within 20 m'); return }
     if (!this.requireActive()) return
     let start = 0
     this.enqueue({
@@ -186,6 +199,7 @@ export class Sim {
   /** Run a distance at the run cap (requires run mode; use `walk` for walking).
    *  Named runDistance (not `run`): the `run` name is already the run-mode flag field. */
   runDistance(meters: number) {
+    if (!Number.isFinite(meters) || Math.abs(meters) > 20) { this.say('err', 'run distance must be a finite number within 20 m'); return }
     if (!this.requireActive()) return
     if (!this.run) { this.say('err', 'run mode is off: turn Run on first, then `run <m>`'); return }
     let start = 0
@@ -205,6 +219,7 @@ export class Sim {
     })
   }
   turn(deg: number) {
+    if (!Number.isFinite(deg) || Math.abs(deg) > MAX_TURN_DEG) { this.say('err', `turn angle must be a finite number within ${MAX_TURN_DEG} deg`); return }
     if (!this.requireActive()) return
     let start = 0
     const total = Math.abs(deg) * Math.PI / 180
@@ -220,7 +235,7 @@ export class Sim {
       },
     })
   }
-  wait(sec: number) { let t = 0; this.enqueue({ label: `wait ${sec}s`, step: (dt) => ((t += dt) >= sec) }) }
+  wait(sec: number) { if (!Number.isFinite(sec) || sec < 0 || sec > MAX_WAIT_S) { this.say('err', `wait must be a finite number in 0..${MAX_WAIT_S} s`); return } let t = 0; this.enqueue({ label: `wait ${sec}s`, step: (dt) => ((t += dt) >= sec) }) }
   doKick(side: 'L' | 'R') {
     if (!this.requireActive()) return
     let started = false
@@ -246,6 +261,8 @@ export class Sim {
 
   /** Held-key / pad driving: -1..1 forward and turn. The forward cap is RUN_MAX_VX in run mode, 0.4 m/s otherwise. */
   setDrive(f: number, turn: number) {
+    if (!Number.isFinite(f) || !Number.isFinite(turn)) { this.drive = null; return }
+    f = Math.max(-1, Math.min(1, f)); turn = Math.max(-1, Math.min(1, turn))
     if (f === 0 && turn === 0) { if (this.drive) { this.drive = null } return }
     if (this.mode === 'DAMP') return
     if (this.mode === 'STAND') { this.mode = 'MOVE'; this.say('info', 'mode STAND -> MOVE') }
@@ -257,6 +274,7 @@ export class Sim {
   addKeyframe(time?: number) {
     const last = this.timeline.keys.length ? this.timeline.keys[this.timeline.keys.length - 1].t : -1
     const t = time ?? (last < 0 ? 0 : last + 1)
+    if (!Number.isFinite(t) || t < 0) { this.say('err', 'keyframe time must be a finite number >= 0'); return }
     this.timeline.keys.push({ t, joints: { ...this.target }, rootY: this.targetRoot.y, rootZ: this.targetRoot.z })
     this.timeline.keys.sort((a, b) => a.t - b.t)
     this.say('out', `keyframe added at ${t.toFixed(2)} s (${this.timeline.keys.length} total)`)
@@ -271,15 +289,33 @@ export class Sim {
   importTimeline(text: string) {
     try {
       const j = JSON.parse(text)
-      if (j.format !== 'si01-drive-timeline' || !Array.isArray(j.keys)) throw new Error('not a si01-drive-timeline file')
-      this.timeline.keys = j.keys.map((k: Keyframe) => ({ t: +k.t, joints: k.joints ?? {}, rootY: k.rootY ?? 0, rootZ: k.rootZ ?? 0 })).sort((a: Keyframe, b: Keyframe) => a.t - b.t)
+      if (j.format !== 'si01-drive-timeline' || j.version !== 1 || !Array.isArray(j.keys)) throw new Error('not a si01-drive-timeline version 1 file')
+      // Fail closed: validate every keyframe before replacing the current
+      // timeline, so a malformed file cannot inject NaN times/angles
+      // (which would poison the pose) or out-of-limit joint targets.
+      const keys: Keyframe[] = j.keys.map((k: Keyframe, i: number) => {
+        if (!k || typeof k !== 'object' || !Number.isFinite(k.t) || k.t < 0) throw new Error(`keyframe ${i}: t must be a finite number >= 0`)
+        if (!k.joints || typeof k.joints !== 'object' || Array.isArray(k.joints)) throw new Error(`keyframe ${i}: joints must be an object`)
+        const joints: Joints = {}
+        for (const [name, v] of Object.entries(k.joints)) {
+          if (!DOF_BY_NAME[name]) throw new Error(`keyframe ${i}: unknown joint "${name}"`)
+          if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`keyframe ${i}: ${name} must be a finite number`)
+          joints[name] = clampDof(name, v)
+        }
+        const rootY = k.rootY ?? 0, rootZ = k.rootZ ?? 0
+        if (!Number.isFinite(rootY) || !Number.isFinite(rootZ)) throw new Error(`keyframe ${i}: rootY/rootZ must be finite numbers`)
+        return { t: k.t, joints, rootY: clampRootY(rootY), rootZ: clampRootZ(rootZ) }
+      }).sort((a: Keyframe, b: Keyframe) => a.t - b.t)
+      this.timeline.keys = keys
       this.timeline.loop = !!j.loop
-      this.say('out', `timeline imported (${this.timeline.keys.length} keyframes)`)
+      this.timeline.playing = false
+      this.say('out', `timeline imported (${keys.length} keyframes)`)
     } catch (e) { this.say('err', `import failed: ${(e as Error).message}`) }
   }
 
   // ---- frame update ----
   update(dt: number) {
+    if (!Number.isFinite(dt) || dt <= 0) return
     dt = Math.min(dt, 0.05)
     // pose layer: timeline playback or tween
     const tl = this.timeline
@@ -310,19 +346,9 @@ export class Sim {
     }
     if (this.holdUntil && performance.now() > this.holdUntil) { this.holdUntil = 0; this.cmd = { vx: 0, vyaw: 0 } }
     const want = this.drive ?? this.cmd
-    // Jerk-limited velocity: acceleration itself ramps (8 m/s^3, 20 rad/s^3) instead of switching
-    // on/off in one frame, so stride length S = vx / 2f and every joint driven by it ease through
-    // start/stop and the run-cap cut instead of kinking. Peak accel is unchanged (1.2 / 3).
-    const jerk = (cur: number, vel: number, target: number, aMax: number, jMax: number) => {
-      const wantA = Math.max(-aMax, Math.min(aMax, (target - vel) / Math.max(dt, 1e-4)))
-      return cur + Math.max(-jMax * dt, Math.min(jMax * dt, wantA - cur))
-    }
-    this.accel.x = jerk(this.accel.x, this.vx, want.vx, 1.2, 8)
-    this.accel.yaw = jerk(this.accel.yaw, this.vyaw, want.vyaw, 3, 20)
-    this.vx += this.accel.x * dt
-    this.vyaw += this.accel.yaw * dt
-    if (Math.abs(want.vx - this.vx) < 0.002) { this.vx = want.vx; this.accel.x = 0 }
-    if (Math.abs(want.vyaw - this.vyaw) < 0.002) { this.vyaw = want.vyaw; this.accel.yaw = 0 }
+    const accV = 1.2 * dt, accY = 3 * dt
+    this.vx += Math.max(-accV, Math.min(accV, want.vx - this.vx))
+    this.vyaw += Math.max(-accY, Math.min(accY, want.vyaw - this.vyaw))
 
     // base motion
     this.base.heading += this.vyaw * dt
@@ -335,14 +361,14 @@ export class Sim {
     // gait weight and phase (run weight ramps alongside, so walk <-> run blends instead of snapping)
     const g = Math.abs(this.vx) + 0.25 * Math.abs(this.vyaw)
     const moving = g > 0.015 && !this.kick
-    ;[this.gaitW, this.gaitWVel] = critDamp(this.gaitW, this.gaitWVel, moving ? 1 : 0, moving ? 7 : 9, dt)
-    this.gaitW = Math.min(1, Math.max(0, this.gaitW))
+    this.gaitW += ((moving ? 1 : 0) - this.gaitW) * Math.min(1, dt * (moving ? 5 : 7))
+    if (this.gaitW < 0.003 && !moving) { this.gaitW = 0 }
     // The run cycle engages only once she is actually moving fast: below ~0.45 m/s run mode
     // is still a walk (fast tiny steps at 1.9 Hz look wrong), and the gate ramps 0.45 -> 0.8 m/s
     // so walk <-> run blends instead of snapping. Velocity still eases at 1.2 m/s^2.
     const runTarget = this.run && moving ? smooth((Math.abs(this.vx) - 0.45) / 0.35) : 0
-    ;[this.runW, this.runWVel] = critDamp(this.runW, this.runWVel, runTarget, 6, dt)
-    this.runW = Math.min(1, Math.max(0, this.runW))
+    this.runW += (runTarget - this.runW) * Math.min(1, dt * 4)
+    if (this.runW < 0.003) { this.runW = 0 }
     // keep the last phase when the gait stops: restarting mid-cycle would snap the legs
     if (this.gaitW > 0) this.phase = (this.phase + (cadence(this.vx, false) * (1 - this.runW) + cadence(this.vx, true) * this.runW) * dt) % 1
 

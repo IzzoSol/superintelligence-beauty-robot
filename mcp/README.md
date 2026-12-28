@@ -8,6 +8,10 @@ Open to everyone. Two parts:
    - [`/api/decisions.json`](https://izzosol.github.io/superintelligence-beauty-robot/api/decisions.json): the six build decisions with recommended-build numbers
    - [`/api/gait.json`](https://izzosol.github.io/superintelligence-beauty-robot/api/gait.json): gait parameters from the drive simulation
    - [`/api/state-schema.json`](https://izzosol.github.io/superintelligence-beauty-robot/api/state-schema.json): JSON schema of the drive state
+   - [`/api/actuator-map.json`](https://izzosol.github.io/superintelligence-beauty-robot/api/actuator-map.json): joint to actuator/bus/rail map for all 32 DOF (PROPOSAL)
+   - [`/api/parts.csv`](https://izzosol.github.io/superintelligence-beauty-robot/api/parts.csv): order/quote sheet generated from `parts.json` (do not hand-edit)
+   - [`/api/si01.urdf`](https://izzosol.github.io/superintelligence-beauty-robot/api/si01.urdf): URDF model (PROPOSAL/SIM; placeholder limits/masses labelled)
+   - [`/api/si01.xml`](https://izzosol.github.io/superintelligence-beauty-robot/api/si01.xml): MuJoCo MJCF model, same tree as the URDF (PROPOSAL/SIM)
 2. **`mcp/`**: a Node stdio MCP server (TypeScript, `@modelcontextprotocol/sdk`) with data tools and live sim controls.
 
 ## Setup
@@ -43,7 +47,7 @@ npm test           # stdio client test: data tools + live bridge test (fake driv
 | `sim_set_velocity` | `vx?` 0..1.6 m/s, `vyaw?` -0.8..0.8 rad/s, `duration_ms?` | drives at the clamped speed/turn (page caps `vx` to 0.4 m/s unless run mode is on) |
 | `sim_set_run` | `on` (boolean) | run mode on/off: cap 1.6 m/s + running gait, or back to the 0.4 m/s walk cap |
 | `sim_stick` | `x`, `y` in -1..1, `duration_ms?` | virtual stick: `y` forward/back, `x` right/left; same path as the mobile thumb stick; `y` maps to the active cap (0.4 walk / 1.6 run) |
-| `sim_action` | `name`: wave, kick, kick left, kick right, sit, bow, stand, balance, damp, reset ball, runmode on, runmode off | runs the action |
+| `sim_action` | `name`: wave, kick, kick left, kick right, sit, bow, stand, balance, damp, reset ball, runmode on, runmode off, expression neutral, expression singing, expression smirk, expression shout | runs the action |
 | `get_state` | none | live sim state: mode, action, joints (radians, with limits), velocity, base, timeline, running/paused/run/speedCap |
 | `set_mode` | `mode`: damp, stand, balance | sets the sim mode |
 | `set_velocity` | `vx?` 0..1.6 m/s, `vy?` (ignored), `vyaw?` -0.8..0.8 rad/s, `duration_ms?` | drives at the clamped speed/turn; `vy` is accepted and ignored (forward/turn gait only) |
@@ -54,7 +58,7 @@ npm test           # stdio client test: data tools + live bridge test (fake driv
 | `reset_ball` | none | resets the ball to its start position |
 | `stop` | none | zeroes velocity, clears queued actions (same as `sim_stop`) |
 | `preflight` | `action?`, `max_state_age_ms?`, guard fields? | check before motion, sends nothing: mode, armed, sim health (fault/alert/temp/battery proxies), guard verdict, state age, `ready` + `reasons`; refuses without live state |
-| `set_guard` | `enabled?`, `max_joint_temp_c?`, `min_battery_pct?`, `stop_on_fault?` | user-owned guard rule, off by default; while on, motion verbs refuse and velocity zeroes on fault/temp/battery trip (`damp`/`stand` always allowed) |
+| `set_guard` | `enabled?`, `max_joint_temp_c?`, `min_battery_pct?`, `stop_on_fault?` | user-owned guard rule, off by default (`max_joint_temp_c` -50..300 / `min_battery_pct` 0..100, both default `null`, `stop_on_fault` default true); while on, motion verbs refuse and velocity zeroes on fault/temp/battery trip (`damp`/`stand` always allowed); sim temp proxy runs 25-60 C and sim battery is fixed 100%, so only a temp limit under 60 trips in the sim |
 | `get_module_checklist` | none | per-module accounted counts from parts.json (head/torso/arms/legs/structure/power/compute/optional), mirror warning for arms+legs; no page needed |
 
 Example calls:
@@ -72,7 +76,7 @@ Example calls:
 { "name": "set_joints", "arguments": { "joints": { "L_Hip_Pitch": 0.3 } } }
 { "name": "get_state", "arguments": {} }
 { "name": "preflight", "arguments": { "action": "set_velocity" } }
-{ "name": "set_guard", "arguments": { "enabled": true, "max_joint_temp_c": 60, "min_battery_pct": 20 } }
+{ "name": "set_guard", "arguments": { "enabled": true, "max_joint_temp_c": 50, "min_battery_pct": 20 } }
 { "name": "get_module_checklist", "arguments": {} }
 ```
 
@@ -89,3 +93,5 @@ Values outside the gait limits are clamped: `vx` to 0..1.6 m/s (the page further
 Apache-2.0
 
 How to program her (verbs, preflight, guard, copy-paste examples): see [docs/programming.md](../docs/programming.md).
+
+SI-01 was created by Tetsuo ([@tetsuoai](https://x.com/tetsuoai)); AgenC ([@a_g_e_n_c](https://x.com/a_g_e_n_c)) is also credited. No microphone is part of the model or the build — mic is out.

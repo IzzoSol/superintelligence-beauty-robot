@@ -1,6 +1,6 @@
 {
   "robot": "Super Intelligence Beauty (SI-01)",
-  "note": "Recommended parts chosen to fit the sheet envelopes. Picks are suggestions; the sheet does not specify them. Priced DIY BOM: docs/bom.md and /api/parts.csv (checked 2026-12-14). Microphone is out: no mic in the model, parts or BOM.",
+  "note": "Recommended parts chosen to fit the sheet envelopes. Picks are suggestions; the sheet does not specify them. No prices are published.",
   "parts": [
     {
       "subsystem": "Hip actuators (6 DOF: pitch/roll/yaw x2)",
@@ -256,7 +256,7 @@
     },
     {
       "subsystem": "Battery and BMS",
-      "part": "48 V 20 Ah Li-ion 18650 13S6P pack (~960 Wh) with built-in BMS, CAN",
+      "part": "48 V 20 Ah Li-ion 18650 13S6P pack (~960 Wh) with built-in BMS, CAN (discharge rating TBD — 48 V rail rated-current sum 99.2 A (8 × 9.7 A + 3 × 7.2 A), peak-current sum 229.6 A (8 × 20 A + 3 × 23.2 A), CubeMars checked 2026-12-17 — pack/BMS continuous/peak discharge rating (currently unstated) or enforced per-actuator limits must cover the summed enforced load plus the buck rails, metered at Gate 2/3, rating TBD; nominal 960 Wh — summed rated-load reference 6,359.4 W, at most about 9 minutes sustained at that load (upper bound, not a duty-cycle prediction), runtime_h = usable_Wh ÷ measured_avg_W TBD Gate 2/3 metering)",
       "supplier": "KRL Power (OEM)",
       "supplier_url": "https://www.krlpower.com/battery/48v-20000mah-lithium-ion-battery-18650/",
       "material": "18650 Li-ion cells, aluminium/plastic case",
@@ -277,7 +277,7 @@
     },
     {
       "subsystem": "Power distribution and wiring",
-      "part": "Studica Power Control Panel",
+      "part": "Studica Power Control Panel (voltage/current rating unpublished on supplier page — do not wire the 48 V pack through it until supplier confirms a DC rating of at least 54.6 V; rated E-stop/main-switch replacement TBD)",
       "supplier": "Studica",
       "supplier_url": "https://www.studica.com/power-control-panel",
       "material": "Plastic panel, copper bus",
@@ -288,7 +288,7 @@
     },
     {
       "subsystem": "Power distribution and wiring",
-      "part": "36/48 V to 12 V 10 A DC-DC buck",
+      "part": "36/48 V to 12 V 10 A DC-DC buck (input 30–60 V DC — covers 54.6 V full-charge pack; output 10 A / 120 W shared by wrist servos + Jetson, combined load verified at Gate 2)",
       "supplier": "Daygreen",
       "supplier_url": "https://daygreen.com/en-en/products/36v-48v-to-12v-10a-120w-dc-dc-step-down-converter-voltage-regulator-smaller-type",
       "material": "Aluminium case",
@@ -299,7 +299,7 @@
     },
     {
       "subsystem": "Power distribution and wiring",
-      "part": "48 V to 24 V DC-DC converter, high current",
+      "part": "48 V to 24 V DC-DC converter (15 actuators; rated-current sum 57.9 A, peak-current sum 181.2 A — continuous/peak rating or enforced per-actuator limits TBD, verified at Gate 2/3)",
       "supplier": "generic (no specific listing verified)",
       "material": "—",
       "qty": 1,
@@ -309,7 +309,7 @@
     },
     {
       "subsystem": "Power distribution and wiring",
-      "part": "DC-DC 5 V converter",
+      "part": "DC-DC 5 V converter (finger-servo input 3.7–6.0 V; continuous rating must cover ×12 all-stall 17.64 A + logic, or enforced per-servo Current Limit caps total under it — rating TBD, verified at Gate 2)",
       "supplier": "generic (no specific listing verified)",
       "material": "—",
       "qty": 1,
@@ -329,7 +329,7 @@
     },
     {
       "subsystem": "Compute",
-      "part": "NVIDIA Jetson Orin Nano Super Developer Kit",
+      "part": "NVIDIA Jetson Orin Nano Super Developer Kit (powered from the 12 V rail at its 9–20 V DC jack; never 24/48 V, USB-C data only)",
       "supplier": "NVIDIA (SparkFun)",
       "supplier_url": "https://www.sparkfun.com/nvidia-jetson-orin-nano-developer-kit.html",
       "material": "PCB, aluminium heatsink",
@@ -340,6 +340,16 @@
     },
     {
       "subsystem": "Compute",
+      "part": "microSD card 64 GB UHS-1 or larger (Jetson boot storage; kit includes no removable storage — M.2 NVMe SSD alternative)",
+      "supplier": "generic (no specific listing verified)",
+      "material": "—",
+      "qty": 1,
+      "status": "sourced",
+      "part_number": null,
+      "link_type": "none"
+    },
+    {
+      "subsystem": "Compute",
       "part": "Waveshare USB-CAN-A",
       "supplier": "Waveshare",
       "supplier_url": "https://www.waveshare.com/usb-can-a.htm",
@@ -347,6 +357,38 @@
       "qty": 2,
       "status": "sourced",
       "part_number": "USB-CAN-A",
+      "link_type": "buy"
+    },
+    {
+      "subsystem": "Compute",
+      "part": "CAN bus termination resistors 120 ohm, 1% (2 per CAN bus, one at each physical end; fit external only where the end device is not already terminated — verify ~60 ohm CAN_H to CAN_L power-off)",
+      "supplier": "generic (no specific listing verified)",
+      "material": "—",
+      "qty": 4,
+      "status": "sourced",
+      "part_number": null,
+      "link_type": "none"
+    },
+    {
+      "subsystem": "Compute",
+      "part": "ROBOTIS U2D2 USB to TTL/RS-485 converter (finger-servo bus)",
+      "supplier": "ROBOTIS",
+      "supplier_url": "https://docs.robotis.com/docs/parts/interface/u2d2/",
+      "material": "PCB",
+      "qty": 1,
+      "status": "sourced",
+      "part_number": "U2D2",
+      "link_type": "buy"
+    },
+    {
+      "subsystem": "Compute",
+      "part": "Waveshare Bus Servo Adapter (A) USB/TTL (wrist-servo bus, one per wrist)",
+      "supplier": "Waveshare",
+      "supplier_url": "https://www.waveshare.com/busservoadaptera.htm",
+      "material": "PCB",
+      "qty": 2,
+      "status": "sourced",
+      "part_number": "25514",
       "link_type": "buy"
     },
     {

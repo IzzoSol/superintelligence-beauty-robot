@@ -7,6 +7,7 @@
     "action": { "type": "string", "description": "current queued action, e.g. idle, walk 2.00 m, kick right, driving, running" },
     "base": { "type": "object", "properties": { "x": { "type": "number", "description": "m" }, "z": { "type": "number", "description": "m" }, "heading": { "type": "number", "description": "rad, + = left" } } },
     "velocity": { "type": "object", "properties": { "vx": { "type": "number", "description": "m/s, cap 0.4 walking, 1.6 in run mode" }, "vyaw": { "type": "number", "description": "rad/s, cap 0.8" } } },
+    "expression": { "enum": ["neutral", "singing", "smirk", "shout"], "description": "face expression state" },
     "joints": { "type": "object", "additionalProperties": { "type": "object", "properties": { "pos": { "type": "number" }, "target": { "type": "number" }, "min": { "type": "number" }, "max": { "type": "number" } }, "description": "radians" } },
     "units": { "type": "object" },
     "simulation": { "const": true },

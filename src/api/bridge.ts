@@ -3,7 +3,7 @@
 // Dead-man: if no command arrives for 2 s while the bridge is driving, velocity goes to 0.
 import { action, activeCap, ctl, pause, reset, setRun, setSpeed, setTurn, start, stop, MAX_YAW, RUN_MAX_VX } from './simControl'
 import { releaseStick, setStick, stick } from './stick'
-import { createDriveApi } from './driveApi'
+import { assertGuard, createDriveApi } from './driveApi'
 import { sim } from '../sim/sim'
 
 // Full programmatic API (window.si01): set_mode / set_joints / set_pose / play_sequence / kick /
@@ -11,11 +11,22 @@ import { sim } from '../sim/sim'
 const api = createDriveApi(sim)
 
 export const BRIDGE_URL = 'ws://localhost:8765'
+
+/** Bridge URL actually dialled: default port, or ?bridge_port=<n> when the
+ * MCP server was started with SI01_BRIDGE_PORT=<n> (the page cannot read
+ * the server's environment, so the override must be told to both sides). */
+export function bridgeUrl() {
+  try {
+    const p = Number(new URLSearchParams(location.search).get('bridge_port'))
+    if (Number.isInteger(p) && p >= 1 && p <= 65535) return `ws://localhost:${p}`
+  } catch { /* fall through to default */ }
+  return BRIDGE_URL
+}
 export const DEAD_MAN_MS = 2000
 
 // Verbs sim.exec accepts (see src/sim/sim.ts run1 + help text). The bridge validates
 // play_sequence scripts against this list because exec swallows bad verbs silently.
-const SEQ_VERBS = ['help', 'run', 'runmode', 'pose', 'joint', 'joints', 'walk', 'turn', 'kick', 'stop', 'stand', 'balance', 'damp', 'wait', 'key', 'play', 'pause', 'loop', 'timeline', 'reset', 'state']
+const SEQ_VERBS = ['help', 'expression', 'run', 'runmode', 'pose', 'joint', 'joints', 'walk', 'turn', 'kick', 'stop', 'stand', 'balance', 'damp', 'wait', 'key', 'play', 'pause', 'loop', 'timeline', 'reset', 'state']
 
 type Msg = { id?: unknown; cmd?: string; action_name?: string; guard?: Record<string, unknown>; vx?: number; vy?: number; vyaw?: number; x?: number; y?: number; duration_ms?: number; duration_s?: number; name?: string; action?: string; mode?: string; joints?: Record<string, number>; script?: string; side?: string }
 let stickTimer: ReturnType<typeof setTimeout> | undefined
@@ -58,7 +69,7 @@ export function installBridge(onStatus?: (s: 'connecting' | 'connected' | 'disco
     if (!['status', 'get_state', 'preflight'].includes(m.cmd ?? '')) lastCmdAt = performance.now()
     let note: string | undefined
     switch (m.cmd) {
-      case 'start': start(); bridgeDriving = true; break
+      case 'start': assertGuard(sim); start(); bridgeDriving = true; break
       case 'pause': pause(); bridgeDriving = false; clearTimeout(velTimer); break
       case 'stop': stop(); bridgeDriving = false; clearTimeout(velTimer); break
       case 'reset': reset(); bridgeDriving = false; clearTimeout(velTimer); break
@@ -79,6 +90,7 @@ export function installBridge(onStatus?: (s: 'connecting' | 'connected' | 'disco
       case 'kick': api.kick(m.side === 'left' ? 'left' : 'right'); break
       case 'reset_ball': api.resetBall(); break
       case 'set_velocity': {
+        assertGuard(sim)
         if (m.vx !== undefined) {
           const vx = Number(m.vx)
           if (!Number.isFinite(vx)) throw new Error('vx must be a number')
@@ -96,6 +108,7 @@ export function installBridge(onStatus?: (s: 'connecting' | 'connected' | 'disco
         break
       }
       case 'stick': {
+        if (Number(m.x ?? 0) !== 0 || Number(m.y ?? 0) !== 0) assertGuard(sim)
         clearTimeout(stickTimer)
         setStick(Number(m.x ?? 0), Number(m.y ?? 0))
         bridgeDriving = stick.x !== 0 || stick.y !== 0
@@ -108,6 +121,7 @@ export function installBridge(onStatus?: (s: 'connecting' | 'connected' | 'disco
         // sim.exec only flips the sim's own run flag, while the speed cap lives in the
         // controls (ctl.run). Without this, sim_set_run reports ok but the cap stays 0.4.
         const n = String(m.name ?? m.action ?? '').trim().toLowerCase()
+        if (!['stand', 'damp', 'reset ball', 'runmode off'].includes(n) && !n.startsWith('expression')) assertGuard(sim)
         if (n === 'runmode on') setRun(true)
         else if (n === 'runmode off') setRun(false)
         else action(String(m.name ?? m.action ?? ''))
@@ -123,7 +137,7 @@ export function installBridge(onStatus?: (s: 'connecting' | 'connected' | 'disco
 
   const connect = () => {
     onStatus?.('connecting')
-    try { ws = new WebSocket(BRIDGE_URL) } catch { setTimeout(connect, 2000); return }
+    try { ws = new WebSocket(bridgeUrl()) } catch { setTimeout(connect, 2000); return }
     ws.onopen = () => { onStatus?.('connected'); ws?.send(JSON.stringify({ type: 'hello', role: 'drive', state: fullState() })) }
     ws.onmessage = (ev) => {
       let m: Msg

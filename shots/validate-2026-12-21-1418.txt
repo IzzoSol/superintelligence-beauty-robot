@@ -1,0 +1,335 @@
+PASS dof count 32 (got 32)
+PASS joint names unique
+PASS all min<max, deg/rad agree
+PASS L_Ankle_Pitch sheet limits 20/45
+PASS L_Ankle_Roll sheet limits +-20
+PASS R_Ankle_Pitch sheet limits 20/45
+PASS R_Ankle_Roll sheet limits +-20
+PASS L/R mirror limits identical 
+PASS URDF joint set == joints.json (32)
+PASS URDF limits == joints.json (rad)
+PASS MJCF joint set == joints.json (32)
+PASS MJCF ranges == joints.json (rad)
+PASS MJCF exactly one freejoint (floating base)
+PASS MJCF exactly one ground plane (floor)
+PASS MJCF gravity explicit (0 0 -9.81)
+PASS MJCF foot soles rest on floor at zero pose (~0mm) ({'L_foot': 0.0, 'R_foot': 0.0})
+PASS MJCF ankle origins at 0.178m gait ankle height ({'L_ankle_pitch_link': 0.178, 'R_ankle_pitch_link': 0.178})
+PASS MJCF head top at 1.75m spec height ({'head': 1.75})
+PASS MJCF position actuators == joints.json (32)
+PASS MJCF actuator ctrlrange == joint limits (rad)
+PASS URDF tree valid: 33 links, single root pelvis
+PASS URDF/MJCF joint child+origin+axis parity (32 joints)
+PASS URDF/MJCF link mass+box parity (33 links)
+PASS URDF/MJCF link inertia parity (ixx/iyy/izz == diaginertia)
+PASS total mass ~32kg parts-list budget (URDF 32.002, MJCF 32.002)
+PASS duplicated JSON copies identical ['decisions.json', 'gait.json', 'joints.json', 'parts.json', 'state-schema.json']
+PASS parts.json copies identical
+PASS no microphone in parts (mic out)
+PASS parts.csv rows == parts (39)
+PASS parts.csv part/qty/status match parts.json
+PASS parts.csv all 9 fields == parts.json, in order
+PASS actuator-map joints == joints.json (32)
+PASS actuator-map bus IDs unique per bus
+PASS actuator counts map == parts.json {'CubeMars AK45-10 KV75': 9, 'CubeMars AK80-6 KV100': 8, 'CubeMars AK70-10 KV100': 3, 'CubeMars AK60-6 V1.1 KV140': 6, 'Waveshare ST3215': 6}
+PASS actuator-map buses/rails == wiring.md + power.md tables 
+PASS README credits Tetsuo @tetsuoai / AgenC @a_g_e_n_c
+PASS no forbidden-name mention in any text surface 
+PASS docs/assembly.md credits + mic-out, linked from README
+PASS docs/build-it.md credits + mic-out, linked from README
+PASS docs/cad.md credits + mic-out, linked from README
+PASS docs/calibration.md credits + mic-out, linked from README
+PASS docs/concept-drop.md credits + mic-out, linked from README
+PASS docs/decisions.md credits + mic-out, linked from README
+PASS docs/gait.md credits + mic-out, linked from README
+PASS docs/joints.md credits + mic-out, linked from README
+PASS docs/maintenance.md credits + mic-out, linked from README
+PASS docs/mcp.md credits + mic-out, linked from README
+PASS docs/ordering.md credits + mic-out, linked from README
+PASS docs/parts.md credits + mic-out, linked from README
+PASS docs/power.md credits + mic-out, linked from README
+PASS docs/programming.md credits + mic-out, linked from README
+PASS docs/reference/si01-target-face.md credits + mic-out, linked from README
+PASS docs/safety.md credits + mic-out, linked from README
+PASS docs/sim-controls.md credits + mic-out, linked from README
+PASS docs/simulation-training.md credits + mic-out, linked from README
+PASS docs/software.md credits + mic-out, linked from README
+PASS docs/testing.md credits + mic-out, linked from README
+PASS docs/tools.md credits + mic-out, linked from README
+PASS docs/troubleshooting.md credits + mic-out, linked from README
+PASS docs/urdf-mjcf.md credits + mic-out, linked from README
+PASS docs/wiring.md credits + mic-out, linked from README
+PASS NOTICE credits Tetsuo @tetsuoai / AgenC @a_g_e_n_c
+PASS docs/joints.md table == joints.json (32 rows)
+PASS docs/parts.md table == parts.json (39 rows, in order)
+PASS docs/gait.md values table == gait.json (30 fields) 
+PASS state-schema.json == getState()+fullState() (19 keys, caps (0.4, 1.6, 0.8)) 
+PASS relative doc links resolve 
+PASS MCP tools server.ts == docs/mcp.md == mcp/README.md (25 tools) 
+PASS decisions.json mic-out mass key (mic keys none)
+PASS locked name Super Intelligence Beauty, no drift variant 
+PASS index.html credits Tetsuo @tetsuoai / AgenC @a_g_e_n_c + mic-out
+PASS drive/index.html credits Tetsuo @tetsuoai / AgenC @a_g_e_n_c + mic-out
+PASS public/teardown/index.html credits Tetsuo @tetsuoai / AgenC @a_g_e_n_c + mic-out
+PASS mcp/README.md credits Tetsuo @tetsuoai / AgenC @a_g_e_n_c + mic-out
+PASS dead-man window 2000 ms == all 14 stated windows (safety/testing/sim-controls/programming/MCP/bridge) 
+PASS max timed-motion duration 10000 ms == bridge/server clamps [10000, 10000, 10000, 10000] and stated caps [10000, 10000, 10000, 10000]
+PASS pack 48 V 20 Ah 13S = 960 Wh, charger 54.6 V = 13 x 4.2 V; all stated figures in README/docs agree 
+PASS power.md derived figures: charge 2-4 h ideal, 12 V converter W == 12 x A 
+PASS mass budget: categories {'actuators': 10.9, 'battery': 4.0, 'structure': 7.5, 'bearings': 3.3, 'shells_and_face': 2.9} sum 28.6 + unallocated 3.4 = robot 32.0 kg, outfit 35.0 kg; decisions.json + URDF agree 
+PASS all 32 stated mass figures agree, no false per-part-mass provenance 
+PASS target-face image status matches disk (present=False) 
+PASS modeled vs sheet part counts agree (234 modeled / 12 optional; sheet 240 / 18 incl. 6 excluded mic) 
+PASS ordering counts agree (39 lines, qty sum 138, 2 pending-quote, 7 generic; Wave 1 actuator counts == parts.json) 
+PASS velocity caps agree (walk 0.4 / run 1.6 m/s, yaw 0.8 rad/s, reset 0.3 m/s, joint cap 2 rad/s; {0.4: 23, 1.6: 25, 0.3: 1} m/s, {0.8: 13, 2.0: 3} rad/s stated) 
+PASS DOF breakdown agrees ({'Ankle': 4, 'Elbow': 2, 'Hip': 6, 'Knee': 2, 'Neck': 3, 'Shoulder': 6, 'Waist': 3, 'Wrist': 6} = 32, fingers 12 excluded; {2: 8, 3: 6, 4: 2, 6: 7, 32: 155} DOF figures stated) 
+PASS actuator specs agree (torques [0.52, 2.5, 2.94, 3.0, 6.0, 7.0, 8.3, 9.0, 12.0, 24.8] N·m + rough-check 25 derived, sizes ['Ø53 × 43', 'Ø79 × 39.5', 'Ø89 × 50.25', 'Ø98 × 38.5'] mm, in decisions detail / build-it / teardown) 
+PASS bridge cmds (17) + port 8765 agree across switch / server / docs, dead-man exemption + port override paired 
+PASS public API inventory (9 files) listed in full in README + docs/mcp.md 
+PASS testing gates [0, 1, 2, 3, 4] contiguous from 0, 334 references across README/docs all defined, every gate referenced 
+PASS tools.md bench figures == parts.json (screw sizes [1.6, 2.5, 3.0, 4.0], dowel [(3, 12)], wire [(12, 16)] AWG, ['XT60', 'XT90']) 
+PASS bearing/pack fit figures == decisions.json (hip (50, 80, 13) vs 70 mm hip_joint, knee (20, 47, 14), pack (214, 180, 149) vs torso, narrower arithmetic) 
+PASS pin/tolerance figures == decisions.json (knee Ø12, leg Ø10–12, finger Ø3, MJF ±0.3 mm x10, chrome 20–50 µm) 
+PASS height/link figures == MJCF tree (1.75 m / 1750 mm x162, 33 links x6, height chain + shoulder/neck origins) 
+PASS leg geometry == gait.json leg_ik (hip 0.84, thigh 0.355, shin 0.307, ankle 0.178, hip x 0.098; links.ts pivots/constants, MJCF offsets, gait/urdf prose) 
+PASS gait summary prose == gait.json (cadence/lift/crouch/bob/bounce/swing/elbow/lean/sway/toe/kick/blend/accel in gait/sim-controls/decisions) 
+PASS dead-man exemption lists == bridge code ['get_state', 'preflight', 'status'] (2 stated) 
+PASS console vocabulary == switch (22 commands, help + sim-controls, pose/expression args) 
+PASS action/pose vocabulary == code (16 actions, 4 poses, MCP docs + server) 
+PASS drive/console keyboard == App.tsx (8 held, 3 tap, 3 console keys; sim-controls table + hint + D-pad) 
+PASS intro skip keys == shell/main.ts (Escape / Enter / Space; README + decisions + Skip button + tap) 
+PASS drive header + defaults == code (follow/com {'follow': 'true', 'com': 'true'}, theme key si01-drive-theme) 
+PASS record/hide == code (30 fps, hide key si01-hide-controls, phone <=768px start-hidden) 
+PASS build/deploy/version/licence == config (Node 22, base /superintelligence-beauty-robot/, MCP 0.2.0, Apache-2.0) 
+PASS README layout + mcp/README inventory == disk (9 api files) 
+PASS URL params + capture hooks == code (['bridge', 'bridge_port', 'capture', 'expression', 'theme'], ['__si01Cam', '__si01Debug', '__si01Frame']) 
+PASS storage keys + hash routes == code (['si01-drive-theme', 'si01-hide-controls', 'si01-td-hide'], ['api', 'drive', 'teardown']) 
+PASS cinematic intro == code (5 shots, 9.8 s, watchdog 6000 ms) 
+PASS __intro handle + methods documented (['time', 'skip', 'seek', 'setActive']) 
+PASS authored pose/sequence/damp angles within joints.json limits (34 angles, presets ['stand', 'wave', 'sit', 'bow']) 
+PASS kick keyframes within joints.json limits (7 keys, 1.8 s) 
+PASS window.si01 methods + getState keys == code (13 methods, 12 keys) 
+PASS window.si01 defaults/clamps/enums == code (modes ['damp', 'stand', 'balance'], actions 9, guard ['enabled', 'maxJointTempC', 'minBatteryPct', 'stopOnFault']) 
+PASS guard enforced on every motion entry point (7 api methods, 4 bridge cases, safe verbs ['damp', 'stand', 'stop', 'help', 'state', 'wait', 'expression', 'joints', 'reset', 'pause', 'key']) 
+PASS guard verb lists == enforced verbs (['balance', 'set_velocity', 'set_joints', 'set_pose', 'kick', 'play_sequence'] + bridge) 
+PASS guard defaults/ranges/proxy bounds == code (temp 25-60 C, battery 100%, examples [50.0, 50.0, 50.0, 50.0]) 
+PASS guard safe-verb classification == console verbs (11 safe, 4 argument-dependent, 7 motion) 
+PASS timeline import fail-closed == export format/version (si01-drive-timeline v1) 
+PASS numeric entry points fail closed on non-finite input 
+PASS gait/physics fail closed on non-finite input 
+PASS turn/wait/root bounded == code caps 
+PASS finger-bus adapter named U2D2 everywhere 
+PASS bridge SEQ_VERBS == console switch (22 verbs) 
+PASS view EXPRESSIONS keys == sim EXPRESSION_NAMES (['neutral', 'singing', 'smirk', 'shout']) 
+PASS joints.ts SPECS expansion == joints.json (14 groups, 32 DOF) 
+PASS gait.json == gait code (58 fields, kick keys + profiles) 
+PASS stick/Kick placement+geometry == docs 
+PASS CA footer == caFooter.ts everywhere 
+PASS canonical site/clone/credit URLs everywhere (41 Pages, 2 clone, 59 X) 
+PASS page heads == NOTICE/CSS on all 3 pages 
+PASS Drive safe-area insets cover every edge surface (16 selectors, 4 insets) 
+PASS CAN bitrate 1 Mbps both buses == map/decisions/docs (9 surfaces) 
+PASS wrist adapter named Bus Servo Adapter (A) x2 everywhere (9 surfaces, 39 teardown rows) 
+PASS TTL baud wrist 1000000 / fingers 57600 == map/decisions/docs (4 surfaces) 
+PASS sensor counts IMU 1 / encoders 6 / cameras 2 == parts, placement TBD stated 
+PASS Jetson boot storage ordered + stated (6 surfaces) 
+PASS CAN termination 2x120 ohm/bus ordered x4 + stated (map/decisions/6 surfaces) 
+PASS E-stop/panel rating unverified, >=54.6 V DC latching gate stated (decisions x2 + 7 surfaces) 
+PASS AK60 on 24 V rail, 52 V driver-max vs 54.6 V full-charge gate stated (map + decisions x2 + 10 surfaces) 
+PASS Jetson on 12 V rail (9-20 V jack, USB-C data only), buck 30-60 V input + shared 10 A/120 W gate stated (decisions x2 + 8 surfaces) 
+PASS XL330 fingers on 5 V rail (3.7-6.0 V input), 17.64 A all-stall floor + converter/Current-Limit gate stated (decisions x2 + parts + 8 surfaces) 
+PASS 24 V rail summed load (rated 57.9 A, peak 181.2 A) + converter/enforced-limit gate stated (decisions x2 + parts + 8 surfaces) 
+PASS 48 V rail summed load (rated 99.2 A, peak 229.6 A) + pack/BMS discharge/enforced-limit gate stated (decisions x2 + parts + 8 surfaces) 
+PASS pack energy/runtime bound (960 Wh nominal, summed rated load 6,359.4 W, at most about 9 minutes sustained at that load, formula inputs TBD Gate 2/3) stated (decisions x2 + parts + 7 surfaces) 
+PASS summed peak-load/pack-side C-rate reference (15,577.8 W, about 324.5 A / 16.2C peak, 132.5 A / 6.6C rated, ratings TBD Gate 2/3) stated (decisions x2 + 5 surfaces) 
+PASS per-cell current reference (78 cells, about 22.1 A rated / 54.1 A peak per cell, cell model/ratings TBD) stated (decisions x2 + 4 surfaces) 
+PASS harness branch-current floors (AK80 9.7/20, AK70 7.2/23.2, AK60 6.5/22.7, AK45 2.1/5, XL330 1.47 stall; branch map TBD) stated (decisions x2 + 5 surfaces) 
+PASS fuse coordination gate (rail checks 99.2/229.6, 57.9/181.2, 10 A ceiling, 17.64 A; main fuse >=54.6 V DC; table TBD) stated (decisions x2 + 5 surfaces) 
+PASS converter input-voltage gate (24/5 V + any Jetson buck input max >=54.6 V DC, min covers BMS cutoff TBD; 12 V 30-60 V; parts TBD) stated (decisions x2 + 5 surfaces) 
+PASS pack connection precharge gate (method >=54.6 V DC, bus capacitance/inrush TBD, Gate 2 no-spark/no-trip proof) stated (decisions x2 + 5 surfaces) 
+PASS charge port / operate-while-charging gate (port >=54.6 V DC / >=10 A continuous, drive disabled while charging, Gate 2 interlock proof) stated (decisions x2 + 5 surfaces) 
+PASS pack mechanical retention gate (4 kg pack, positive retention anchored to torso frame, harness carries no load, proof before standing tests) stated (decisions x2 + 5 surfaces) 
+PASS BMS low-voltage cutoff / low-pack gate (supplier pack + per-cell cutoff, warning + controlled stop above it, hard cut last-resort only, Gate 2 proof) stated (decisions x2 + 5 surfaces) 
+PASS BMS temperature window gate (supplier charge/discharge windows, charge/drive inhibit outside window, warning + controlled stop before BMS overtemperature cut, Gate 2 proof) stated (decisions x2 + 5 surfaces) 
+PASS BMS cell balancing / storage gate (balancing method/current/start, max group spread with charge/drive inhibit, storage level + check interval, Gate 2 proof) stated (decisions x2 + 5 surfaces) 
+PASS Controller watchdog gate (independent watchdog, heartbeat, latched fault, no auto-resume, bench kill/hang proof) stated (decisions x2 + 5 surfaces) 
+PASS Power-loss joint behaviour gate (per-class unpowered behaviour, support/catch, bench + supported power-cut proof) stated (decisions x2 + 5 surfaces) 
+PASS Manual handling / lift-point gate (frame lift points, recorded full-mass method, transport pose, trial-lift proof) stated (decisions x2 + 5 surfaces) 
+PASS Pack thermal-event response / quarantine gate (recorded response, quarantine, recycler disposal, walkthrough proof) stated (decisions x2 + 5 surfaces) 
+PASS Operating environment / surface gate (recorded envelope, indoor dry level floor, fall-radius exclusion, Gate 4 proof) stated (decisions x2 + 5 surfaces) 
+PASS Powered-test staffing / lone-working gate (two-person minimum, separate E-stop owner, session-stop, Gate 4 walkthrough) stated (decisions x2 + 5 surfaces) 
+PASS Incident / near-miss stop-and-review gate (session-stop, preserve evidence, no restart until reviewed, Gate 4 walkthrough) stated (decisions x2 + 5 surfaces) 
+PASS Camera privacy / recording gate (off by default, indicator, notice/agreement, no audio, retention/deletion, bench proof) stated (decisions x2 + 5 surfaces) 
+PASS Control-channel access gate (localhost not authentication, browser-origin allowlist, never beyond localhost, hardware auth TBD, proof) stated (decisions x2 + 6 surfaces + bridge code) 
+PASS Software / firmware update and rollback gate (deliberate only, power off + supported, verified source, known-good rollback, re-earn gates, bench proof) stated (decisions x2 + 5 surfaces) 
+PASS ESD / electrostatic handling gate (grounded mat + tested strap, shielding bags, edges only, Gate 2 proof) stated (decisions x2 + 6 surfaces) 
+PASS Harness routing / strain-relief gate (service loop slack, strain relief both sides, damaged cable out of service, Gate 3 sweep proof) stated (decisions x2 + 7 surfaces) 
+PASS Connector keying / mis-mating gate (keyed per rail, labelled both sides, power-off pinout check, Gate 2 proof) stated (decisions x2 + 7 surfaces) 
+PASS Moisture / liquid-ingress gate (dry-environment build, no liquid cleaning, stop condition, Gate 2 tabletop proof) stated (decisions x2 + 7 surfaces) 
+PASS Enclosure thermal / ventilation gate (recorded cooling path, logged temperatures, warning + controlled stop, Gate 4 proof) stated (decisions x2 + 7 surfaces) 
+PASS Lifting / handling gate (two-person structural lift points, pack out, joints secured, drop stop condition, Gate 2 proof) stated (decisions x2 + 7 surfaces) 
+PASS Vehicle transport gate (restrained/crated, pack out, no parked heat, impact stop condition, rehearsed-load proof) stated (decisions x2 + 7 surfaces) 
+PASS Public-demo crowd separation gate (barrier outside fall radius, no touching powered, spotter, breach stop, drill proof) stated (decisions x2 + 7 surfaces) 
+PASS Unattended storage / household access gate (power off, pack/charger disconnected, supported, locked/barrier, tamper stop, put-away proof) stated (decisions x2 + 7 surfaces) 
+PASS Skin-contact / material-allergy gate (unproven prolonged contact, gloves/barrier, damaged-finish stop, safety-data record, tabletop proof) stated (decisions x2 + 7 surfaces) 
+PASS Eye-light / flicker gate (off by default, no strobe/flash, stuck-on/flicker/heat stop, part/driver record, bench proof) stated (decisions x2 + 7 surfaces) 
+PASS Magnetic-field / implanted-device gate (no bare-actuator handling, warning/storage, interference stop, field record, bench proof) stated (decisions x2 + 7 surfaces) 
+PASS Mains-side charger supply gate (recorded outlet/circuit, no strip/extension/adapter, trip stop, input record, walkthrough proof) stated (decisions x2 + 7 surfaces) 
+PASS Ownership transfer / handover gate (handover pack, disclosure, revocation/data removal, no-powered-handover stop, walkthrough proof) stated (decisions x2 + 7 surfaces) 
+PASS Building vertical-transport gate (no escalator ever, unpowered lift/cart moves, route stop, walkthrough proof) stated (decisions x2 + 7 surfaces) 
+PASS Fire-extinguisher provision gate (recorded provision before charge/power, leave-first, stop condition, walkthrough proof) stated (decisions x2 + 7 surfaces) 
+PASS Smoke-alarm detection gate (recorded tested provision before charge/power, leave-first, stop condition, maker-test proof) stated (decisions x2 + 7 surfaces) 
+PASS Warning nameplate / rating-plate gate (recorded legible plate before power/demo/transport/handover, likeness untouched, stop condition, read-back proof) stated (decisions x2 + 7 surfaces) 
+PASS Eye protection gate (recorded protection before fabrication/assembly, work zone, stop condition, fit-check proof) stated (decisions x2 + 7 surfaces) 
+PASS Hearing protection gate (recorded protection before powered fabrication, work zone, stop signal, stop condition, fit-check proof) stated (decisions x2 + 7 surfaces) 
+PASS Chemical and solvent handling gate (supplier label/SDS rule, ventilation, labelled storage away from pack/charger, spill stop, waste route, tabletop proof) stated (decisions x2 + 7 surfaces) 
+PASS Sharps and blade handling gate (recorded tool only, cut-away rule, guarded storage, set-down handover, sharps container/waste route, missing-blade stop, tabletop proof) stated (decisions x2 + 7 surfaces) 
+PASS Compressed-air and dust-blowing gate (recorded method only, never-point-at-a-person, non-air-first, protected surfaces, work zone/storage, stop condition, tabletop proof) stated (decisions x2 + 7 surfaces) 
+PASS Trip-hazard and floor-cable gate (recorded route only, no floor crossing, slack/strain relief, storage, stop condition, tabletop + unpowered route-walk proof) stated (decisions x2 + 7 surfaces) 
+PASS Ladder and working-at-height gate (lowered-first, recorded ladder only, no furniture, spotter, drop zone, stop condition, tabletop + unpowered rehearsal proof) stated (decisions x2 + 7 surfaces) 
+PASS Evacuation and escape-route gate (clear recorded route before power, people first, no re-entry, assembly-point headcount, stop condition, tabletop + unpowered route-walk proof) stated (decisions x2 + 7 surfaces) 
+PASS Lockout, tagout and stored-energy gate (isolate every source, lock/tag against reconnection, discharge + gravity support, absence-of-voltage + try-start proof, stop condition) stated (decisions x2 + 7 surfaces) 
+PASS Hot-work, welding and grinding gate (spark zone cleared, pack/charger outside it, named fire watch, hot-part cooling, post-work smoulder checks, stop condition) stated (decisions x2 + 7 surfaces) 
+PASS Mains outage, restoration and unexpected-restart gate (isolate on failure, nothing auto-restarts, deliberate restart sequence, stop condition) stated (decisions x2 + 7 surfaces) 
+PASS Severe weather, lightning and flood gate (forecast check, no session in forecast severe weather, isolate on thunder/warning/water, people first, post-storm re-check, stop condition) stated (decisions x2 + 7 surfaces) 
+PASS Carbon monoxide, fuel-burning equipment and fuel storage gate (no fuel-burning equipment indoors/in garage, recorded outdoor placement, fuel store away from pack/charger/ignition, alarm = get outside, stop condition) stated (decisions x2 + 7 surfaces) 
+PASS Shipping, courier and air-transport gate (carrier rules recorded + declared before anything containing the pack ships, never misdeclare, damaged pack never ships, refused/damaged parcel stop condition) stated (decisions x2 + 7 surfaces) 
+PASS Counterfeit and unauthorised-source parts gate (safety-critical parts only from manufacturer/authorised seller, suspect parts quarantined unpowered, no appearance-only substitution) stated (decisions x2 + 8 surfaces) 
+PASS First-aid and emergency-response provision gate (stocked kit in room, named first-aider/caller, written emergency number/address, isolate-before-touch) stated (decisions x2 + 8 surfaces) 
+PASS Fitness-for-work and impairment gate (no impaired operator, no-argument fitness stop, make-safe first, no private health detail) stated (decisions x2 + 8 surfaces) 
+PASS Heat-stress and thermal-environment gate (water/shade/rest pacing, symptom list, no-argument heat stop, make-safe first) stated (decisions x2 + 8 surfaces) 
+PASS Ergonomics and repetitive-strain bench-work gate (setup rule, symptom list, no-argument ergonomics stop, make-safe first) stated (decisions x2 + 8 surfaces) 
+PASS Cold-stress and cold-environment gate (warm-area rule, symptom list, no-argument cold stop, make-safe first) stated (decisions x2 + 8 surfaces) 
+PASS Eye-strain and visual-fatigue gate (look-away break pacing, symptom list, no-argument eye stop, make-safe first) stated (decisions x2 + 8 surfaces) 
+PASS Respirator fit and seal gate (recorded make/model/size, user seal check every donning, failed-seal stop, leave area first) stated (decisions x2 + 8 surfaces) 
+PASS Heat-stress and hydration gate (water schedule, work-and-rest, heat-signs stop, emergency signs) stated (decisions x2 + 8 surfaces) 
+PASS Skin-sensitisation and dermatitis gate (supplier-data gloves, torn-glove change, wash, rash stop) stated (decisions x2 + 8 surfaces) 
+PASS Rotating-tool entanglement gate (clear-of-spin, glove re-sequencing, clamp rule, full-stop rule) stated (decisions x2 + 8 surfaces) 
+PASS Saw kickback and guarding gate (guard, fence-or-guide, push-stick, out-of-line stance) stated (decisions x2 + 8 surfaces) 
+PASS Nail and staple gun gate (contact safety, sequential firing, hands-out-of-path, disconnect-before-jam-clearing) stated (decisions x2 + 8 surfaces) 
+PASS Drill press gate (clamp-never-hold, chuck-key-out, recorded speed, stopped-spindle swarf) stated (decisions x2 + 8 surfaces) 
+PASS Bench grinder gate (face-never-side, recorded gaps, no-gloves, isolated wheel change) stated (decisions x2 + 8 surfaces) 
+PASS Lathe gate (chuck-key-out, no-gloves, stopped-spindle measuring, isolated tooling change) stated (decisions x2 + 8 surfaces) 
+PASS Milling-machine gate (clamped-never-held, no-gloves, stopped-spindle chip clearing, isolated cutter change) stated (decisions x2 + 8 surfaces) 
+PASS Bandsaw gate (guard-down, jig-never-freehand, wait-for-full-stop, isolated blade change) stated (decisions x2 + 8 surfaces) 
+PASS Circular-saw gate (guard-never-pinned, supported work, start-clear-and-wait-for-full-stop, isolated blade change) stated (decisions x2 + 8 surfaces) 
+PASS Table-saw gate (guard-and-splitter-fitted, fence-or-gauge-never-both, out-of-the-kickback-line, push-stick-and-wait-for-full-stop) stated (decisions x2 + 8 surfaces) 
+PASS Jigsaw gate (clamped-never-hand-held, hands-out-of-blade-line, start-clear-and-wait-for-full-stop, isolated blade change) stated (decisions x2 + 8 surfaces) 
+PASS Miter-saw gate (clamped-hands-outside-blade-line, lock-the-angles, start-clear-and-wait-for-full-stop, isolated blade change) stated (decisions x2 + 8 surfaces) 
+PASS Reciprocating-saw gate (check-behind-the-cut, shoe-flat-and-two-hands, secured-work, isolated-cool-blade-change) stated (decisions x2 + 8 surfaces) 
+PASS Router gate (start-clear, feed-against-rotation, secured-work, stopped-before-set-down) stated (decisions x2 + 8 surfaces) 
+PASS Thickness-planer gate (minimum-stock, stand-to-the-side, hands-out-of-the-infeed, isolated-jam-clearing) stated (decisions x2 + 8 surfaces) 
+PASS Jointer gate (minimum-stock, guard-never-tied-back, push-blocks-never-bare-hands, isolated-jam-clearing) stated (decisions x2 + 8 surfaces) 
+PASS Scroll-saw gate (hold-down-fitted, never-force-sideways, hands-out-of-blade-line, isolated-blade-change) stated (decisions x2 + 8 surfaces) 
+PASS Laser-cutter gate (approved-materials, enclosure-closed, extraction-running, never-unattended) stated (decisions x2 + 8 surfaces) 
+PASS Plasma-cutter gate (approved-stock, fire-watch, protection, hot-part) stated (decisions x2 + 8 surfaces) 
+PASS Waterjet gate (approved-stock, jet-path, protection, pressure-relief) stated (decisions x2 + 8 surfaces) 
+PASS CNC-router gate (approved-stock/dry-run, workholding, hands-out, never-unattended) stated (decisions x2 + 8 surfaces) 
+PASS Oxy-fuel gate (leak-check, oxygen-cleanliness, cylinder-securing, fire-watch) stated (decisions x2 + 8 surfaces) 
+PASS Thread-locking compound gate (approved grade, cure-before-load, bottle dating, recorded removal) stated (decisions x2 + 8 surfaces) 
+PASS Anti-seize compound gate (stainless approval, never-both-compounds, lubricated torque, container dating) stated (decisions x2 + 8 surfaces) 
+PASS Bearing and gear lubrication gate (sealed-bearing replacement, never-mix-grease, recorded amount, container dating) stated (decisions x2 + 8 surfaces) 
+PASS Cutting fluid and coolant gate (recorded product/ratio/method, never-mix, mist control, never-down-a-drain disposal) stated (decisions x2 + 8 surfaces) 
+PASS Angle grinder gate (approved disc/rated-speed, guard-fitted, never-side-load, spark-stream/fire-watch) stated (decisions x2 + 8 surfaces) 
+PASS Die grinder and rotary tool gate (matching collet/rated-speed, insertion-depth, never-force, dust control) stated (decisions x2 + 8 surfaces) 
+PASS Belt sander and orbital sander gate (approved abrasive, tension/tracking, keep-moving/never-dwell, dust control) stated (decisions x2 + 8 surfaces) 
+PASS Torque wrench and torque screwdriver gate (calibrated range, calibration/unit check, stop-at-first-signal, sourced log) stated (decisions x2 + 8 surfaces) 
+PASS Hex key gate (exact size/unit, ball-end permissions, full seating, worn-key withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Crimping tool gate (exact die combination, strip length, strand check, never re-crimp) stated (decisions x2 + 8 surfaces) 
+PASS Heat gun and heat-shrink gate (maker temperature range, inspect before cover, never a flame) stated (decisions x2 + 8 surfaces) 
+PASS Soldering iron gate (maker temperature ranges, isolate first, stand-only rest) stated (decisions x2 + 8 surfaces) 
+PASS Multimeter gate (rated meter/leads, live-dead-live, jack discipline) stated (decisions x2 + 8 surfaces) 
+PASS Wire stripper gate (gauge notch, strand inspection, cut-back limits) stated (decisions x2 + 8 surfaces) 
+PASS Caliper gate (jaw, zero check, unit, protective jaw) stated (decisions x2 + 8 surfaces) 
+PASS Micrometer gate (range, zero/setting standard, ratchet, protective anvil) stated (decisions x2 + 8 surfaces) 
+PASS Dial indicator gate (resolution/travel, stand, zero-return, contact point) stated (decisions x2 + 8 surfaces) 
+PASS Feeler gauge gate (go/no-go bracket, blade check, blade material) stated (decisions x2 + 8 surfaces) 
+PASS Thread pitch gauge gate (leaf seating, neighbouring-leaf rejection, companion measurement) stated (decisions x2 + 8 surfaces) 
+PASS Gauge block gate (wringing, handling/soak, stack addition) stated (decisions x2 + 8 surfaces) 
+PASS Surface plate gate (grade/support, cleaning, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Height gauge gate (type/range/resolution, datum zero, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Bore gauge gate (type/range/resolution, setting standard, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Pin gauge gate (go/no-go sizes, insertion limit, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Radius gauge gate (nominal radius/tolerance, seating criterion, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Contour gauge gate (nominal profile/tolerance, datum/scale, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Angle gauge gate (nominal angle/tolerance, zero/datum, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Straightedge gate (nominal flatness/tolerance, datum/seating, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Thread gauge gate (nominal thread form/tolerance, seating/engagement, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Sine bar gate (nominal angle/tolerance, stack height/seating, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Optical comparator gate (nominal profile/tolerance, magnification/overlay, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Oscilloscope gate (expected waveform/limits, attenuation/ground reference, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Logic analyzer gate (expected protocol/decode, threshold/channel assignment, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Function generator gate (expected output/limits, amplitude/ground reference, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Bench power supply gate (expected voltage/current limit, polarity/ground reference, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Electronic load gate (expected load/mode/setpoint, limits/cutoff/polarity, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Clamp meter gate (expected current/limits, jaw placement/zero/mode, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS LCR meter gate (expected value/limits, test conditions/compensation, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Insulation resistance tester gate (expected resistance/limits, test voltage/guard/discharge, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Earth bond tester gate (expected resistance/limits, test current/connection, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Battery impedance tester gate (expected impedance/limits, test frequency/connection, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Thermal camera gate (expected rise/limits, emissivity/distance, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Vibration meter gate (expected level/limits, mounting/axis, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Tachometer gate (expected speed/limits, target/pickup, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Borescope gate (expected condition/limits, port/path, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Stroboscope gate (expected speed/limits, flash/trigger, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Force gauge gate (expected force/limits, fixture/direction, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Torque meter gate (expected torque/limits, coupling/direction, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Accelerometer gate (expected acceleration/limits, mount/orientation, repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Gyroscope gate (expected angular rate/limits, mount/orientation, drift/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Magnetometer gate (expected field/heading/limits, mount/orientation, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Lidar gate (expected distance/free-space/limits, mount/orientation, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Depth camera gate (expected depth/free-space/limits, mount/orientation, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Ultrasonic sensor gate (expected distance/free-space/limits, mount/orientation, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Time-of-flight sensor gate (expected distance/free-space/limits, mount/orientation, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS MmWave radar sensor gate (expected distance/direction/speed/limits, mount/orientation, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Barometric pressure sensor gate (expected pressure/change/limits, mount/orientation, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Humidity sensor gate (expected humidity/change/limits, mount/orientation, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Limit switch gate (expected trigger/homing/limits, mount/actuator, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Rotary encoder gate (expected angle/change/limits, mount/coupling, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Current sensor gate (expected current/change/limits, mount/placement, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Voltage sensor gate (expected voltage/change/limits, sense point/ground reference, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Power sensor gate (expected power/change/limits, sense point/ground reference, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Force sensor gate (expected force/change/limits, mounting point/axis alignment, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Proximity sensor gate (expected distance/change/limits, mounting point/sensing face, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Tactile sensor gate (expected contact/change/limits, mounting point/sensing surface, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Strain gauge gate (expected strain/change/limits, bonding point/bonding surface, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Vibration sensor gate (expected vibration/change/limits, mounting point/mounting surface, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Torque sensor gate (expected torque/change/limits, mounting point/mounting surface, offset/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Threadlocker gate (expected locking/breakaway/limits, substrate/application, cure/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Galvanic corrosion gate (expected isolation/inspection/limits, metal pair/exposure, resistance/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Measurement uncertainty gate (expected uncertainty/guard-band/limits, measurement/method, indeterminate/repeatability) stated (decisions x2 + 8 surfaces) 
+PASS Part traceability gate (identity/source/marking, fitted-position/history, recall-scope/reconciliation) stated (decisions x2 + 8 surfaces) 
+PASS Tolerance stack-up gate (chain/datum/dimension, method/limits/extremes, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Thermal expansion gate (chain/material/length, extremes/limits/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Creepage gate (path/voltage/material, pollution/limits/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Dielectric withstand gate (barrier/voltage/transient, test-level/limits/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Isolation monitoring gate (rail/surface/state, threshold/action/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Arc fault gate (circuit/joint/state, threshold/action/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Touch current gate (surface/state/network, limit/action/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Capability status matrix (8 rows, SIM/PROPOSAL/NOT BUILT) stated in README 
+PASS Ground bond gate (part/point/method, test-current/limit/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Capacitor discharge gate (bank/bus/rail, discharge-time/limit/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Thermal runaway gate (pack/sign/check, isolation/quarantine/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Tip-over gate (configuration/zone/test, fall/inspection/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Decommissioning gate (schedule/discharge/wipe, disposition/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Fire blanket gate (placement/deployment, inspection/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Chemical storage gate (storage/segregation, inspection/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Risk assessment gate (identification/controls, review/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Housekeeping gate (clear-as-you-go/dropped-part, clear-down/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Bench layout gate (zone-plan/access, layout-check/results, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Permit to work gate (permit-issue/scope, validity/handback, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Incoming inspection gate (delivery-check/verdict, marking/hold, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Configuration control gate (baseline/change-record, withdrawal/as-built, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Simultaneous operations gate (combined-assessment/coordinator, stop-both, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Session handover gate (state-left/state-found, verify-before-work, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Thermocouple gate (recorded schedule, attachment/compensation, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Ground-loop / shield-termination gate (recorded topology, termination, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Connector mating-cycle gate (recorded rated life, count, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Solder-joint inspection gate (joint list/criteria, inspection/rework, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Ferrule gate (recorded type/size/tool, inspection, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Conformal coating gate (recorded material/mask/cure, inspection, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Desiccant gate (recorded type/placement/saturation, regeneration, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Isolation transformer gate (recorded unit/rating/earthing, inter-side check, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+PASS Thermal interface gate (recorded material/thickness/preparation, powered joint check, remedy/withdrawal) stated (decisions x2 + 8 surfaces) 
+
+ALL PASS (32 joints, 39 part lines)

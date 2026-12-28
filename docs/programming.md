@@ -39,11 +39,33 @@ Without a live drive page it refuses (`ready: false`) instead of guessing.
 
 ## Guard: your rule, off by default
 
-The guard does nothing until you enable it. While enabled, motion verbs
-(`set_velocity`, `set_joints`, `set_pose`, `kick`) are refused and velocity
-is zeroed when a fault is present (`stop_on_fault`), the hottest-joint sim
-temperature exceeds `max_joint_temp_c`, or the sim battery falls below
-`min_battery_pct`. `damp` and `stand` always stay available.
+The guard does nothing until you enable it. While enabled, every motion
+verb is refused and velocity is zeroed when a fault is present
+(`stop_on_fault`), the hottest-joint sim temperature exceeds
+`max_joint_temp_c`, or the sim battery falls below `min_battery_pct`:
+`set_velocity`, `set_joints`, `set_pose`, `play_sequence`, `kick` and
+`balance`, plus the bridge-only motion paths (`start`, `stick`, `action`)
+that reach the controls without going through those verbs. A sequence or
+console script is refused if any part of it moves her; a script made only
+of no-motion parts (`damp`, `stand`, `stop`, `help`, `state`, `wait`,
+`expression`, `joints`, `reset`, `pause`, `key`, `pose stand`,
+`runmode off`, `loop off`, `timeline clear`) stays available. `damp`,
+`stand` (including `set_pose` stand), `stop`, `reset`, `reset_ball` and
+face expressions always stay available, so a tripped guard never traps her.
+
+Defaults: `enabled: false`, `max_joint_temp_c: null`,
+`min_battery_pct: null`, `stop_on_fault: true`. Accepted ranges:
+`max_joint_temp_c` -50..300, `min_battery_pct` 0..100 (`null` clears a
+threshold); anything outside is rejected, never clamped.
+
+In the sim the health values are proxies with hard bounds: the
+hottest-joint temperature runs 25 °C idle to 60 °C at full gait and
+speed, the battery is fixed at 100%, and faults/alerts are always
+empty. So in the sim only a temperature limit under 60 °C can ever
+trip the guard — the battery and fault thresholds are for a future
+hardware bridge filling the same fields with real readings. The
+examples below use 50 °C for that reason; a 60 °C limit would never
+trip in the sim.
 
 ## Example programs (copy, paste, adapt)
 
@@ -58,7 +80,7 @@ si.preflight('set_velocity')          // { ready, armed, health, guard, reasons,
 si.setMode('stand')
 si.setVelocity(0.3, 0, 0, 2)          // vx m/s, vy (ignored), vyaw rad/s, hold seconds, then zero
 si.setJoints({ L_Hip_Pitch: 0.3, R_Hip_Pitch: -0.3 }, 0.8)  // radians; rejects outside limits
-si.setGuard({ enabled: true, maxJointTempC: 60, minBatteryPct: 20, stopOnFault: true })
+si.setGuard({ enabled: true, maxJointTempC: 50, minBatteryPct: 20, stopOnFault: true })
 si.setMode('balance')                 // zero-velocity MOVE
 si.setMode('damp')                    // safe stop
 ```
@@ -69,7 +91,7 @@ si.setMode('damp')                    // safe stop
 { "name": "preflight", "arguments": { "action": "set_velocity" } }
 { "name": "set_mode", "arguments": { "mode": "stand" } }
 { "name": "set_velocity", "arguments": { "vx": 0.3, "vyaw": 0, "duration_ms": 2000 } }
-{ "name": "set_guard", "arguments": { "enabled": true, "max_joint_temp_c": 60, "min_battery_pct": 20 } }
+{ "name": "set_guard", "arguments": { "enabled": true, "max_joint_temp_c": 50, "min_battery_pct": 20 } }
 { "name": "set_joints", "arguments": { "joints": { "L_Hip_Pitch": 0.3 } } }
 { "name": "set_mode", "arguments": { "mode": "damp" } }
 ```

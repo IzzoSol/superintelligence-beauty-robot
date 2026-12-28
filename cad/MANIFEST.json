@@ -1,0 +1,789 @@
+{
+  "robot": "Super Intelligence Beauty (SI-01)",
+  "batch": "cad-batch-1",
+  "date": "2026-12-23",
+  "status": "PROPOSAL - envelope and recorded-dimension solids only; not fabrication-released geometry",
+  "credits": "SI-01 created by Tetsuo @tetsuoai; AgenC @a_g_e_n_c credited.",
+  "note": "No microphone is part of the model or the build (mic out). Every dimension below is copied from a recorded repo value; the source file is named per part. Volumes are computed from the generated solids; per-part masses stay TBD because no material densities are recorded in the repo.",
+  "parts": [
+    {
+      "part": "L_ankle_pitch_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        90.0,
+        90.0,
+        90.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/L_ankle_pitch_link.step",
+      "file_stl": "cad/envelopes/L_ankle_pitch_link.stl",
+      "step_bytes": 15456,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        90.0,
+        90.0,
+        90.0
+      ],
+      "volume_mm3": 729000.0
+    },
+    {
+      "part": "L_foot",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        260.0,
+        90.0,
+        178.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/L_foot.step",
+      "file_stl": "cad/envelopes/L_foot.stl",
+      "step_bytes": 15490,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        260.0,
+        90.0,
+        178.0
+      ],
+      "volume_mm3": 4165200.0
+    },
+    {
+      "part": "L_forearm",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        80.0,
+        80.0,
+        260.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/L_forearm.step",
+      "file_stl": "cad/envelopes/L_forearm.stl",
+      "step_bytes": 15486,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        80.0,
+        80.0,
+        260.0
+      ],
+      "volume_mm3": 1664000.0
+    },
+    {
+      "part": "L_hand",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        50.0,
+        90.0,
+        190.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/L_hand.step",
+      "file_stl": "cad/envelopes/L_hand.stl",
+      "step_bytes": 15460,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        50.0,
+        90.0,
+        190.0
+      ],
+      "volume_mm3": 855000.0
+    },
+    {
+      "part": "L_hip_pitch_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        130.0,
+        130.0,
+        130.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/L_hip_pitch_link.step",
+      "file_stl": "cad/envelopes/L_hip_pitch_link.stl",
+      "step_bytes": 15468,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        130.0,
+        130.0,
+        130.0
+      ],
+      "volume_mm3": 2197000.0
+    },
+    {
+      "part": "L_hip_roll_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        130.0,
+        130.0,
+        130.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/L_hip_roll_link.step",
+      "file_stl": "cad/envelopes/L_hip_roll_link.stl",
+      "step_bytes": 15468,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        130.0,
+        130.0,
+        130.0
+      ],
+      "volume_mm3": 2197000.0
+    },
+    {
+      "part": "L_shin",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        110.0,
+        110.0,
+        307.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/L_shin.step",
+      "file_stl": "cad/envelopes/L_shin.stl",
+      "step_bytes": 15520,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        110.0,
+        110.0,
+        307.0
+      ],
+      "volume_mm3": 3714700.0
+    },
+    {
+      "part": "L_shoulder_pitch_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/L_shoulder_pitch_link.step",
+      "file_stl": "cad/envelopes/L_shoulder_pitch_link.stl",
+      "step_bytes": 15468,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "volume_mm3": 1728000.0
+    },
+    {
+      "part": "L_shoulder_roll_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/L_shoulder_roll_link.step",
+      "file_stl": "cad/envelopes/L_shoulder_roll_link.stl",
+      "step_bytes": 15468,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "volume_mm3": 1728000.0
+    },
+    {
+      "part": "L_thigh",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        130.0,
+        130.0,
+        355.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/L_thigh.step",
+      "file_stl": "cad/envelopes/L_thigh.stl",
+      "step_bytes": 15520,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        130.0,
+        130.0,
+        355.0
+      ],
+      "volume_mm3": 5999500.0
+    },
+    {
+      "part": "L_upper_arm",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        90.0,
+        90.0,
+        280.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/L_upper_arm.step",
+      "file_stl": "cad/envelopes/L_upper_arm.stl",
+      "step_bytes": 15486,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        90.0,
+        90.0,
+        280.0
+      ],
+      "volume_mm3": 2268000.0
+    },
+    {
+      "part": "L_wrist_pitch_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        70.0,
+        70.0,
+        70.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/L_wrist_pitch_link.step",
+      "file_stl": "cad/envelopes/L_wrist_pitch_link.stl",
+      "step_bytes": 15456,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        70.0,
+        70.0,
+        70.0
+      ],
+      "volume_mm3": 343000.0
+    },
+    {
+      "part": "L_wrist_roll_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        70.0,
+        70.0,
+        70.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/L_wrist_roll_link.step",
+      "file_stl": "cad/envelopes/L_wrist_roll_link.stl",
+      "step_bytes": 15456,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        70.0,
+        70.0,
+        70.0
+      ],
+      "volume_mm3": 343000.0
+    },
+    {
+      "part": "R_ankle_pitch_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        90.0,
+        90.0,
+        90.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/R_ankle_pitch_link.step",
+      "file_stl": "cad/envelopes/R_ankle_pitch_link.stl",
+      "step_bytes": 15456,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        90.0,
+        90.0,
+        90.0
+      ],
+      "volume_mm3": 729000.0
+    },
+    {
+      "part": "R_foot",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        260.0,
+        90.0,
+        178.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/R_foot.step",
+      "file_stl": "cad/envelopes/R_foot.stl",
+      "step_bytes": 15490,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        260.0,
+        90.0,
+        178.0
+      ],
+      "volume_mm3": 4165200.0
+    },
+    {
+      "part": "R_forearm",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        80.0,
+        80.0,
+        260.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/R_forearm.step",
+      "file_stl": "cad/envelopes/R_forearm.stl",
+      "step_bytes": 15486,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        80.0,
+        80.0,
+        260.0
+      ],
+      "volume_mm3": 1664000.0
+    },
+    {
+      "part": "R_hand",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        50.0,
+        90.0,
+        190.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/R_hand.step",
+      "file_stl": "cad/envelopes/R_hand.stl",
+      "step_bytes": 15460,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        50.0,
+        90.0,
+        190.0
+      ],
+      "volume_mm3": 855000.0
+    },
+    {
+      "part": "R_hip_pitch_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        130.0,
+        130.0,
+        130.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/R_hip_pitch_link.step",
+      "file_stl": "cad/envelopes/R_hip_pitch_link.stl",
+      "step_bytes": 15468,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        130.0,
+        130.0,
+        130.0
+      ],
+      "volume_mm3": 2197000.0
+    },
+    {
+      "part": "R_hip_roll_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        130.0,
+        130.0,
+        130.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/R_hip_roll_link.step",
+      "file_stl": "cad/envelopes/R_hip_roll_link.stl",
+      "step_bytes": 15468,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        130.0,
+        130.0,
+        130.0
+      ],
+      "volume_mm3": 2197000.0
+    },
+    {
+      "part": "R_shin",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        110.0,
+        110.0,
+        307.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/R_shin.step",
+      "file_stl": "cad/envelopes/R_shin.stl",
+      "step_bytes": 15520,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        110.0,
+        110.0,
+        307.0
+      ],
+      "volume_mm3": 3714700.0
+    },
+    {
+      "part": "R_shoulder_pitch_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/R_shoulder_pitch_link.step",
+      "file_stl": "cad/envelopes/R_shoulder_pitch_link.stl",
+      "step_bytes": 15468,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "volume_mm3": 1728000.0
+    },
+    {
+      "part": "R_shoulder_roll_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/R_shoulder_roll_link.step",
+      "file_stl": "cad/envelopes/R_shoulder_roll_link.stl",
+      "step_bytes": 15468,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "volume_mm3": 1728000.0
+    },
+    {
+      "part": "R_thigh",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        130.0,
+        130.0,
+        355.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/R_thigh.step",
+      "file_stl": "cad/envelopes/R_thigh.stl",
+      "step_bytes": 15520,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        130.0,
+        130.0,
+        355.0
+      ],
+      "volume_mm3": 5999500.0
+    },
+    {
+      "part": "R_upper_arm",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        90.0,
+        90.0,
+        280.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/R_upper_arm.step",
+      "file_stl": "cad/envelopes/R_upper_arm.stl",
+      "step_bytes": 15486,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        90.0,
+        90.0,
+        280.0
+      ],
+      "volume_mm3": 2268000.0
+    },
+    {
+      "part": "R_wrist_pitch_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        70.0,
+        70.0,
+        70.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/R_wrist_pitch_link.step",
+      "file_stl": "cad/envelopes/R_wrist_pitch_link.stl",
+      "step_bytes": 15456,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        70.0,
+        70.0,
+        70.0
+      ],
+      "volume_mm3": 343000.0
+    },
+    {
+      "part": "R_wrist_roll_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        70.0,
+        70.0,
+        70.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/R_wrist_roll_link.step",
+      "file_stl": "cad/envelopes/R_wrist_roll_link.stl",
+      "step_bytes": 15456,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        70.0,
+        70.0,
+        70.0
+      ],
+      "volume_mm3": 343000.0
+    },
+    {
+      "part": "bearing_skf_7204_bep",
+      "kind": "bearing ring envelope (annulus)",
+      "source": "public/api/parts.json (SKF 7204 BEP, 20 x 47 x 14 mm); docs/cad.md",
+      "dims_mm": {
+        "bore_dia": 20.0,
+        "outer_dia": 47.0,
+        "width": 14.0
+      },
+      "material": "Bearing steel",
+      "note": "Envelope annulus only; balls/races not modelled.",
+      "file_step": "cad/catalogue/bearing_skf_7204_bep.step",
+      "file_stl": "cad/catalogue/bearing_skf_7204_bep.stl",
+      "step_bytes": 9268,
+      "stl_bytes": 50484,
+      "bbox_mm": [
+        47.0,
+        47.0,
+        14.0
+      ],
+      "volume_mm3": 19891.0
+    },
+    {
+      "part": "bearing_thk_rb5013",
+      "kind": "bearing ring envelope (annulus)",
+      "source": "public/api/parts.json (THK RB 5013, 50 x 80 x 13 mm); docs/cad.md",
+      "dims_mm": {
+        "bore_dia": 50.0,
+        "outer_dia": 80.0,
+        "width": 13.0
+      },
+      "material": "Bearing steel",
+      "note": "Envelope annulus only; rollers/races not modelled.",
+      "file_step": "cad/catalogue/bearing_thk_rb5013.step",
+      "file_stl": "cad/catalogue/bearing_thk_rb5013.stl",
+      "step_bytes": 9274,
+      "stl_bytes": 50484,
+      "bbox_mm": [
+        80.0,
+        80.0,
+        13.0
+      ],
+      "volume_mm3": 39819.7
+    },
+    {
+      "part": "head",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        200.0,
+        180.0,
+        260.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/head.step",
+      "file_stl": "cad/envelopes/head.stl",
+      "step_bytes": 15520,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        200.0,
+        180.0,
+        260.0
+      ],
+      "volume_mm3": 9360000.0
+    },
+    {
+      "part": "neck_pitch_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        100.0,
+        100.0,
+        80.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/neck_pitch_link.step",
+      "file_stl": "cad/envelopes/neck_pitch_link.stl",
+      "step_bytes": 15464,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        100.0,
+        100.0,
+        80.0
+      ],
+      "volume_mm3": 800000.0
+    },
+    {
+      "part": "neck_yaw_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        100.0,
+        100.0,
+        80.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/neck_yaw_link.step",
+      "file_stl": "cad/envelopes/neck_yaw_link.stl",
+      "step_bytes": 15464,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        100.0,
+        100.0,
+        80.0
+      ],
+      "volume_mm3": 800000.0
+    },
+    {
+      "part": "pelvis",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        300.0,
+        340.0,
+        200.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/pelvis.step",
+      "file_stl": "cad/envelopes/pelvis.stl",
+      "step_bytes": 15546,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        300.0,
+        340.0,
+        200.0
+      ],
+      "volume_mm3": 20400000.0
+    },
+    {
+      "part": "screw_m3x10_shank",
+      "kind": "screw shank envelope (cylinder)",
+      "source": "public/api/parts.json (McMaster 91292A113 M3x10 / 91292A111 M3x6)",
+      "dims_mm": {
+        "shank_dia": 3.0,
+        "length": 10.0
+      },
+      "material": "18-8 stainless steel",
+      "note": "Shank only: socket head diameter/height and thread profile are not recorded in the repo - TBD.",
+      "file_step": "cad/catalogue/screw_m3x10_shank.step",
+      "file_stl": "cad/catalogue/screw_m3x10_shank.stl",
+      "step_bytes": 5604,
+      "stl_bytes": 25084,
+      "bbox_mm": [
+        3.0,
+        3.0,
+        10.0
+      ],
+      "volume_mm3": 70.7
+    },
+    {
+      "part": "screw_m3x6_shank",
+      "kind": "screw shank envelope (cylinder)",
+      "source": "public/api/parts.json (McMaster 91292A113 M3x10 / 91292A111 M3x6)",
+      "dims_mm": {
+        "shank_dia": 3.0,
+        "length": 6.0
+      },
+      "material": "18-8 stainless steel",
+      "note": "Shank only: socket head diameter/height and thread profile are not recorded in the repo - TBD.",
+      "file_step": "cad/catalogue/screw_m3x6_shank.step",
+      "file_stl": "cad/catalogue/screw_m3x6_shank.stl",
+      "step_bytes": 5603,
+      "stl_bytes": 25084,
+      "bbox_mm": [
+        3.0,
+        3.0,
+        6.0
+      ],
+      "volume_mm3": 42.4
+    },
+    {
+      "part": "torso",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        260.0,
+        380.0,
+        420.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/torso.step",
+      "file_stl": "cad/envelopes/torso.stl",
+      "step_bytes": 15546,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        260.0,
+        380.0,
+        420.0
+      ],
+      "volume_mm3": 41496000.0
+    },
+    {
+      "part": "waist_pitch_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        240.0,
+        300.0,
+        100.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/waist_pitch_link.step",
+      "file_stl": "cad/envelopes/waist_pitch_link.stl",
+      "step_bytes": 15520,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        240.0,
+        300.0,
+        100.0
+      ],
+      "volume_mm3": 7200000.0
+    },
+    {
+      "part": "waist_yaw_link",
+      "kind": "link envelope (PROPOSAL/SIM box from URDF visual)",
+      "source": "public/api/si01.urdf",
+      "dims_mm": [
+        240.0,
+        300.0,
+        100.0
+      ],
+      "material": "TBD (envelope only)",
+      "file_step": "cad/envelopes/waist_yaw_link.step",
+      "file_stl": "cad/envelopes/waist_yaw_link.stl",
+      "step_bytes": 15520,
+      "stl_bytes": 684,
+      "bbox_mm": [
+        240.0,
+        300.0,
+        100.0
+      ],
+      "volume_mm3": 7200000.0
+    }
+  ]
+}

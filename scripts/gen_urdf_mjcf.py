@@ -30,15 +30,22 @@ for s in "LR":
       f"{s}_ankle_pitch_link":(.35,(.09,.09,.09)), f"{s}_foot":(.8,(.26,.09,.178))})
 _scale=32.0/sum(m for m,_ in LINKS.values())  # normalize to ~32 kg parts-list total
 LINKS={k:(round(m*_scale,3),sz) for k,(m,sz) in LINKS.items()}
-# joint: (name, parent, child, xyz offset m) offsets PROPOSAL except leg lengths
+# joint: (name, parent, child, xyz offset m) offsets PROPOSAL except leg lengths.
+# Ankle_Roll offset -0.089 = -(ankle height 0.178 - foot box half-height 0.089),
+# so the foot box spans exactly ankle-height to sole (docs/gait.md).
+# Head top = pelvis root 0.96 + waist 0.22 + neck chain 0.34+0.05+0.05
+# + head box half-height 0.13 = 1.75 m, the design-spec total height
+# (floor to cap top); the head box top stands in for the cap top until
+# a CAD cap shell exists. Shoulder z 0.30 puts shoulder origins at
+# 1.48 m, just below the 1.52 m neck-yaw origin.
 CH = [("Waist_Yaw","pelvis","waist_yaw_link",(0,0,.10)),
  ("Waist_Pitch","waist_yaw_link","waist_pitch_link",(0,0,.06)),
  ("Waist_Roll","waist_pitch_link","torso",(0,0,.06)),
- ("Neck_Yaw","torso","neck_yaw_link",(0,0,.46)),
+ ("Neck_Yaw","torso","neck_yaw_link",(0,0,.34)),
  ("Neck_Pitch","neck_yaw_link","neck_pitch_link",(0,0,.05)),
  ("Neck_Roll","neck_pitch_link","head",(0,0,.05))]
 for s,sgn in (("L",1),("R",-1)):
-    CH += [(f"{s}_Shoulder_Pitch","torso",f"{s}_shoulder_pitch_link",(0,sgn*.23,.38)),
+    CH += [(f"{s}_Shoulder_Pitch","torso",f"{s}_shoulder_pitch_link",(0,sgn*.23,.30)),
      (f"{s}_Shoulder_Roll",f"{s}_shoulder_pitch_link",f"{s}_shoulder_roll_link",(0,sgn*.05,0)),
      (f"{s}_Shoulder_Yaw",f"{s}_shoulder_roll_link",f"{s}_upper_arm",(0,sgn*.04,0)),
      (f"{s}_Elbow",f"{s}_upper_arm",f"{s}_forearm",(0,0,-.30)),
@@ -50,7 +57,7 @@ for s,sgn in (("L",1),("R",-1)):
      (f"{s}_Hip_Yaw",f"{s}_hip_roll_link",f"{s}_thigh",(0,0,-.04)),
      (f"{s}_Knee",f"{s}_thigh",f"{s}_shin",(0,0,-.355)),
      (f"{s}_Ankle_Pitch",f"{s}_shin",f"{s}_ankle_pitch_link",(0,0,-.307)),
-     (f"{s}_Ankle_Roll",f"{s}_ankle_pitch_link",f"{s}_foot",(0,0,-.05))]
+     (f"{s}_Ankle_Roll",f"{s}_ankle_pitch_link",f"{s}_foot",(0,0,-.089))]
 assert {c[0] for c in CH} == set(J), set(J) ^ {c[0] for c in CH}
 def inertia(m,s):
     return [m*(s[1]**2+s[2]**2)/12, m*(s[0]**2+s[2]**2)/12, m*(s[0]**2+s[1]**2)/12]
@@ -71,7 +78,7 @@ for name,par,child,xyz in CH:
     d=J[name]; j=ET.SubElement(r,"joint",{"name":name,"type":"revolute"})
     ET.SubElement(j,"parent",{"link":par}); ET.SubElement(j,"child",{"link":child})
     ET.SubElement(j,"origin",{"xyz":" ".join(map(str,xyz)),"rpy":"0 0 0"})
-    ET.SubElement(j,"axis",{"xyz":" ".join(str(d["sign"]*c) for c in AXIS[d["axis"]])})
+    ET.SubElement(j,"axis",{"xyz":" ".join(map(str,AXIS[d["axis"]]))})
     ET.SubElement(j,"limit",{"lower":str(d["min_rad"]),"upper":str(d["max_rad"]),
                              "effort":"50","velocity":"2.0"})  # PROPOSAL caps
 ET.indent(r); ET.ElementTree(r).write(ROOT/"public/api/si01.urdf",xml_declaration=True,encoding="utf-8")
@@ -88,8 +95,9 @@ wb=ET.SubElement(mj,"worldbody")
 # Ground plane at z=0: without it the floating-base model falls through
 # the void. No friction/contact parameters set (simulator defaults,
 # TBD to measure) and no balance controller is implied. At the zero
-# pose the foot soles sit ~29 mm above this plane (validator-checked),
-# so the model settles/drops slightly on load -- PROPOSAL geometry.
+# pose the foot soles rest on this plane (validator-checked, ~0 mm)
+# and the ankle pitch origins sit at the 0.178 m gait ankle height.
+# Contact at rest is geometry only -- no standing/balance claim.
 ET.SubElement(wb,"geom",{"name":"floor","type":"plane","size":"5 5 0.1"})
 def body(parent,name,pos):
     m,s=LINKS[name]; b=ET.SubElement(parent,"body",{"name":name,"pos":" ".join(map(str,pos))})
@@ -98,10 +106,10 @@ def body(parent,name,pos):
     for jname,child,xyz in kids.get(name,[]):
         cb=body(b,child,xyz); d=J[jname]
         cb.insert(0,ET.Element("joint",{"name":jname,"type":"hinge",
-            "axis":" ".join(str(d["sign"]*c) for c in AXIS[d["axis"]]),
+            "axis":" ".join(map(str,AXIS[d["axis"]])),
             "range":f'{d["min_rad"]} {d["max_rad"]}'}))
     return b
-pelvis=body(wb,"pelvis",(0,0,0.95))  # PROPOSAL root height
+pelvis=body(wb,"pelvis",(0,0,0.96))  # root height: ankle origins at 0.178 m, soles at z=0
 pelvis.insert(0,ET.Element("freejoint",{"name":"root"}))  # floating base for gait sim
 # One position actuator per joint so the model is drivable in sim.
 # ctrlrange = joint limits (rad). No kp/kv/forcerange set: gains and
@@ -112,16 +120,5 @@ for name,par,child,xyz in CH:
     d=J[name]
     ET.SubElement(act,"position",{"name":f"{name}_pos","joint":name,
         "ctrllimited":"true","ctrlrange":f'{d["min_rad"]} {d["max_rad"]}'})
-for b in mj.iter("body"):
-    if b.get("name")=="torso":
-        ET.SubElement(b,"site",{"name":"imu_site","pos":"0 0 0"})
-sens=ET.SubElement(mj,"sensor")
-ACTOR=["Waist_Yaw","Waist_Pitch","Waist_Roll"]+[f"{s}_{j}" for s in ("L","R") for j in ("Hip_Pitch","Hip_Roll","Hip_Yaw","Knee","Ankle_Pitch","Ankle_Roll")]
-for n in ACTOR:
-    ET.SubElement(sens,"jointpos",{"name":f"{n}_pos","joint":n})
-    ET.SubElement(sens,"jointvel",{"name":f"{n}_vel","joint":n})
-ET.SubElement(sens,"gyro",{"name":"imu_gyro","site":"imu_site"})
-ET.SubElement(sens,"accelerometer",{"name":"imu_accel","site":"imu_site"})
-ET.SubElement(sens,"framequat",{"name":"imu_quat","objtype":"site","objname":"imu_site"})
 ET.indent(mj); ET.ElementTree(mj).write(ROOT/"public/api/si01.xml",xml_declaration=True,encoding="utf-8")
 print(f"OK 32 joints, {len(LINKS)} links, mass {sum(m for m,_ in LINKS.values()):.2f} kg (PROPOSAL)")
