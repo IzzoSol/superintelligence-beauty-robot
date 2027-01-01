@@ -166,3 +166,35 @@ body:has(#drive.on) #caHome, body:has(#teardown.on) #caHome, body:has(#home.play
   .nav-ctas { gap:6px }
   .nav-cta { padding:6px 8px; font-size:11.5px; min-height:44px }
 }
+
+/* Manual band — chrome detail close-ups (site-visuals lane finals, pinned character) */
+.mb-details { display:flex; gap:8px; margin-top:10px }
+.mb-details figure { flex:1; margin:0 }
+.mb-details img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; border:1px solid #ddd5bd; display:block }
+.mb-details figcaption { font-size:10.5px; color:#6d6752; text-align:center; margin-top:4px; letter-spacing:.02em }
+
+/* ---------- Visual bands: her stages / showcase / drive (site-visuals follow-up set) ---------- */
+.vis-band { margin-top:16px; width:min(760px,100%); text-align:left;
+  background:#f4f1e8; color:#17202e; border-radius:16px; padding:14px 16px;
+  border:1px solid #d8d2c0; box-shadow:0 14px 44px #000a, inset 0 1px 0 #fffdf4 }
+.vb-head > b { font-size:17px; letter-spacing:.05em; color:#101725 }
+.vb-head p { margin:2px 0 0; font-size:12.5px; line-height:1.45; color:#3c4657 }
+.vb-grid { display:flex; gap:8px; margin-top:10px }
+.vb-grid figure { flex:1; margin:0; min-width:0 }
+.vb-grid img { width:100%; display:block; border-radius:8px; border:1px solid #ddd5bd }
+.vb-grid figcaption { font-size:10.5px; color:#6d6752; text-align:center; margin-top:4px; letter-spacing:.02em }
+.vb-grid.stages { flex-wrap:wrap }
+.vb-grid.stages figure { flex:1 1 30% }
+.vb-grid.stages a { display:block }
+.vb-grid.stages img { aspect-ratio:3/4; object-fit:cover }
+.vb-grid.drive-views figure { flex:0 1 180px }
+.db-banner { display:block; margin-top:10px; border-radius:10px; overflow:hidden; border:1px solid #c9c2ab }
+.db-banner img { display:block; width:100%; height:auto }
+.vis-band a:focus-visible { outline:2px solid #8a6d1f; outline-offset:2px }
+@media (max-width:720px) {
+  .vis-band { padding:10px 12px }
+  .vb-head p { font-size:12px }
+  .vb-grid.stages figure { flex:1 1 45% }
+  .vb-grid.stages img { aspect-ratio:9/16 }
+  .vb-grid.drive-views figure { flex:1 }
+}
