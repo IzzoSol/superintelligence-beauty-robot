@@ -18,7 +18,7 @@ copied; SI wiring is derived from SI's own joint/bus map).
 
 | Rail | Source | Feeds | Notes |
 |---|---|---|---|
-| 48 V main | 48 V 20 Ah 13S6P pack (~960 Wh, built-in BMS) via Studica Power Control Panel (main switch + E-stop) | AK80 / AK70 / AK60 actuators | Pack fit vs torso_core must be checked first (see build-it.md) |
+| 48 V main | KRL Power 13S6P 48 V pack (model 32AQ028-01), quote-only/TBA (BOM line 24); comparable band 21 Ah UPP packs | via Studica Power Control Panel (main switch + E-stop) | AK80 / AK70 / AK60 actuators | Pack fit vs torso_core must be checked first (see build-it.md) |
 | 24 V | 48→24 V buck, high current (exact unit TBD) | AK45 joints (neck, elbow, ankle) | Current rating TBD from measured joint draw |
 | 12 V | 48→12 V 10 A buck | ST3215 wrist servos | — |
 | 5 V | 48→5 V buck | Logic, XL330 finger servos | XL330 bus adapter still TBD |
