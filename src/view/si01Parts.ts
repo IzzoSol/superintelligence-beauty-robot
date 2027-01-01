@@ -43,10 +43,10 @@ var MAT = {
   navyDark:  std({ color:0x080f1e, roughness:0.88, metalness:0.0, envMapIntensity:0.2, clearcoat:0, sheen:0.2, sheenColor:new THREE.Color(0x182842) }),
   gold:      std({ color:0xd9b545, roughness:0.22, metalness:1.0, envMapIntensity:1.2, clearcoat:0.4, sheen:0 }),
   goldDark:  std({ color:0xa8842a, roughness:0.42, metalness:1.0,  envMapIntensity:0.9 }),
-  chrome:    std({ color:0x9aa5b2, roughness:0.22, metalness:1.0,  envMapIntensity:1.0, clearcoat:0.15, clearcoatRoughness:0.12, sheen:0 }),
+  chrome:    std({ color:0xc9d2dc, roughness:0.15, metalness:1.0,  envMapIntensity:1.15, clearcoat:0.15, clearcoatRoughness:0.12, sheen:0 }),
   chromeDark:std({ color:0x5f6874, roughness:0.34, metalness:0.95, envMapIntensity:1.0, clearcoat:0, sheen:0 }),
-  // Legs/boots in the reference are darker gunmetal chrome than the bright hands.
-  chromeLeg: std({ color:0x6e7885, roughness:0.34, metalness:1.0, envMapIntensity:0.85, clearcoat:0.12, clearcoatRoughness:0.3, sheen:0 }),
+  // Legs/boots/hands are bright mirror chrome in the manual standard (pinned SI-01 character renders).
+  chromeLeg: std({ color:0xd7dde6, roughness:0.12, metalness:1.0, envMapIntensity:1.25, clearcoat:0.12, clearcoatRoughness:0.2, sheen:0 }),
   blackGloss:std({ color:0x07090d, roughness:0.1, metalness:0.4,  envMapIntensity:0.95 }),
   // Glossy black hair: near-black #0b0b0f with a clearcoat highlight, no blue sheen.
   hair:      std({ color:0x0b0b0f, roughness:0.56, metalness:0.0, envMapIntensity:0.22, clearcoat:0.22, clearcoatRoughness:0.4, sheen:0, sheenColor:new THREE.Color(0x000000) }),
@@ -58,9 +58,9 @@ var MAT = {
   redTrim:   std({ color:0x8f1220, roughness:0.7, metalness:0.0, envMapIntensity:0.25, clearcoat:0, sheen:0.2, sheenColor:new THREE.Color(0x5a0d16) }),
   beltBlack: std({ color:0x0a0d14, roughness:0.45, metalness:0.25, envMapIntensity:0.6 }),
   whiteCloth: std({ color:0xf5f2ea, roughness:0.85, metalness:0.0, envMapIntensity:0.3 }),
-  handChrome:std({ color:0x4d565f, roughness:0.42, metalness:0.92, envMapIntensity:0.55, clearcoat:0, sheen:0 }),
-  kneeDark:  std({ color:0x3d454f, roughness:0.58, metalness:0.72, envMapIntensity:0.4, clearcoat:0, sheen:0 }),
-  bootChrome:std({ color:0x525b66, roughness:0.44, metalness:0.92, envMapIntensity:0.5, clearcoat:0.05, sheen:0 }),
+  handChrome:std({ color:0xd7dde6, roughness:0.12, metalness:1.0, envMapIntensity:1.25, clearcoat:0, sheen:0 }),
+  kneeDark:  std({ color:0x8a939e, roughness:0.3, metalness:0.9, envMapIntensity:0.9, clearcoat:0, sheen:0 }),
+  bootChrome:std({ color:0xd7dde6, roughness:0.14, metalness:1.0, envMapIntensity:1.2, clearcoat:0.05, sheen:0 }),
   visorBlack:std({ color:0x05070a, roughness:0.38, metalness:0.0, envMapIntensity:0.22, clearcoat:0.35, clearcoatRoughness:0.25, sheen:0 })
 };
 

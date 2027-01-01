@@ -557,7 +557,7 @@
     <span class="chip"><b>7</b> assemblies</span>
     <span class="chip">Units <b>mm</b> · scale <b>2.655 mm/px</b></span>
     <span class="chip">+X her left · +Y forward · +Z up</span>
-    <span class="chip"><b>~52 kg</b> mass<span class="prop">PROPOSAL — not in sheet</span></span>
+    <span class="chip"><b>~32 kg</b> mass<span class="prop">ESTIMATE — build manual, ~35 kg with outfit, not measured</span></span>
   </div>
   <button type="button" class="btn small" id="buildJump">Build it ↓</button>
 </header>
@@ -804,7 +804,7 @@ if (!SOFTWARE_GL){
 }
 
 /* lights */
-scene.add(new THREE.HemisphereLight(0xd6e2fb, 0x241a0c, 0.5));
+scene.add(new THREE.HemisphereLight(0xd6e2fb, 0x241a0c, 0.95));
 var key = new THREE.DirectionalLight(0xfff0d4, 3.0);
 key.position.set(2.6, 4.2, 3.0);
 key.castShadow = !SOFTWARE_GL;
@@ -815,7 +815,7 @@ key.shadow.camera.top = 3.0; key.shadow.camera.bottom = -1.2;
 key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
 key.shadow.bias = -0.0006;
 scene.add(key);
-var fill = new THREE.DirectionalLight(0x8fb0ff, 0.75);
+var fill = new THREE.DirectionalLight(0x8fb0ff, 1.05);
 fill.position.set(-3.2, 1.6, 2.6);
 scene.add(fill);
 var rim = new THREE.DirectionalLight(0xd4af37, 1.9);

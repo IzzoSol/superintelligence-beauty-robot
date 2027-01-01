@@ -115,3 +115,54 @@ body:has(#drive.on) #caHome, body:has(#teardown.on) #caHome, body:has(#home.play
 @media (prefers-reduced-motion: reduce) {
   .module, .landing, .title-card, .hud, .letterbox, .grain { transition:none; animation:none }
 }
+
+/* ---------- The Put-Together band: the manual's page on the landing ----------
+   Cream paper, ink text, gold rule — the flipbook's own page aesthetic,
+   carrying the manual's own imagery (cover, stage spreads, her complete form). */
+.module:nth-child(3) { --glow:#e8cf8a }
+.manual-band { margin-top:16px; width:min(760px,100%); display:flex; gap:16px; align-items:stretch; text-align:left;
+  background:#f4f1e8; color:#17202e; border-radius:16px; padding:14px 16px;
+  border:1px solid #d8d2c0; box-shadow:0 14px 44px #000a, inset 0 1px 0 #fffdf4 }
+.manual-band a { text-decoration:none }
+.mb-cover { flex:none; display:block; border-radius:8px; overflow:hidden; border:1px solid #c9c2ab; align-self:center }
+.mb-cover img { display:block; width:172px; height:auto }
+.mb-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px }
+.mb-kicker { font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:#8a6d1f; font-weight:700 }
+.mb-body > b { font-size:19px; letter-spacing:.05em; color:#101725 }
+.mb-body p { margin:0; font-size:12.5px; line-height:1.45; color:#3c4657 }
+.mb-spreads { display:flex; gap:8px; margin-top:auto; padding-top:8px }
+.mb-spreads a { flex:1; display:block; border-radius:6px; overflow:hidden; border:1px solid #c9c2ab }
+.mb-spreads img { display:block; width:100%; height:52px; object-fit:cover; object-position:top }
+.mb-her { flex:none; width:74px; height:auto; align-self:center; border-radius:8px; border:1px solid #c9c2ab; object-fit:cover }
+.manual-band a:focus-visible { outline:2px solid #8a6d1f; outline-offset:2px }
+@media (max-width:720px) {
+  .manual-band { gap:10px; padding:10px 12px }
+  .mb-cover img { width:104px }
+  .mb-spreads { display:none }
+  .mb-her { display:none }
+  .mb-body p { font-size:12px }
+}
+
+/* ---------- Nav CTAs: Build It + Put Together, up front next to the tabs ---------- */
+.nav-ctas { display:flex; gap:8px; flex:none; align-items:center }
+.nav-cta { min-height:48px; display:flex; align-items:center; padding:6px 16px; border-radius:10px;
+  font-weight:800; font-size:13.5px; letter-spacing:.04em; text-decoration:none; white-space:nowrap;
+  color:#101725; background:linear-gradient(180deg,#ecd27a,#d9b545); border:1px solid #f4e3a1;
+  box-shadow:0 2px 14px #d9b54555, inset 0 1px 0 #fff8 }
+.nav-cta.alt { color:var(--gold); background:#d9b54514; border-color:#d9b54588; box-shadow:none }
+.nav-cta:hover { filter:brightness(1.07) }
+.nav-cta:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
+@media (max-width:720px) {
+  .nav-cta { padding:6px 10px; font-size:12.5px }
+  .credit { display:none }
+}
+
+/* Phone nav fit: brand + 3 tabs + both CTAs on one 390px row, nothing clipped */
+@media (max-width:720px) {
+  .topnav { gap:6px; padding-left:8px; padding-right:8px }
+  .brand .short { display:inline; font-size:13px }
+  .tabs { gap:2px }
+  .tabs a { padding:6px 6px; font-size:11.5px; min-width:0 }
+  .nav-ctas { gap:6px }
+  .nav-cta { padding:6px 8px; font-size:11.5px; min-height:44px }
+}
